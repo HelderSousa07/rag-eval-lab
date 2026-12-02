@@ -62,6 +62,7 @@
     "lexical": 0.0951
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages do not mention or explain how to enable a built-in admin panel in FastAPI. They discuss installation, CLI usage, routing, file structure, and proxy headers, but not an admin panel feature.",
   "verdict": "not answered"
@@ -123,6 +124,7 @@
     "lexical": 0.187
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss general security concepts in FastAPI, mentioning OAuth2 and JWT, and provide tools for security, but they do not contain any specific information or procedures regarding the 'admin panel' security considerations. The question is too specific to the provided context.",
   "verdict": "not answered"
@@ -190,6 +192,7 @@
     "lexical": 0.2392
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss the FastAPI CLI, running the application, security (OAuth2), and general features, but they do not contain any information on how to configure an administrative panel for managing users and permissions. The question is entirely outside the scope of the provided text.",
   "verdict": "not answered"
@@ -257,6 +260,7 @@
     "lexical": 0.1685
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks about integrating custom UI widgets for dynamic form interactions. The passages discuss configuring Swagger UI, using Pydantic models for form fields, and general API integrations via Dependency Injection. None of the passages provide specific information or procedures on how to integrate *custom UI widgets* for *dynamic form interactions* within the FastAPI documentation/UI itself. The closest topics are Swagger UI configuration and using Pydantic for form data, but this is not the same as custom widget integration.",
   "verdict": "not answered"
@@ -324,6 +328,7 @@
     "lexical": 0.173
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss FastAPI's features like Dependency Injection, performance, and integration with databases/frontends, but they do not provide any specific information or procedure on how to use client-side UI components in FastAPI for real-time feedback. The mention of 'frontends' is very general and doesn't address the specific technical question about UI components.",
   "verdict": "not answered"
@@ -391,6 +396,7 @@
     "lexical": 0.2007
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to integrate dynamic UI components into a FastAPI API. The passages discuss Dependency Injection, OpenAPI/Swagger UI for API documentation, and testing endpoints, but they do not provide a direct or detailed procedure on how to integrate *dynamic UI components* (like a frontend framework integration) with the FastAPI backend. The mention of Swagger UI is about documenting the API, not building a dynamic UI on top of it.",
   "verdict": "not answered"
@@ -446,6 +452,7 @@
     "lexical": 0.2405
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The passages explain how to use `BackgroundTasks` for tasks that run *after* a response is sent (e.g., sending an email notification). However, the question specifically asks how to set up a *periodic job scheduler* (like cron jobs), which is a feature not covered by `BackgroundTasks`. The passages mention Celery as a tool for heavy background computation, which might be the intended answer, but they do not provide a procedure for setting up a scheduler using Celery or any other tool, only mentioning it as an alternative.",
   "verdict": "borderline"
@@ -513,6 +520,7 @@
     "lexical": 0.1397
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss the FastAPI CLI, running the server with `fastapi run`, and configuring the app entrypoint. They do not mention or provide any information about setting up or using cron jobs with FastAPI. Therefore, the question is not answered by the provided text.",
   "verdict": "not answered"
@@ -580,6 +588,7 @@
     "lexical": 0.0723
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The question asks how to configure an integrated task scheduler in FastAPI for running jobs at specific intervals. The passages mention `BackgroundTasks` for small background tasks after a response, and suggest using external tools like Celery for heavy background computation, which is the correct direction for scheduled jobs. However, the passages do not provide a direct, integrated solution or procedure for setting up a recurring scheduler *within* FastAPI itself, only pointing to external solutions. Therefore, it is only partially grounded (3). The question is clear on its own (5). A developer would certainly ask this (5).",
   "verdict": "borderline"
@@ -647,6 +656,7 @@
     "lexical": 0.0911
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to enable distributed caching with Redis in FastAPI. The passages discuss Docker, Kubernetes, and using Redis as a container image, but they do not provide any information or procedure on how to implement or enable distributed caching using Redis within a FastAPI application.",
   "verdict": "not answered"
@@ -708,6 +718,7 @@
     "lexical": 0.1294
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss general deployment concepts, Docker, FastAPI Cloud, and caching the OpenAPI schema. None of the passages provide specific best practices or guidance on using a 'distributed cache' (like Redis or Memcached) with FastAPI applications. The question is highly specific to distributed systems architecture, which is not covered.",
   "verdict": "not answered"
@@ -775,6 +786,7 @@
     "lexical": 0.1371
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss deployment concepts, Docker caching, and OpenAPI schema caching, but they do not provide any information or procedure on how to configure a distributed caching mechanism (like Redis or Memcached) specifically for FastAPI to improve performance across multiple instances.",
   "verdict": "not answered"
@@ -842,6 +854,7 @@
     "lexical": 0.1099
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss dependency concurrency limits (`max_concurrency`) and form/file limits (`form_limits`), but they do not provide any information on how to implement general 'rate limiting and quotas per user' for API requests. The question asks for a specific feature (rate limiting/quotas per user) that is not covered in the provided text.",
   "verdict": "not answered"
@@ -909,6 +922,7 @@
     "lexical": 0.1821
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks about implementing request rate limiting and API quotas using FastAPI's native features. The provided passages discuss dependency concurrency limits (`max_concurrency`) for resources like database sessions, but they do not mention or explain how to implement general request rate limiting or API quotas. The passages do not cover this topic at all.",
   "verdict": "not answered"
@@ -976,6 +990,7 @@
     "lexical": 0.2626
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to configure rate limits and API quotas in FastAPI. The provided passages discuss dependency concurrency, callback routers, Swagger UI parameters, API Key security, OpenAPI, and FastAPI instances, but they do not contain any information on implementing rate limiting or quotas. Therefore, the passages do not answer the question.",
   "verdict": "not answered"
@@ -1043,6 +1058,7 @@
     "lexical": 0.2004
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss auto-reloading in development mode (`fastapi dev`), environment variables, and configuration files (like reading from `.env`), but they do not provide any information or procedure on how to configure FastAPI to automatically reload settings from a *remote config server*.",
   "verdict": "not answered"
@@ -1104,6 +1120,7 @@
     "lexical": 0.1596
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss running FastAPI, deployments, reading settings from `.env`, and general server concepts. None of the passages specifically address 'hot-reloading of configuration' when using a 'remote config server'. The closest topic is reading settings from `.env`, but this is not the same as hot-reloading from a remote server.\n\nThe question is self-contained as it is a specific technical query. It is realistic for a developer to ask this, although the provided documentation does not cover it.",
   "verdict": "not answered"
@@ -1165,6 +1182,7 @@
     "lexical": 0.1657
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The question asks how to configure automatic hot-reload for a *remote* server configuration. The passages discuss auto-reload in general (enabled by `fastapi dev` for local development) and mention server options like `--reload` for Uvicorn, but they do not provide specific instructions on how to configure this for a *remote* server setup, which is the core of the question. It mentions deployment documentation, which is a related topic, but doesn't give the procedure for the specific remote configuration requested.",
   "verdict": "borderline"
@@ -1226,6 +1244,7 @@
     "lexical": 0.2058
    }
   ],
+  "docs_answer_score_raw": 4,
   "docs_answer_score": 3,
   "judge_reason": "The passages mention Celery and RabbitMQ as tools for heavy background computation, which directly addresses the core of the question. However, they do not provide a step-by-step guide on *how* to integrate RabbitMQ with FastAPI, only pointing to the concept of using external tools. This is a minor gap, but the direction is clear. The question is perfectly clear on its own, highly realistic for a developer, and the passages are relevant.",
   "verdict": "borderline"
@@ -1281,6 +1300,7 @@
     "lexical": 0.1674
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss newsletters, sponsors, author contact, FastAPI Cloud, Server-Sent Events (SSE), and sub-applications. None of the passages mention event buses like Redis Pub/Sub or how to implement them in FastAPI.",
   "verdict": "not answered"
@@ -1348,6 +1368,7 @@
     "lexical": 0.0877
    }
   ],
+  "docs_answer_score_raw": 4,
   "docs_answer_score": 4,
   "judge_reason": "The question asks how to set up an integrated message queue for background task synchronization in FastAPI. The passages mention `BackgroundTasks` for small background tasks within the same process, and point to external tools like Celery with RabbitMQ or Redis for more complex, multi-process/multi-server background computation. This directly addresses the concept of background tasks and queueing, although it doesn't provide a step-by-step guide for setting up a *fully integrated* queue like Celery would, which is a reasonable gap for a documentation chatbot answer. The question is clear, highly realistic for a developer, and the passages provide the necessary context and alternatives.",
   "verdict": "answered: dropped"
@@ -1415,6 +1436,7 @@
     "lexical": 0.1579
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The passages mention 'Email notifications sent after performing an action' under 'Background Tasks' as an example of when to use background tasks, which relates to sending emails. However, they do not provide any instructions or code on *how* to implement the actual email sending feature within FastAPI. They only suggest using background tasks for this purpose.",
   "verdict": "borderline"
@@ -1482,6 +1504,7 @@
     "lexical": 0.1643
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The passages mention background tasks and give an example of using them for 'Email notifications sent after performing an action,' which is related to email sending. However, they do not provide the specific steps or code on *how* to configure and use an actual email sending functionality (like connecting to an SMTP server or using a specific library for sending emails), only that it *can* be done in the background.",
   "verdict": "borderline"
@@ -1543,6 +1566,7 @@
     "lexical": 0.2392
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to send emails directly using FastAPI's internal functionality. The provided passages discuss return types, callbacks, returning Response objects, and general FastAPI features, but they do not mention or explain any built-in email sending functionality in FastAPI. Therefore, the passages do not answer the question.",
   "verdict": "not answered"
@@ -1610,6 +1634,7 @@
     "lexical": 0.1198
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to enable built-in multi-tenant support in FastAPI for isolated databases. The passages discuss deployment, dependency limits, full-stack templates (which use SQLModel/PostgreSQL), and general database compatibility, but they do not provide any specific mechanism or built-in feature for 'multi-tenant support' or 'isolated databases' within FastAPI itself. It only mentions that FastAPI is compatible with various databases.",
   "verdict": "not answered"
@@ -1677,6 +1702,7 @@
     "lexical": 0.1336
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks for best practices for implementing multi-tenant routing using FastAPI's built-in multi-tenant features. The passages discuss Docker deployment, including routers, and mention using `--workers` for multi-process execution, but they do not discuss or explain any 'multi-tenant routing' features within FastAPI. Therefore, the passages do not answer the question.",
   "verdict": "not answered"
@@ -1744,6 +1770,7 @@
     "lexical": 0.1194
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to enable native multi-tenancy support in FastAPI. The passages discuss deployment (Docker, cloud providers), using multiple worker processes (`--workers`), and JSON Lines, but they do not provide any information or procedure on enabling 'native multi-tenancy' in FastAPI.",
   "verdict": "not answered"
@@ -1805,6 +1832,7 @@
     "lexical": 0.1177
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss FastAPI versions, upgrading, and pinning versions, but they do not contain any information on how to enable automatic API versioning for endpoints. The question is not answered by the provided text.",
   "verdict": "not answered"
@@ -1872,6 +1900,7 @@
     "lexical": 0.1044
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss versioning, testing, pinning versions, AI skills, callback documentation, async/await usage, OAuth2 flows, and SSE best practices. None of the passages provide information or best practices specifically for implementing *automatic API versioning using a third-party library*.",
   "verdict": "not answered"
@@ -1939,6 +1968,7 @@
     "lexical": 0.1838
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to implement automatic API versioning using path versioning in FastAPI. The provided passages discuss version pinning for the FastAPI library itself, callbacks, root_path, OpenAPI, and comparisons to Requests. None of the passages explain how to implement API versioning using path routing (e.g., `/v1/items`).",
   "verdict": "not answered"
@@ -2006,6 +2036,7 @@
     "lexical": 0.1363
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss FastAPI CLI usage, deployment, and dependency injection, but they do not contain any information on integrating FastAPI with AWS S3 for file storage and retrieval. Therefore, the question is not grounded in the provided text.",
   "verdict": "not answered"
@@ -2061,6 +2092,7 @@
     "lexical": 0.1571
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages only state that you can deploy FastAPI to any cloud provider and refer the user to the provider's guides. They do not provide any specific information or best practices for integrating Google Cloud Storage with FastAPI applications.",
   "verdict": "not answered"
@@ -2128,6 +2160,7 @@
     "lexical": 0.1185
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to configure *integrated* cloud storage for saving uploaded files. The passages discuss deploying to cloud providers (FastAPI Cloud, other providers) and handling file uploads (using UploadFile, body limits), but they do not provide any information or procedure on how to configure *integrated* cloud storage (like S3, Google Cloud Storage, etc.) within FastAPI itself. The closest information is about file handling, not external storage integration.",
   "verdict": "not answered"
@@ -2195,6 +2228,7 @@
     "lexical": 0.1206
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss features like the VS Code extension, Dependency Injection, and basic setup, but they do not mention or explain any feature related to a 'visual drag-and-drop API designer' for creating endpoints without writing code. The question asks for a specific, advanced UI feature that is not covered.",
   "verdict": "not answered"
@@ -2244,6 +2278,7 @@
     "lexical": 0.2714
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The passages confirm that FastAPI generates an OpenAPI schema automatically, and that this schema powers the interactive documentation systems. However, the question specifically asks about using the 'built-in visual API designer' to *generate* the schema, which is slightly different from the documentation stating it *generates* the schema from the code. The passages don't explicitly confirm the 'visual designer' aspect, only the automatic generation of the schema itself, which is related but not a direct answer to the specific mechanism asked about.",
   "verdict": "borderline"
@@ -2311,6 +2346,7 @@
     "lexical": 0.1137
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to use a drag-and-drop visual designer to create FastAPI endpoints. The passages mention an official extension for VS Code that provides a 'path operation explorer' and 'path operation search', which is related to visual assistance, but they do not describe a general 'drag-and-drop visual designer' for creating endpoints. Therefore, the passages do not answer the question.",
   "verdict": "not answered"
@@ -2378,6 +2414,7 @@
     "lexical": 0.1199
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss topics like FastAPI Cloud, GraphQL, ASGI servers, and Dependency Injection, but they do not provide any information or guidance on how to integrate specific payment gateways like Stripe or PayPal. The question is very clear and realistic for a developer.",
   "verdict": "not answered"
@@ -2439,6 +2476,7 @@
     "lexical": 0.0887
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss general security concepts (like HTTPS, authentication via OAuth2/JWT) and mention that FastAPI supports these standards, but they do not provide specific 'best practices for securing payment transactions.' The information is too general or related to other topics (like SSE or monitoring) to answer the specific question about payment security.",
   "verdict": "not answered"
@@ -2500,6 +2538,7 @@
     "lexical": 0.2392
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to enable integrated payment processing in FastAPI. The provided passages discuss AI coding agents, callback routers, including path operations, and general FastAPI features, but they do not contain any information about integrating payment processing.",
   "verdict": "not answered"
@@ -2567,6 +2606,7 @@
     "lexical": 0.1245
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss Swagger UI parameters, AI coding agents, the FastAPI CLI, and general FastAPI features, but they do not contain any information about how to enable or use 'feature flags' within FastAPI to control application behavior. Therefore, the question is not grounded in the provided text.",
   "verdict": "not answered"
@@ -2634,6 +2674,7 @@
     "lexical": 0.118
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks for best practices for using built-in feature flags in FastAPI to manage feature toggles. The provided passages discuss FastAPI's features, CLI usage, metadata annotations, and general design principles, but they do not mention or explain any built-in feature flagging mechanism or best practices for implementing feature toggles.",
   "verdict": "not answered"
@@ -2695,6 +2736,7 @@
     "lexical": 0.0877
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to enable a specific resource flag at runtime in FastAPI. The provided passages discuss using `Response` parameters for status codes/headers, dependencies with `yield`, custom ID generation, and callbacks, but none of these directly address how to enable a 'resource flag' at runtime in the way the question implies (e.g., a feature flag or a specific configuration flag for a resource).\n\n*   **Grounded:** The passages do not contain information on enabling a specific resource flag at runtime.\n*   **Self-contained:** The question is clear on its own.\n*   **Realistic:** A developer might ask this, but the provided context doesn't support the answer.",
   "verdict": "not answered"
@@ -2756,6 +2798,7 @@
     "lexical": 0.1448
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss testing FastAPI applications, async tests, and WebSockets, but they do not mention or explain any feature related to 'A/B testing' for endpoints. Therefore, the question is not grounded in the provided text.",
   "verdict": "not answered"
@@ -2823,6 +2866,7 @@
     "lexical": 0.1397
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss testing, asynchronous operations, and the relationship between FastAPI and Requests. They do not mention or explain any built-in A/B testing feature in FastAPI for routing requests to different implementations of the same endpoint. Therefore, the question is not answered by the provided text.",
   "verdict": "not answered"
@@ -2890,6 +2934,7 @@
     "lexical": 0.1092
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss testing FastAPI applications using `TestClient`, asynchronous tests, and general testing practices. They do not contain any information about how to enable or configure A/B testing in FastAPI endpoints. A/B testing is a feature outside the scope of the provided documentation snippets.",
   "verdict": "not answered"
@@ -2957,6 +3002,7 @@
     "lexical": 0.1047
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages mention 'Automatically logging all request bodies' under 'Use cases', which is related to logging, but they do not provide any specific instructions or procedures on how to enable 'built-in audit logging for user actions' in FastAPI. The question asks for a specific implementation detail that is not covered.",
   "verdict": "not answered"
@@ -3018,6 +3064,7 @@
     "lexical": 0.1035
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss SSE best practices, FastAPI features, CLI usage, and OAuth2 flows. They mention 'Automatically logging all request bodies' under 'Use cases', but they do not provide any best practices or implementation details for 'audit logging of user actions' specifically. The mention of logging request bodies is too general and not specific enough to answer the question about best practices for audit logging.",
   "verdict": "not answered"
@@ -3079,6 +3126,7 @@
     "lexical": 0.1127
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The question asks how to enable *automatic audit logs* to record *user actions*. The passages discuss logging in general (OpenTelemetry logs for unhandled exceptions and request validation failures) and how to configure automatic telemetry export (`FASTAPI_OTEL_AUTO_CONFIGURE=true`). However, there is no specific mention or procedure for enabling 'audit logs' specifically tied to 'user actions' (like tracking which user did what), which is a more specific feature than general request/error logging provided by OpenTelemetry. The passages mention logging, but not the specific audit logging mechanism requested.",
   "verdict": "borderline"
@@ -3146,6 +3194,7 @@
     "lexical": 0.1256
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss setting up a basic FastAPI application, running the server, generating OpenAPI schemas, and generating SDKs. None of the provided text explains how to generate or download a PDF report from a FastAPI endpoint. The topic is completely outside the scope of the provided documentation snippets.",
   "verdict": "not answered"
@@ -3213,6 +3262,7 @@
     "lexical": 0.1292
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss GraphQL, Dependency Injection, Static Files, and OAuth2 security, but they do not mention or provide any information on how to integrate spreadsheet generation (like Excel files) into a FastAPI application. Therefore, the question is not grounded in the provided text.",
   "verdict": "not answered"
@@ -3280,6 +3330,7 @@
     "lexical": 0.0529
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss returning various types of responses (JSON, custom responses using `Response`), but they do not provide any information or procedure on how to generate PDF reports directly from a FastAPI route. The question is in Portuguese, but the core topic (PDF generation) is absent from the English documentation provided.",
   "verdict": "not answered"
@@ -3347,6 +3398,7 @@
     "lexical": 0.1623
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The passages mention that FastAPI doesn't force the use of a specific database and that you can use any database supported by SQLAlchemy, which is relevant to the question about using an external library. However, they do not provide a specific procedure or example for implementing *full-text search* using an external library, only general database integration advice. The question is clear on its own and is a very realistic developer question.",
   "verdict": "borderline"
@@ -3408,6 +3460,7 @@
     "lexical": 0.1131
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The passages confirm that FastAPI supports PostgreSQL via SQLModel/SQLAlchemy and mention the existence of a full-stack template that uses PostgreSQL. However, they do not provide any specific 'best practices' or detailed procedures for implementing *full-text search* within PostgreSQL using FastAPI/SQLModel. They only confirm the database integration capability.",
   "verdict": "borderline"
@@ -3469,6 +3522,7 @@
     "lexical": 0.2392
    }
   ],
+  "docs_answer_score_raw": 3,
   "docs_answer_score": 3,
   "judge_reason": "The passages mention that FastAPI can be used with various SQL databases via SQLModel/SQLAlchemy, and they provide links to the SQLModel documentation. However, they do not provide a specific procedure or code example on how to implement 'full-text search' (pesquisa de texto completo) in the database. They only discuss general database usage. The question is clear, and a developer would ask this, but the answer is not fully grounded in the provided text.",
   "verdict": "borderline"
@@ -3536,6 +3590,7 @@
     "lexical": 0.144
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss various topics like AI coding agents, Swagger UI parameters, Docker images, and defining submodels, but they do not contain any information about enabling built-in image resizing or thumbnail generation in FastAPI. Therefore, the question is not answered.",
   "verdict": "not answered"
@@ -3603,6 +3658,7 @@
     "lexical": 0.1856
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss file uploads using `File` and `UploadFile`, but they do not mention any native features for automatically resizing images or generating thumbnails. The question asks for a specific image processing capability that is not covered in the provided text.",
   "verdict": "not answered"
@@ -3670,6 +3726,7 @@
     "lexical": 0.129
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks how to enable real-time thumbnail generation with FastAPI. The provided passages only contain basic examples of setting up a FastAPI application, discussing features, and mentioning dependencies. There is no information whatsoever about image processing, thumbnail generation, or real-time video/image handling.",
   "verdict": "not answered"
@@ -3731,6 +3788,7 @@
     "lexical": 0.1463
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss custom responses, overriding exception handlers, and general error handling in FastAPI, but they do not provide any information or procedure on how to automatically translate error messages into a user's preferred language. The question is clear and highly realistic for a developer.",
   "verdict": "not answered"
@@ -3798,6 +3856,7 @@
     "lexical": 0.1578
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The passages discuss custom responses (HTML, Stream, File) and how to override the default JSON response, but they do not specifically address or provide a method for implementing 'dynamic language support' for API responses. The topic is too specific and outside the scope of the provided text.",
   "verdict": "not answered"
@@ -3859,6 +3918,7 @@
     "lexical": 0.2392
    }
   ],
+  "docs_answer_score_raw": 1,
   "docs_answer_score": 1,
   "judge_reason": "The question asks about configuring automatic translation of response messages to the user's language in FastAPI. The provided passages discuss returning custom responses (HTML, Stream, File) and using `Response` objects, but they do not mention or provide any information on internationalization (i18n) or automatic language translation features within FastAPI.",
   "verdict": "not answered"
