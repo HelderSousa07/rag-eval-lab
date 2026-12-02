@@ -303,17 +303,30 @@ def embed_phase(sections: list[DocSection]) -> None:
 
 
 def nearest_sections(sections: list[DocSection], k: int = NEAREST_K) -> dict[str, list[dict]]:
-    """Corpus check for unanswerable candidates: the k sections closest to each question."""
+    """Corpus check for unanswerable candidates: the k closest sections by embedding plus the k
+    closest by TF-IDF (dense alone missed oauth2-scopes for a "roles and permissions" question)."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
     sec = np.load(CACHE / "section_emb.npy")
     q = np.load(CACHE / "question_emb.npy")
     ids = json.loads((CACHE / "question_ids.json").read_text())
+    generated = read_jsonl(CACHE / "generated.jsonl")
+    tfidf = TfidfVectorizer(stop_words="english", sublinear_tf=True)
+    sec_lex = tfidf.fit_transform([section_text(s) for s in sections])
     out = {}
     for i, qid in enumerate(ids):
         if qid.startswith("unans-"):
-            sims = sec @ q[i]
-            top = np.argsort(-sims)[:k]
+            # shortcut: the lexical leg is English-only, so it adds little for pt questions
+            dense = sec @ q[i]
+            lex = (sec_lex @ tfidf.transform([generated[qid]["question"]]).T).toarray().ravel()
+            top = dict.fromkeys([*np.argsort(-dense)[:k], *np.argsort(-lex)[:k]])
             out[qid] = [
-                {"doc": sections[j].doc, "heading": sections[j].heading, "score": round(float(sims[j]), 4)}
+                {
+                    "doc": sections[j].doc,
+                    "heading": sections[j].heading,
+                    "dense": round(float(dense[j]), 4),
+                    "lexical": round(float(lex[j]), 4),
+                }
                 for j in top
             ]
     return out

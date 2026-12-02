@@ -1,0 +1,2816 @@
+{
+ "unans-0001": {
+  "nearest_sections": [
+   {
+    "doc": "project-generation.md",
+    "heading": "full-stack-fastapi-template-technology-stack-and-features",
+    "dense": 0.6951,
+    "lexical": 0.1208
+   },
+   {
+    "doc": "tutorial/sql-databases.md",
+    "heading": "sql-relational-databases",
+    "dense": 0.6693,
+    "lexical": 0.1094
+   },
+   {
+    "doc": "tutorial/schema-extra-example.md",
+    "heading": "technical-details",
+    "dense": 0.639,
+    "lexical": 0.0112
+   },
+   {
+    "doc": "tutorial/response-model.md",
+    "heading": "disable-response-model",
+    "dense": 0.6362,
+    "lexical": 0.0543
+   },
+   {
+    "doc": "advanced/dataclasses.md",
+    "heading": "version",
+    "dense": 0.6319,
+    "lexical": 0.0218
+   },
+   {
+    "doc": "tutorial/body-nested-models.md",
+    "heading": "editor-support-everywhere",
+    "dense": 0.468,
+    "lexical": 0.1394
+   },
+   {
+    "doc": "tutorial/header-param-models.md",
+    "heading": "summary",
+    "dense": 0.5946,
+    "lexical": 0.13
+   },
+   {
+    "doc": "advanced/dataclasses.md",
+    "heading": "using-dataclasses",
+    "dense": 0.6026,
+    "lexical": 0.1291
+   },
+   {
+    "doc": "reference/openapi/models.md",
+    "heading": "openapi-models",
+    "dense": 0.4604,
+    "lexical": 0.1262
+   },
+   {
+    "doc": "tutorial/sql-databases.md",
+    "heading": "recap",
+    "dense": 0.6001,
+    "lexical": 0.1216
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks how to enable built-in ORM support. While the passages mention SQLModel (which provides ORM functionality) and state that FastAPI doesn't force a database, they do not provide a direct, step-by-step guide or a specific configuration method within the core FastAPI documentation to 'enable' built-in ORM support. The closest information points to using SQLModel, but doesn't answer the 'how-to-enable' aspect in a general FastAPI context. It is self-contained and realistic, as developers often look for integrated solutions."
+ },
+ "unans-0002": {
+  "nearest_sections": [
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-cli",
+    "dense": 0.6409,
+    "lexical": 0.0338
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "use-the-fastapi-run-command",
+    "dense": 0.6286,
+    "lexical": 0.026
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "first-steps",
+    "dense": 0.6276,
+    "lexical": 0.0314
+   },
+   {
+    "doc": "project-generation.md",
+    "heading": "full-stack-fastapi-template-technology-stack-and-features",
+    "dense": 0.6271,
+    "lexical": 0.0462
+   },
+   {
+    "doc": "index.md",
+    "heading": "opinions",
+    "dense": 0.625,
+    "lexical": 0.0075
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "multiple-containers",
+    "dense": 0.4338,
+    "lexical": 0.2241
+   },
+   {
+    "doc": "deployment/concepts.md",
+    "heading": "previous-steps-before-starting",
+    "dense": 0.5044,
+    "lexical": 0.1974
+   },
+   {
+    "doc": "deployment/concepts.md",
+    "heading": "in-a-remote-server",
+    "dense": 0.5673,
+    "lexical": 0.1839
+   },
+   {
+    "doc": "deployment/concepts.md",
+    "heading": "program-and-process",
+    "dense": 0.3199,
+    "lexical": 0.1205
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "single-container",
+    "dense": 0.3842,
+    "lexical": 0.1078
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about database migrations with FastAPI. The provided passages discuss running the FastAPI application using CLI commands (`fastapi dev`, `fastapi run`), containerization, and the need for 'previous steps' before starting the application, mentioning database migrations in the context of needing a single process to run them once. However, the documentation does not provide any specific instructions, commands, or details on *how* to manage database migrations within the FastAPI framework itself (e.g., which library to use, how to configure it, or the specific migration workflow). Therefore, it is unanswerable from the provided text. The question is self-contained, and it is a very realistic question for a developer building a full-stack application with FastAPI."
+ },
+ "unans-0003": {
+  "nearest_sections": [
+   {
+    "doc": "project-generation.md",
+    "heading": "full-stack-fastapi-template-technology-stack-and-features",
+    "dense": 0.6443,
+    "lexical": 0.1613
+   },
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-cli",
+    "dense": 0.6093,
+    "lexical": 0.0153
+   },
+   {
+    "doc": "index.md",
+    "heading": "opinions",
+    "dense": 0.6061,
+    "lexical": 0.0324
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "use-the-fastapi-run-command",
+    "dense": 0.6015,
+    "lexical": 0.0139
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "add-the-callback-router",
+    "dense": 0.596,
+    "lexical": 0.011
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "follow-fastapi-online",
+    "dense": 0.4861,
+    "lexical": 0.1409
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "step-6-deploy-it",
+    "dense": 0.5493,
+    "lexical": 0.1211
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "star-fastapi-in-github",
+    "dense": 0.491,
+    "lexical": 0.1186
+   },
+   {
+    "doc": "features.md",
+    "heading": "pydantic-features",
+    "dense": 0.5306,
+    "lexical": 0.1128
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks specifically about configuring database migration support with the built-in ORM in FastAPI. The passages mention SQLModel for database interactions (ORM) and PostgreSQL, but they do not contain any information or documentation on how to configure database migrations (like Alembic or similar tools) with this setup. Therefore, it is unanswerable from the provided context. It is self-contained as it doesn't reference external code. It is realistic as database migrations are a common concern for developers using an ORM with a web framework."
+ },
+ "unans-0004": {
+  "nearest_sections": [
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.7209,
+    "lexical": 0.012
+   },
+   {
+    "doc": "index.md",
+    "heading": "installation",
+    "dense": 0.68,
+    "lexical": 0.0186
+   },
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-cli",
+    "dense": 0.6734,
+    "lexical": 0.0096
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "install-the-server-program",
+    "dense": 0.6728,
+    "lexical": 0.0147
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.669,
+    "lexical": 0.069
+   },
+   {
+    "doc": "tutorial/bigger-applications.md",
+    "heading": "include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies",
+    "dense": 0.5101,
+    "lexical": 0.1941
+   },
+   {
+    "doc": "tutorial/bigger-applications.md",
+    "heading": "an-example-file-structure",
+    "dense": 0.4155,
+    "lexical": 0.1469
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "setup-and-installation",
+    "dense": 0.6116,
+    "lexical": 0.1195
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "try-fastapi-cloud",
+    "dense": 0.651,
+    "lexical": 0.101
+   },
+   {
+    "doc": "advanced/behind-a-proxy.md",
+    "heading": "enable-proxy-forwarded-headers",
+    "dense": 0.6281,
+    "lexical": 0.0951
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about enabling a 'built-in admin panel,' which is a feature not mentioned or implied in the provided documentation snippets. The passages discuss installation, CLI usage, routing, and proxy headers, but not an admin panel feature.\n\nIt is self-contained as it doesn't reference any preceding context. It is realistic as developers often look for built-in administrative interfaces. The grounding is 5 because none of the passages address this specific feature."
+ },
+ "unans-0005": {
+  "nearest_sections": [
+   {
+    "doc": "index.md",
+    "heading": "opinions",
+    "dense": 0.6682,
+    "lexical": 0.0939
+   },
+   {
+    "doc": "tutorial/security/index.md",
+    "heading": "fastapi-utilities",
+    "dense": 0.6639,
+    "lexical": 0.2012
+   },
+   {
+    "doc": "tutorial/security/first-steps.md",
+    "heading": "security-first-steps",
+    "dense": 0.6626,
+    "lexical": 0.1034
+   },
+   {
+    "doc": "index.md",
+    "heading": "fastapi",
+    "dense": 0.6625,
+    "lexical": 0.0125
+   },
+   {
+    "doc": "tutorial/security/oauth2-jwt.md",
+    "heading": "recap",
+    "dense": 0.6566,
+    "lexical": 0.0656
+   },
+   {
+    "doc": "tutorial/bigger-applications.md",
+    "heading": "include-an-apirouter-with-a-custom-prefix-tags-responses-and-dependencies",
+    "dense": 0.4947,
+    "lexical": 0.2292
+   },
+   {
+    "doc": "advanced/security/index.md",
+    "heading": "advanced-security",
+    "dense": 0.4465,
+    "lexical": 0.2273
+   },
+   {
+    "doc": "reference/dependencies.md",
+    "heading": "security",
+    "dense": 0.5772,
+    "lexical": 0.2131
+   },
+   {
+    "doc": "reference/dependencies.md",
+    "heading": "dependencies-depends-and-security",
+    "dense": 0.4175,
+    "lexical": 0.187
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about security considerations for an 'admin panel' in FastAPI. The provided passages discuss general security concepts (OAuth2, JWT, using `Security()` and `Depends()`), but they do not contain any specific information or documentation regarding an 'admin panel' or its specific security considerations. Therefore, it is unanswerable from the provided context. It is a realistic question a developer might ask, as admin interfaces often require specific security considerations."
+ },
+ "unans-0006": {
+  "nearest_sections": [
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-cli",
+    "dense": 0.6308,
+    "lexical": 0.0689
+   },
+   {
+    "doc": "index.md",
+    "heading": "opinions",
+    "dense": 0.6236,
+    "lexical": 0.048
+   },
+   {
+    "doc": "tutorial/security/first-steps.md",
+    "heading": "security-first-steps",
+    "dense": 0.6195,
+    "lexical": 0.097
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "follow-the-author",
+    "dense": 0.6177,
+    "lexical": 0.0508
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "use-the-fastapi-run-command",
+    "dense": 0.6123,
+    "lexical": 0.0629
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6026,
+    "lexical": 0.4975
+   },
+   {
+    "doc": "how-to/extending-openapi.md",
+    "heading": "normal-fastapi",
+    "dense": 0.5645,
+    "lexical": 0.3507
+   },
+   {
+    "doc": "features.md",
+    "heading": "fastapi-features",
+    "dense": 0.5343,
+    "lexical": 0.3239
+   },
+   {
+    "doc": "reference/fastapi.md",
+    "heading": "fastapi-class",
+    "dense": 0.4886,
+    "lexical": 0.3219
+   },
+   {
+    "doc": "index.md",
+    "heading": "without-fastapi-cloud-cli",
+    "dense": 0.5243,
+    "lexical": 0.2392
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks how to configure an admin panel for user/permission management in FastAPI. None of the provided passages discuss building or configuring administrative panels, user management, or permissions, making it unanswerable from the context. It is reasonably realistic as developers often need this functionality, and the question is self-contained despite being in Portuguese."
+ },
+ "unans-0007": {
+  "nearest_sections": [
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6546,
+    "lexical": 0.0644
+   },
+   {
+    "doc": "how-to/configure-swagger-ui.md",
+    "heading": "configure-swagger-ui",
+    "dense": 0.6452,
+    "lexical": 0.1055
+   },
+   {
+    "doc": "tutorial/request-form-models.md",
+    "heading": "form-models",
+    "dense": 0.6407,
+    "lexical": 0.105
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6301,
+    "lexical": 0.0112
+   },
+   {
+    "doc": "how-to/custom-docs-ui-assets.md",
+    "heading": "include-the-custom-docs",
+    "dense": 0.6266,
+    "lexical": 0.161
+   },
+   {
+    "doc": "tutorial/request-forms.md",
+    "heading": "import-form",
+    "dense": 0.4827,
+    "lexical": 0.2656
+   },
+   {
+    "doc": "tutorial/request-forms-and-files.md",
+    "heading": "import-file-and-form",
+    "dense": 0.4651,
+    "lexical": 0.2082
+   },
+   {
+    "doc": "tutorial/request-forms.md",
+    "heading": "recap",
+    "dense": 0.4406,
+    "lexical": 0.2019
+   },
+   {
+    "doc": "reference/security/index.md",
+    "heading": "oauth2-password-form",
+    "dense": 0.4282,
+    "lexical": 0.1775
+   },
+   {
+    "doc": "tutorial/dependencies/index.md",
+    "heading": "fastapi-plug-ins",
+    "dense": 0.5885,
+    "lexical": 0.1685
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about integrating custom UI widgets for dynamic form interactions. None of the provided passages discuss custom UI widget integration beyond basic Swagger UI configuration or using Pydantic models for form fields. It is not answerable from the provided context. The question is self-contained, as it doesn't refer to external context. It is realistic as developers often want more advanced UI features than the defaults provide."
+ },
+ "unans-0008": {
+  "nearest_sections": [
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6784,
+    "lexical": 0.0784
+   },
+   {
+    "doc": "about/index.md",
+    "heading": "about",
+    "dense": 0.6779,
+    "lexical": 0.0314
+   },
+   {
+    "doc": "features.md",
+    "heading": "dependency-injection",
+    "dense": 0.6622,
+    "lexical": 0.1107
+   },
+   {
+    "doc": "index.md",
+    "heading": "fastapi",
+    "dense": 0.662,
+    "lexical": 0.0381
+   },
+   {
+    "doc": "advanced/response-cookies.md",
+    "heading": "more-info",
+    "dense": 0.6536,
+    "lexical": 0.0332
+   },
+   {
+    "doc": "tutorial/dependencies/index.md",
+    "heading": "dependencies",
+    "dense": 0.6223,
+    "lexical": 0.2172
+   },
+   {
+    "doc": "tutorial/security/oauth2-jwt.md",
+    "heading": "update-the-token-path-operation",
+    "dense": 0.3604,
+    "lexical": 0.2155
+   },
+   {
+    "doc": "advanced/websockets.md",
+    "heading": "websockets-client",
+    "dense": 0.4951,
+    "lexical": 0.1828
+   },
+   {
+    "doc": "tutorial/security/get-current-user.md",
+    "heading": "create-a-user-model",
+    "dense": 0.4107,
+    "lexical": 0.1789
+   },
+   {
+    "doc": "tutorial/testing.md",
+    "heading": "separating-tests",
+    "dense": 0.537,
+    "lexical": 0.173
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about integrating client-side UI components (like React/Vue components) with FastAPI for real-time feedback. FastAPI is a backend framework for building APIs. While it can *serve* data that a client-side UI uses, the documentation provided focuses on backend features (DI, performance, OpenAPI, etc.) and does not discuss the integration patterns or implementation of client-side UI components. Therefore, it is unanswerable from the provided text. It is self-contained and realistic for a developer trying to build a full-stack application."
+ },
+ "unans-0009": {
+  "nearest_sections": [
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.672,
+    "lexical": 0.0852
+   },
+   {
+    "doc": "features.md",
+    "heading": "dependency-injection",
+    "dense": 0.6553,
+    "lexical": 0.0077
+   },
+   {
+    "doc": "about/index.md",
+    "heading": "about",
+    "dense": 0.6531,
+    "lexical": 0.0341
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6436,
+    "lexical": 0.0148
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "follow-the-author",
+    "dense": 0.6431,
+    "lexical": 0.0087
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "swagger-openapi",
+    "dense": 0.5944,
+    "lexical": 0.2288
+   },
+   {
+    "doc": "index.md",
+    "heading": "interactive-api-docs",
+    "dense": 0.6073,
+    "lexical": 0.2188
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "interactive-api-docs",
+    "dense": 0.6073,
+    "lexical": 0.2188
+   },
+   {
+    "doc": "index.md",
+    "heading": "check-it",
+    "dense": 0.4558,
+    "lexical": 0.2103
+   },
+   {
+    "doc": "index.md",
+    "heading": "interactive-api-docs-upgrade",
+    "dense": 0.6049,
+    "lexical": 0.2007
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks how to integrate dynamic UI components into a FastAPI API. The provided passages discuss Dependency Injection, OpenAPI/Swagger documentation, and interactive API docs, but none of them cover the specific topic of integrating dynamic UI components into the API itself. The question is in Portuguese, but the core concept is outside the scope of the English documentation provided. It is realistic for a developer to ask this, as FastAPI is primarily a backend framework, and UI integration is usually handled by a separate frontend."
+ },
+ "unans-0010": {
+  "nearest_sections": [
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6453,
+    "lexical": 0.0788
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6336,
+    "lexical": 0.0137
+   },
+   {
+    "doc": "tutorial/security/simple-oauth2.md",
+    "heading": "code-to-get-the-username-and-password",
+    "dense": 0.6315,
+    "lexical": 0.0247
+   },
+   {
+    "doc": "tutorial/security/first-steps.md",
+    "heading": "security-first-steps",
+    "dense": 0.6297,
+    "lexical": 0.0154
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "fastapi-cloud",
+    "dense": 0.6147,
+    "lexical": 0.0238
+   },
+   {
+    "doc": "tutorial/response-model.md",
+    "heading": "return-the-same-input-data",
+    "dense": 0.5032,
+    "lexical": 0.1971
+   },
+   {
+    "doc": "advanced/index.md",
+    "heading": "advanced-user-guide",
+    "dense": 0.4617,
+    "lexical": 0.1629
+   },
+   {
+    "doc": "tutorial/security/simple-oauth2.md",
+    "heading": "recap",
+    "dense": 0.5385,
+    "lexical": 0.1422
+   },
+   {
+    "doc": "tutorial/security/get-current-user.md",
+    "heading": "create-a-user-model",
+    "dense": 0.3963,
+    "lexical": 0.1421
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "background-tasks",
+    "dense": 0.3955,
+    "lexical": 0.1349
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks for a complex, multi-step feature (user registration with email verification) that is not explicitly detailed in the provided snippets. While the snippets mention security, usernames, passwords, and background tasks (which could relate to sending verification emails), they do not provide a complete, step-by-step guide for implementing the entire flow. The question is self-contained and realistic for a developer, but the documentation is too high-level to answer it fully."
+ },
+ "unans-0011": {
+  "nearest_sections": [
+   {
+    "doc": "index.md",
+    "heading": "opinions",
+    "dense": 0.666,
+    "lexical": 0.0064
+   },
+   {
+    "doc": "features.md",
+    "heading": "dependency-injection",
+    "dense": 0.6556,
+    "lexical": 0.0309
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6555,
+    "lexical": 0.0115
+   },
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "dependencies-that-need-more-than-one-resource",
+    "dense": 0.6542,
+    "lexical": 0.0077
+   },
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-cli",
+    "dense": 0.6492,
+    "lexical": 0.0498
+   },
+   {
+    "doc": "tutorial/security/oauth2-jwt.md",
+    "heading": "advanced-usage-with-scopes",
+    "dense": 0.5798,
+    "lexical": 0.1766
+   },
+   {
+    "doc": "how-to/conditional-openapi.md",
+    "heading": "about-security-apis-and-docs",
+    "dense": 0.5101,
+    "lexical": 0.168
+   },
+   {
+    "doc": "tutorial/security/get-current-user.md",
+    "heading": "create-a-user-model",
+    "dense": 0.3857,
+    "lexical": 0.1677
+   },
+   {
+    "doc": "advanced/security/oauth2-scopes.md",
+    "heading": "check-it",
+    "dense": 0.5278,
+    "lexical": 0.1635
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "docker-compose",
+    "dense": 0.4267,
+    "lexical": 0.1569
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks for the 'best way' to manage user roles and permissions, which is a high-level architectural/design question. The provided passages discuss security, roles, and scopes in the context of OAuth2 and dependencies, but they do not offer a definitive 'best way' or a comprehensive guide on role/permission management strategy. The closest passage mentions configuring permissions using dependencies and OAuth2 scopes, but this is a feature, not a complete architectural answer to 'what is the best way.' Therefore, it is unanswerable from the provided text."
+ },
+ "unans-0012": {
+  "nearest_sections": [
+   {
+    "doc": "help-fastapi.md",
+    "heading": "follow-the-author",
+    "dense": 0.6464,
+    "lexical": 0.2399
+   },
+   {
+    "doc": "tutorial/security/first-steps.md",
+    "heading": "security-first-steps",
+    "dense": 0.6377,
+    "lexical": 0.0482
+   },
+   {
+    "doc": "tutorial/security/simple-oauth2.md",
+    "heading": "code-to-get-the-username-and-password",
+    "dense": 0.6314,
+    "lexical": 0.0776
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6239,
+    "lexical": 0.0431
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "fastapi-cloud",
+    "dense": 0.6236,
+    "lexical": 0.1564
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "follow-fastapi-online",
+    "dense": 0.5518,
+    "lexical": 0.3162
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "step-6-deploy-it",
+    "dense": 0.5847,
+    "lexical": 0.2719
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "star-fastapi-in-github",
+    "dense": 0.5533,
+    "lexical": 0.2661
+   },
+   {
+    "doc": "how-to/testing-database.md",
+    "heading": "testing-a-database",
+    "dense": 0.5568,
+    "lexical": 0.2495
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6207,
+    "lexical": 0.2475
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks for a complete implementation of a user registration system with email/password validation. While the passages mention 'Security - First Steps' and 'Code to get the username and password', they only provide high-level pointers or snippets, not a complete, ready-to-use implementation for registration/validation. Therefore, the documentation is not expected to fully answer this complex, multi-step implementation question. It is self-contained and realistic for a developer, though the answer is likely 'out of scope' for the provided snippets."
+ },
+ "unans-0013": {
+  "nearest_sections": [
+   {
+    "doc": "reference/background.md",
+    "heading": "background-tasks-backgroundtasks",
+    "dense": 0.6889,
+    "lexical": 0.1657
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "caveat",
+    "dense": 0.6878,
+    "lexical": 0.145
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "using-backgroundtasks",
+    "dense": 0.6513,
+    "lexical": 0.0134
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "dependency-injection",
+    "dense": 0.6422,
+    "lexical": 0.2914
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "create-a-task-function",
+    "dense": 0.6389,
+    "lexical": 0.3102
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "add-the-background-task",
+    "dense": 0.5135,
+    "lexical": 0.3599
+   },
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "background-tasks-and-dependencies-with-yield-technical-details",
+    "dense": 0.6353,
+    "lexical": 0.2708
+   },
+   {
+    "doc": "advanced/opentelemetry.md",
+    "heading": "trace-request-operations",
+    "dense": 0.6204,
+    "lexical": 0.2405
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about setting up a 'background task scheduler to run periodic jobs'. The provided documentation only covers `BackgroundTasks`, which executes tasks *after* a request response is sent, not scheduling periodic jobs (like cron jobs). The caveat mentions Celery for heavy background computation, but doesn't provide a direct setup guide for periodic scheduling within FastAPI itself."
+ },
+ "unans-0014": {
+  "nearest_sections": [
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-cli",
+    "dense": 0.6815,
+    "lexical": 0.0475
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "use-the-fastapi-run-command",
+    "dense": 0.6682,
+    "lexical": 0.0215
+   },
+   {
+    "doc": "index.md",
+    "heading": "opinions",
+    "dense": 0.6503,
+    "lexical": 0.0145
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6499,
+    "lexical": 0.035
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "install-the-server-program",
+    "dense": 0.6431,
+    "lexical": 0.0296
+   },
+   {
+    "doc": "ai-development.md",
+    "heading": "configure-your-app",
+    "dense": 0.5784,
+    "lexical": 0.211
+   },
+   {
+    "doc": "advanced/templates.md",
+    "heading": "templates",
+    "dense": 0.5377,
+    "lexical": 0.1735
+   },
+   {
+    "doc": "tutorial/path-operation-configuration.md",
+    "heading": "recap",
+    "dense": 0.4419,
+    "lexical": 0.1644
+   },
+   {
+    "doc": "how-to/configure-swagger-ui.md",
+    "heading": "configure-swagger-ui",
+    "dense": 0.6013,
+    "lexical": 0.1628
+   },
+   {
+    "doc": "history-design-future.md",
+    "heading": "alternatives",
+    "dense": 0.5322,
+    "lexical": 0.1397
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about 'cron jobs' with FastAPI. The provided passages discuss the FastAPI CLI, running the server with Uvicorn, configuration, templates, and Swagger UI. None of these passages mention or discuss cron jobs, making the question unanswerable from the provided context. It is self-contained and a realistic question for a developer looking to schedule tasks with their FastAPI application."
+ },
+ "unans-0015": {
+  "nearest_sections": [
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "caveat",
+    "dense": 0.6295,
+    "lexical": 0.0071
+   },
+   {
+    "doc": "reference/background.md",
+    "heading": "background-tasks-backgroundtasks",
+    "dense": 0.6112,
+    "lexical": 0.0213
+   },
+   {
+    "doc": "advanced/events.md",
+    "heading": "alternative-events-deprecated",
+    "dense": 0.6101,
+    "lexical": 0.008
+   },
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "choose-a-limit-for-your-application",
+    "dense": 0.608,
+    "lexical": 0.0079
+   },
+   {
+    "doc": "advanced/events.md",
+    "heading": "lifespan",
+    "dense": 0.6072,
+    "lexical": 0.0067
+   },
+   {
+    "doc": "index.md",
+    "heading": "check-it",
+    "dense": 0.3998,
+    "lexical": 0.1874
+   },
+   {
+    "doc": "history-design-future.md",
+    "heading": "alternatives",
+    "dense": 0.5024,
+    "lexical": 0.1186
+   },
+   {
+    "doc": "index.md",
+    "heading": "fastapi",
+    "dense": 0.5669,
+    "lexical": 0.0924
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.5982,
+    "lexical": 0.085
+   },
+   {
+    "doc": "index.md",
+    "heading": "opinions",
+    "dense": 0.5976,
+    "lexical": 0.0723
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks how to set up an integrated task scheduler in FastAPI to run jobs at specific intervals. The provided passages discuss `BackgroundTasks` (for tasks after a response) and `lifespan` (for startup/shutdown events), but they do not cover a general-purpose, interval-based task scheduler (like cron jobs or dedicated scheduling libraries). The closest mention of background work points to external tools like Celery, which is what the expected answer suggests is necessary, confirming the documentation doesn't cover it natively."
+ },
+ "unans-0016": {
+  "nearest_sections": [
+   {
+    "doc": "deployment/docker.md",
+    "heading": "fastapi-in-containers-docker",
+    "dense": 0.6367,
+    "lexical": 0.0114
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "try-fastapi-cloud",
+    "dense": 0.6319,
+    "lexical": 0.0258
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6211,
+    "lexical": 0.0642
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6183,
+    "lexical": 0.0112
+   },
+   {
+    "doc": "advanced/dataclasses.md",
+    "heading": "version",
+    "dense": 0.6182,
+    "lexical": 0.0203
+   },
+   {
+    "doc": "deployment/server-workers.md",
+    "heading": "containers-and-docker",
+    "dense": 0.5217,
+    "lexical": 0.1123
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "replication-number-of-processes",
+    "dense": 0.4399,
+    "lexical": 0.0997
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "container-images",
+    "dense": 0.483,
+    "lexical": 0.0986
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "one-load-balancer-multiple-worker-containers",
+    "dense": 0.4979,
+    "lexical": 0.0978
+   },
+   {
+    "doc": "tutorial/server-sent-events.md",
+    "heading": "technical-details",
+    "dense": 0.6078,
+    "lexical": 0.0911
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about enabling distributed caching with Redis in FastAPI. The provided passages discuss Docker, Kubernetes, and using Redis as a container image, but they do not provide any specific information or code on *how* to implement distributed caching within a FastAPI application using Redis. Therefore, the question is unanswerable from the given context. It is self-contained and a realistic question for a developer working with FastAPI in a production environment."
+ },
+ "unans-0017": {
+  "nearest_sections": [
+   {
+    "doc": "deployment/concepts.md",
+    "heading": "deployments-concepts",
+    "dense": 0.6618,
+    "lexical": 0.078
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "fastapi-in-containers-docker",
+    "dense": 0.6523,
+    "lexical": 0.0974
+   },
+   {
+    "doc": "deployment/index.md",
+    "heading": "deployment-strategies",
+    "dense": 0.6423,
+    "lexical": 0.0301
+   },
+   {
+    "doc": "tutorial/server-sent-events.md",
+    "heading": "technical-details",
+    "dense": 0.6408,
+    "lexical": 0.2211
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "try-fastapi-cloud",
+    "dense": 0.6375,
+    "lexical": 0.074
+   },
+   {
+    "doc": "how-to/extending-openapi.md",
+    "heading": "cache-the-openapi-schema",
+    "dense": 0.58,
+    "lexical": 0.1743
+   },
+   {
+    "doc": "history-design-future.md",
+    "heading": "alternatives",
+    "dense": 0.5577,
+    "lexical": 0.1447
+   },
+   {
+    "doc": "advanced/events.md",
+    "heading": "sub-applications",
+    "dense": 0.3766,
+    "lexical": 0.1314
+   },
+   {
+    "doc": "deployment/server-workers.md",
+    "heading": "containers-and-docker",
+    "dense": 0.5355,
+    "lexical": 0.1294
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks for 'best practices for using a distributed cache with FastAPI applications.' The provided passages discuss deployment concepts, Docker, FastAPI Cloud, caching the OpenAPI schema, and alternatives, but none of them specifically address or recommend best practices for integrating or using a *distributed cache* (like Redis or Memcached) within a FastAPI application context. Therefore, it is unanswerable from the provided text. It is self-contained as it doesn't reference any prior context. It is realistic because developers working with scalable FastAPI applications often need to implement distributed caching."
+ },
+ "unans-0018": {
+  "nearest_sections": [
+   {
+    "doc": "deployment/concepts.md",
+    "heading": "deployments-concepts",
+    "dense": 0.6297,
+    "lexical": 0.0528
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "try-fastapi-cloud",
+    "dense": 0.6291,
+    "lexical": 0.071
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "fastapi-in-containers-docker",
+    "dense": 0.6201,
+    "lexical": 0.0974
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "about-fastapi-cloud",
+    "dense": 0.6193,
+    "lexical": 0.0777
+   },
+   {
+    "doc": "deployment/index.md",
+    "heading": "deployment-strategies",
+    "dense": 0.6167,
+    "lexical": 0.0508
+   },
+   {
+    "doc": "how-to/extending-openapi.md",
+    "heading": "cache-the-openapi-schema",
+    "dense": 0.5356,
+    "lexical": 0.2711
+   },
+   {
+    "doc": "index.md",
+    "heading": "check-it",
+    "dense": 0.4207,
+    "lexical": 0.2142
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "docker-cache",
+    "dense": 0.4499,
+    "lexical": 0.1575
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "dockerfile",
+    "dense": 0.4598,
+    "lexical": 0.1437
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "interactive-api-docs",
+    "dense": 0.481,
+    "lexical": 0.1371
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about configuring distributed caching for performance improvement across multiple instances. The provided passages discuss deployment concepts, Docker, and caching the OpenAPI schema, but none of them address distributed caching mechanisms (like Redis, Memcached, etc.) for application performance across multiple running instances. It is an advanced architectural question outside the scope of the provided documentation snippets."
+ },
+ "unans-0019": {
+  "nearest_sections": [
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql",
+    "dense": 0.7619,
+    "lexical": 0.2706
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql-with-strawberry",
+    "dense": 0.729,
+    "lexical": 0.1641
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql-libraries",
+    "dense": 0.7148,
+    "lexical": 0.1643
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6532,
+    "lexical": 0.014
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6466,
+    "lexical": 0.0804
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "learn-more",
+    "dense": 0.5877,
+    "lexical": 0.3635
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "uvicorn",
+    "dense": 0.5841,
+    "lexical": 0.1727
+   }
+  ],
+  "judge_grounded": 3,
+  "judge_reason": "The question asks how to enable a *built-in* GraphQL server. The passages explain that FastAPI is *compatible* with ASGI-compatible GraphQL libraries (like Strawberry, Ariadne), but they do not describe a built-in feature for enabling GraphQL directly within FastAPI itself. Therefore, it is not clearly answered (grounded=3, as the context is close but doesn't provide the specific 'how-to' for a built-in feature). The question is self-contained, and it is a realistic question for a developer looking to add GraphQL support."
+ },
+ "unans-0020": {
+  "nearest_sections": [
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql",
+    "dense": 0.759,
+    "lexical": 0.3815
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql-with-strawberry",
+    "dense": 0.7318,
+    "lexical": 0.2827
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql-libraries",
+    "dense": 0.7026,
+    "lexical": 0.1616
+   },
+   {
+    "doc": "reference/testclient.md",
+    "heading": "test-client-testclient",
+    "dense": 0.6682,
+    "lexical": 0.045
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6601,
+    "lexical": 0.0894
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "learn-more",
+    "dense": 0.575,
+    "lexical": 0.4039
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "openapi-callbacks",
+    "dense": 0.463,
+    "lexical": 0.2782
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "write-the-callback-documentation-code",
+    "dense": 0.539,
+    "lexical": 0.2748
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks if GraphQL can be used with FastAPI *without an external library*. The passages explicitly list several external libraries (Strawberry, Ariadne, Tartiflette, Graphene) that can be used, and while they mention integration is easy, they do not provide a method or example of achieving GraphQL functionality *natively* within FastAPI itself without relying on one of these mentioned libraries. Therefore, the docs do not answer the question. It is self-contained and a realistic question for a developer exploring GraphQL integration with FastAPI."
+ },
+ "unans-0021": {
+  "nearest_sections": [
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql",
+    "dense": 0.7556,
+    "lexical": 0.4636
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql-with-strawberry",
+    "dense": 0.7164,
+    "lexical": 0.2811
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql-libraries",
+    "dense": 0.6992,
+    "lexical": 0.2377
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6497,
+    "lexical": 0.1378
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6373,
+    "lexical": 0.024
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "learn-more",
+    "dense": 0.5384,
+    "lexical": 0.6227
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "older-graphqlapp-from-starlette",
+    "dense": 0.5472,
+    "lexical": 0.1539
+   }
+  ],
+  "judge_grounded": 2,
+  "judge_reason": "The question asks how to enable an integrated GraphQL server in FastAPI. The passages mention that it's easy to integrate any ASGI-compatible GraphQL library (like Strawberry, Ariadne, etc.) with FastAPI, and even provide links to integration docs for Strawberry. While it doesn't give a single 'how-to' code snippet for a default integration, it strongly points to the solution (using external libraries) and provides resources, making it somewhat answerable/guided, but not directly answered with a simple 'yes/no' or single command."
+ },
+ "unans-0022": {
+  "nearest_sections": [
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "dependencies-that-need-more-than-one-resource",
+    "dense": 0.7212,
+    "lexical": 0.0464
+   },
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "limit-dependency-concurrency",
+    "dense": 0.6929,
+    "lexical": 0.0942
+   },
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "choose-a-limit-for-your-application",
+    "dense": 0.6818,
+    "lexical": 0.0524
+   },
+   {
+    "doc": "advanced/request-body-limits.md",
+    "heading": "set-limits-for-form-fields-and-files",
+    "dense": 0.6563,
+    "lexical": 0.0591
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6535,
+    "lexical": 0.0689
+   },
+   {
+    "doc": "tutorial/path-params-numeric-validations.md",
+    "heading": "number-validations-greater-than-or-equal",
+    "dense": 0.4246,
+    "lexical": 0.1602
+   },
+   {
+    "doc": "advanced/index.md",
+    "heading": "advanced-user-guide",
+    "dense": 0.4664,
+    "lexical": 0.1423
+   },
+   {
+    "doc": "tutorial/security/get-current-user.md",
+    "heading": "create-a-user-model",
+    "dense": 0.3427,
+    "lexical": 0.1242
+   },
+   {
+    "doc": "tutorial/index.md",
+    "heading": "tutorial-user-guide",
+    "dense": 0.5468,
+    "lexical": 0.1156
+   },
+   {
+    "doc": "deployment/https.md",
+    "heading": "proxy-forwarded-headers",
+    "dense": 0.531,
+    "lexical": 0.1099
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about enabling built-in rate limiting and quotas per user. The provided passages discuss dependency concurrency limits (`max_concurrency`) for database sessions and form/file size limits, but they do not mention or explain how to implement general request rate limiting or quotas per user in FastAPI."
+ },
+ "unans-0023": {
+  "nearest_sections": [
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "dependencies-that-need-more-than-one-resource",
+    "dense": 0.6769,
+    "lexical": 0.0462
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6535,
+    "lexical": 0.067
+   },
+   {
+    "doc": "tutorial/query-params-str-validations.md",
+    "heading": "alternative-old-query-as-the-default-value",
+    "dense": 0.6388,
+    "lexical": 0.0236
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "add-the-callback-router",
+    "dense": 0.6313,
+    "lexical": 0.1089
+   },
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "limit-dependency-concurrency",
+    "dense": 0.6306,
+    "lexical": 0.0398
+   },
+   {
+    "doc": "features.md",
+    "heading": "features",
+    "dense": 0.4179,
+    "lexical": 0.3395
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "intro",
+    "dense": 0.5245,
+    "lexical": 0.2299
+   },
+   {
+    "doc": "advanced/websockets.md",
+    "heading": "in-production",
+    "dense": 0.4166,
+    "lexical": 0.2209
+   },
+   {
+    "doc": "features.md",
+    "heading": "fastapi-features",
+    "dense": 0.579,
+    "lexical": 0.2074
+   },
+   {
+    "doc": "benchmarks.md",
+    "heading": "benchmarks-and-speed",
+    "dense": 0.5604,
+    "lexical": 0.1821
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks for the 'best way to implement request rate limiting and API quotas using FastAPI's native features.' The provided passages discuss dependency concurrency limits (`max_concurrency`) for resources like database sessions, but they do not mention or provide any information on general request rate limiting or API quotas. Therefore, the question is unanswerable from the provided context. It is self-contained and a very realistic question for a developer building a production API with FastAPI."
+ },
+ "unans-0024": {
+  "nearest_sections": [
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6378,
+    "lexical": 0.0961
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "add-the-callback-router",
+    "dense": 0.6245,
+    "lexical": 0.0096
+   },
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "dependencies-that-need-more-than-one-resource",
+    "dense": 0.6116,
+    "lexical": 0.0112
+   },
+   {
+    "doc": "advanced/websockets.md",
+    "heading": "using-depends-and-others",
+    "dense": 0.6111,
+    "lexical": 0.2167
+   },
+   {
+    "doc": "how-to/configure-swagger-ui.md",
+    "heading": "change-default-swagger-ui-parameters",
+    "dense": 0.61,
+    "lexical": 0.0131
+   },
+   {
+    "doc": "index.md",
+    "heading": "check-it",
+    "dense": 0.4161,
+    "lexical": 0.212
+   },
+   {
+    "doc": "advanced/websockets.md",
+    "heading": "more-info",
+    "dense": 0.4285,
+    "lexical": 0.1674
+   },
+   {
+    "doc": "project-generation.md",
+    "heading": "full-stack-fastapi-template",
+    "dense": 0.5751,
+    "lexical": 0.124
+   },
+   {
+    "doc": "tutorial/security/get-current-user.md",
+    "heading": "code-size",
+    "dense": 0.4225,
+    "lexical": 0.1092
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks how to configure rate limits and quotas for endpoints in FastAPI. None of the provided passages discuss rate limiting, quotas, or throttling mechanisms. The question is perfectly self-contained and is a very realistic question for a developer using a web framework like FastAPI."
+ },
+ "unans-0025": {
+  "nearest_sections": [
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-dev",
+    "dense": 0.6919,
+    "lexical": 0.1808
+   },
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-run",
+    "dense": 0.6729,
+    "lexical": 0.0898
+   },
+   {
+    "doc": "how-to/configure-swagger-ui.md",
+    "heading": "change-default-swagger-ui-parameters",
+    "dense": 0.6686,
+    "lexical": 0.0696
+   },
+   {
+    "doc": "index.md",
+    "heading": "example-upgrade",
+    "dense": 0.6428,
+    "lexical": 0.1187
+   },
+   {
+    "doc": "advanced/behind-a-proxy.md",
+    "heading": "additional-servers",
+    "dense": 0.6415,
+    "lexical": 0.0494
+   },
+   {
+    "doc": "advanced/settings.md",
+    "heading": "the-config-file",
+    "dense": 0.4841,
+    "lexical": 0.3611
+   },
+   {
+    "doc": "advanced/settings.md",
+    "heading": "read-settings-from-env",
+    "dense": 0.4556,
+    "lexical": 0.2677
+   },
+   {
+    "doc": "advanced/settings.md",
+    "heading": "use-the-settings",
+    "dense": 0.4536,
+    "lexical": 0.252
+   },
+   {
+    "doc": "deployment/concepts.md",
+    "heading": "in-a-remote-server",
+    "dense": 0.6169,
+    "lexical": 0.2323
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "server-machine-and-server-program",
+    "dense": 0.3411,
+    "lexical": 0.2004
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about configuring FastAPI to automatically reload settings from a *remote config server* during development. The provided passages discuss auto-reloading during development (`fastapi dev`), environment variables (`FASTAPI_ENV`), and reading settings from local `.env` files using Pydantic, but they do not mention or provide any information on integrating with or reloading settings from an external, remote configuration server."
+ },
+ "unans-0026": {
+  "nearest_sections": [
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-run",
+    "dense": 0.6554,
+    "lexical": 0.0111
+   },
+   {
+    "doc": "deployment/concepts.md",
+    "heading": "deployments-concepts",
+    "dense": 0.6443,
+    "lexical": 0.0836
+   },
+   {
+    "doc": "how-to/configure-swagger-ui.md",
+    "heading": "change-default-swagger-ui-parameters",
+    "dense": 0.6403,
+    "lexical": 0.0509
+   },
+   {
+    "doc": "tutorial/server-sent-events.md",
+    "heading": "technical-details",
+    "dense": 0.6384,
+    "lexical": 0.1307
+   },
+   {
+    "doc": "deployment/concepts.md",
+    "heading": "in-a-remote-server",
+    "dense": 0.6247,
+    "lexical": 0.1604
+   },
+   {
+    "doc": "advanced/settings.md",
+    "heading": "read-settings-from-env",
+    "dense": 0.4009,
+    "lexical": 0.2132
+   },
+   {
+    "doc": "advanced/settings.md",
+    "heading": "the-config-file",
+    "dense": 0.4453,
+    "lexical": 0.1868
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "server-machine-and-server-program",
+    "dense": 0.3807,
+    "lexical": 0.1675
+   },
+   {
+    "doc": "advanced/path-operation-advanced-configuration.md",
+    "heading": "path-operation-advanced-configuration",
+    "dense": 0.4698,
+    "lexical": 0.1596
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about 'best practices for implementing hot-reloading of configuration in FastAPI when using a remote config server.' The provided passages discuss auto-reloading, deployments, reading settings from `.env`, and general server concepts, but they do not mention or provide guidance on 'hot-reloading' specifically in the context of a 'remote config server.' Therefore, it is unanswerable from the provided context. It is self-contained and realistic for an advanced developer."
+ },
+ "unans-0027": {
+  "nearest_sections": [
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-run",
+    "dense": 0.6603,
+    "lexical": 0.2045
+   },
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-dev",
+    "dense": 0.6301,
+    "lexical": 0.1435
+   },
+   {
+    "doc": "how-to/configure-swagger-ui.md",
+    "heading": "change-default-swagger-ui-parameters",
+    "dense": 0.628,
+    "lexical": 0.0188
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "add-the-callback-router",
+    "dense": 0.6147,
+    "lexical": 0.0137
+   },
+   {
+    "doc": "advanced/behind-a-proxy.md",
+    "heading": "redirects-with-https",
+    "dense": 0.6134,
+    "lexical": 0.013
+   },
+   {
+    "doc": "how-to/custom-docs-ui-assets.md",
+    "heading": "test-it",
+    "dense": 0.4381,
+    "lexical": 0.2945
+   },
+   {
+    "doc": "how-to/custom-docs-ui-assets.md",
+    "heading": "test-static-files-ui",
+    "dense": 0.4645,
+    "lexical": 0.2487
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "run-the-server-program",
+    "dense": 0.589,
+    "lexical": 0.2267
+   },
+   {
+    "doc": "index.md",
+    "heading": "example-upgrade",
+    "dense": 0.6086,
+    "lexical": 0.1657
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about configuring automatic hot-reload for a *remote* server configuration, which is a complex deployment/infrastructure concern. The provided passages only discuss local development mode (`fastapi dev` with auto-reload) or general deployment concepts, but not specifically how to configure remote hot-reloading of *settings* in a remote environment. It is essentially unanswerable from the provided text. It is reasonably realistic as developers often deal with remote deployments, but the specific combination of 'hot-reload' and 'remote configuration' makes it hard to answer from the docs."
+ },
+ "unans-0028": {
+  "nearest_sections": [
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "caveat",
+    "dense": 0.7209,
+    "lexical": 0.3863
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "dependency-injection",
+    "dense": 0.6361,
+    "lexical": 0.2023
+   },
+   {
+    "doc": "how-to/graphql.md",
+    "heading": "graphql",
+    "dense": 0.6238,
+    "lexical": 0.0711
+   },
+   {
+    "doc": "advanced/generate-clients.md",
+    "heading": "create-a-typescript-sdk",
+    "dense": 0.622,
+    "lexical": 0.0091
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6162,
+    "lexical": 0.0555
+   },
+   {
+    "doc": "reference/background.md",
+    "heading": "background-tasks-backgroundtasks",
+    "dense": 0.5791,
+    "lexical": 0.2511
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "recap",
+    "dense": 0.4894,
+    "lexical": 0.2426
+   },
+   {
+    "doc": "tutorial/dependencies/dependencies-with-yield.md",
+    "heading": "dependencies-with-yield-httpexception-except-and-background-tasks",
+    "dense": 0.5283,
+    "lexical": 0.2286
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "technical-details",
+    "dense": 0.5649,
+    "lexical": 0.2058
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about integrating a message queue like RabbitMQ for background tasks. The passages mention Celery and message/job queue managers like RabbitMQ in the context of 'bigger tools' for heavy background computation, but they do not provide instructions or code on *how* to integrate RabbitMQ directly with FastAPI. Therefore, the question is unanswerable from the provided text. It is self-contained and realistic for a developer looking for advanced background processing solutions."
+ },
+ "unans-0029": {
+  "nearest_sections": [
+   {
+    "doc": "help-fastapi.md",
+    "heading": "subscribe-to-the-newsletter",
+    "dense": 0.6307,
+    "lexical": 0.2133
+   },
+   {
+    "doc": "deployment/cloud.md",
+    "heading": "cloud-providers-sponsors",
+    "dense": 0.6103,
+    "lexical": 0.0134
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "follow-the-author",
+    "dense": 0.6092,
+    "lexical": 0.0058
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "try-fastapi-cloud",
+    "dense": 0.6024,
+    "lexical": 0.0228
+   },
+   {
+    "doc": "tutorial/stream-json-lines.md",
+    "heading": "server-sent-events-sse",
+    "dense": 0.596,
+    "lexical": 0.1679
+   },
+   {
+    "doc": "advanced/events.md",
+    "heading": "sub-applications",
+    "dense": 0.4689,
+    "lexical": 0.2241
+   },
+   {
+    "doc": "advanced/sub-applications.md",
+    "heading": "sub-application",
+    "dense": 0.5619,
+    "lexical": 0.1911
+   },
+   {
+    "doc": "reference/sse.md",
+    "heading": "server-sent-events-eventsourceresponse-and-serversentevent",
+    "dense": 0.5789,
+    "lexical": 0.1674
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about integrating an external message broker (Redis Pub/Sub) for event handling, which is a complex architectural pattern not covered in the provided snippets. The snippets only mention SSE, which is a different mechanism for server-to-client communication. The question is self-contained and realistic for a developer looking for advanced integration patterns."
+ },
+ "unans-0030": {
+  "nearest_sections": [
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "caveat",
+    "dense": 0.6499,
+    "lexical": 0.0104
+   },
+   {
+    "doc": "async.md",
+    "heading": "in-a-hurry",
+    "dense": 0.6247,
+    "lexical": 0.0133
+   },
+   {
+    "doc": "how-to/separate-openapi-schemas.md",
+    "heading": "do-not-separate-schemas",
+    "dense": 0.6167,
+    "lexical": 0.0231
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "dependency-injection",
+    "dense": 0.6155,
+    "lexical": 0.012
+   },
+   {
+    "doc": "index.md",
+    "heading": "create-it",
+    "dense": 0.6136,
+    "lexical": 0.0291
+   },
+   {
+    "doc": "index.md",
+    "heading": "check-it",
+    "dense": 0.4037,
+    "lexical": 0.2743
+   },
+   {
+    "doc": "index.md",
+    "heading": "fastapi",
+    "dense": 0.5627,
+    "lexical": 0.1352
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6017,
+    "lexical": 0.1244
+   },
+   {
+    "doc": "index.md",
+    "heading": "opinions",
+    "dense": 0.5746,
+    "lexical": 0.1058
+   },
+   {
+    "doc": "how-to/extending-openapi.md",
+    "heading": "normal-fastapi",
+    "dense": 0.5488,
+    "lexical": 0.0877
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about setting up an integrated message queue for background task synchronization. The passages mention `BackgroundTasks` for small background tasks and suggest using external tools like Celery with RabbitMQ or Redis for heavy background computation that requires multi-process/multi-server capabilities. While it points to external solutions, it doesn't provide a direct, integrated solution *within* FastAPI documentation, making it unanswerable from the provided text. It is self-contained and realistic for a developer looking for robust background processing solutions."
+ },
+ "unans-0031": {
+  "nearest_sections": [
+   {
+    "doc": "tutorial/server-sent-events.md",
+    "heading": "no-return-type",
+    "dense": 0.6589,
+    "lexical": 0.1096
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6486,
+    "lexical": 0.0132
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6425,
+    "lexical": 0.0758
+   },
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-cli",
+    "dense": 0.6422,
+    "lexical": 0.0318
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "deploy-your-app-optional",
+    "dense": 0.6354,
+    "lexical": 0.0422
+   },
+   {
+    "doc": "tutorial/response-model.md",
+    "heading": "return-the-same-input-data",
+    "dense": 0.4977,
+    "lexical": 0.2468
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "background-tasks",
+    "dense": 0.4632,
+    "lexical": 0.2104
+   },
+   {
+    "doc": "advanced/openapi-webhooks.md",
+    "heading": "openapi-webhooks",
+    "dense": 0.4617,
+    "lexical": 0.1781
+   },
+   {
+    "doc": "tutorial/request-form-models.md",
+    "heading": "combine-unions-of-form-models",
+    "dense": 0.4382,
+    "lexical": 0.1698
+   },
+   {
+    "doc": "tutorial/body.md",
+    "heading": "request-body",
+    "dense": 0.5618,
+    "lexical": 0.1579
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about a 'built-in email sending feature,' which is not mentioned or implied in any of the provided passages. The closest passage mentions 'Email notifications sent after performing an action' in the context of background tasks, but this is an *example* of *using* background tasks for email, not a description of a built-in email sending feature provided by FastAPI itself. Therefore, it is unanswerable from the text."
+ },
+ "unans-0032": {
+  "nearest_sections": [
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6751,
+    "lexical": 0.0281
+   },
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-cli",
+    "dense": 0.6725,
+    "lexical": 0.0381
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6568,
+    "lexical": 0.0762
+   },
+   {
+    "doc": "tutorial/index.md",
+    "heading": "install-fastapi",
+    "dense": 0.6554,
+    "lexical": 0.0602
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "deploy-your-own-server",
+    "dense": 0.655,
+    "lexical": 0.0137
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "step-1-import-fastapi",
+    "dense": 0.6389,
+    "lexical": 0.3014
+   },
+   {
+    "doc": "tutorial/response-model.md",
+    "heading": "return-the-same-input-data",
+    "dense": 0.4688,
+    "lexical": 0.2159
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "background-tasks",
+    "dense": 0.4713,
+    "lexical": 0.178
+   },
+   {
+    "doc": "ai-development.md",
+    "heading": "configure-your-app",
+    "dense": 0.614,
+    "lexical": 0.1695
+   },
+   {
+    "doc": "tutorial/background-tasks.md",
+    "heading": "create-a-task-function",
+    "dense": 0.6077,
+    "lexical": 0.1643
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks for steps to configure and use email sending functionality. The provided passages mention background tasks being useful for 'Email notifications sent after performing an action' and give an example of simulating this by writing to a file, but they do not provide any specific configuration or usage guide for actual email sending (like SMTP setup, using an email library, etc.). Therefore, the documentation does not cover this specific functionality."
+ },
+ "unans-0033": {
+  "nearest_sections": [
+   {
+    "doc": "tutorial/server-sent-events.md",
+    "heading": "no-return-type",
+    "dense": 0.6123,
+    "lexical": 0.1197
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6074,
+    "lexical": 0.4975
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "add-the-callback-router",
+    "dense": 0.6073,
+    "lexical": 0.0496
+   },
+   {
+    "doc": "advanced/response-cookies.md",
+    "heading": "return-a-response-directly",
+    "dense": 0.6012,
+    "lexical": 0.0651
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "follow-the-author",
+    "dense": 0.6011,
+    "lexical": 0.0508
+   },
+   {
+    "doc": "how-to/extending-openapi.md",
+    "heading": "normal-fastapi",
+    "dense": 0.5506,
+    "lexical": 0.3507
+   },
+   {
+    "doc": "features.md",
+    "heading": "fastapi-features",
+    "dense": 0.5549,
+    "lexical": 0.3239
+   },
+   {
+    "doc": "reference/fastapi.md",
+    "heading": "fastapi-class",
+    "dense": 0.5237,
+    "lexical": 0.3219
+   },
+   {
+    "doc": "index.md",
+    "heading": "without-fastapi-cloud-cli",
+    "dense": 0.5254,
+    "lexical": 0.2392
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about sending emails using FastAPI's internal functionality. None of the provided passages discuss email sending capabilities within FastAPI. It is completely unrelated to the snippets provided. The question is self-contained and realistic for a developer looking for specific functionality.\n\n*Grounded: 5 because the passages do not mention email sending.*"
+ },
+ "unans-0034": {
+  "nearest_sections": [
+   {
+    "doc": "help-fastapi.md",
+    "heading": "try-fastapi-cloud",
+    "dense": 0.6353,
+    "lexical": 0.0817
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "deploy-your-own-server",
+    "dense": 0.6276,
+    "lexical": 0.0101
+   },
+   {
+    "doc": "advanced/advanced-dependencies.md",
+    "heading": "dependencies-that-need-more-than-one-resource",
+    "dense": 0.6199,
+    "lexical": 0.0065
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6061,
+    "lexical": 0.0097
+   },
+   {
+    "doc": "project-generation.md",
+    "heading": "full-stack-fastapi-template-technology-stack-and-features",
+    "dense": 0.6049,
+    "lexical": 0.0218
+   },
+   {
+    "doc": "deployment/server-workers.md",
+    "heading": "recap",
+    "dense": 0.5745,
+    "lexical": 0.1421
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "uvicorn",
+    "dense": 0.5168,
+    "lexical": 0.1365
+   },
+   {
+    "doc": "features.md",
+    "heading": "security-and-authentication",
+    "dense": 0.5184,
+    "lexical": 0.1271
+   },
+   {
+    "doc": "tutorial/dependencies/index.md",
+    "heading": "fastapi-compatibility",
+    "dense": 0.5845,
+    "lexical": 0.1257
+   },
+   {
+    "doc": "how-to/testing-database.md",
+    "heading": "testing-a-database",
+    "dense": 0.5702,
+    "lexical": 0.1198
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about enabling built-in multi-tenant support with isolated databases. None of the provided passages discuss multi-tenancy, database isolation strategies, or built-in features for this. The closest topics are general database integration (SQLModel, PostgreSQL) and dependency management, but not multi-tenancy itself. The question is self-contained, and it is a realistic, albeit advanced, architectural question a developer might ask."
+ },
+ "unans-0035": {
+  "nearest_sections": [
+   {
+    "doc": "deployment/docker.md",
+    "heading": "fastapi-in-containers-docker",
+    "dense": 0.6186,
+    "lexical": 0.0187
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "add-the-callback-router",
+    "dense": 0.6185,
+    "lexical": 0.0047
+   },
+   {
+    "doc": "tutorial/bigger-applications.md",
+    "heading": "include-the-apirouters-for-users-and-items",
+    "dense": 0.6125,
+    "lexical": 0.0062
+   },
+   {
+    "doc": "tutorial/bigger-applications.md",
+    "heading": "include-a-path-operation",
+    "dense": 0.6116,
+    "lexical": 0.0085
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "deploy-your-own-server",
+    "dense": 0.6084,
+    "lexical": 0.0086
+   },
+   {
+    "doc": "features.md",
+    "heading": "features",
+    "dense": 0.4134,
+    "lexical": 0.2409
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "uvicorn",
+    "dense": 0.5361,
+    "lexical": 0.2184
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "intro",
+    "dense": 0.4965,
+    "lexical": 0.15
+   },
+   {
+    "doc": "features.md",
+    "heading": "fastapi-features",
+    "dense": 0.5376,
+    "lexical": 0.1472
+   },
+   {
+    "doc": "deployment/server-workers.md",
+    "heading": "recap",
+    "dense": 0.5566,
+    "lexical": 0.1336
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about 'best practices for implementing multi-tenant routing' using 'built-in multi-tenant features'. The provided passages discuss Docker deployment, including routers, and using Uvicorn workers for multi-processing, but they do not contain any specific documentation or discussion on 'multi-tenant routing' features within FastAPI itself. Therefore, it is unanswerable from the provided context. The question is self-contained, and while multi-tenancy is a complex topic, it is a realistic architectural question a developer might ask when building a production FastAPI application."
+ },
+ "unans-0036": {
+  "nearest_sections": [
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "deploy-your-own-server",
+    "dense": 0.6566,
+    "lexical": 0.0231
+   },
+   {
+    "doc": "deployment/docker.md",
+    "heading": "fastapi-in-containers-docker",
+    "dense": 0.6456,
+    "lexical": 0.0229
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6341,
+    "lexical": 0.0224
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "deploy-to-other-cloud-providers",
+    "dense": 0.6322,
+    "lexical": 0.0394
+   },
+   {
+    "doc": "index.md",
+    "heading": "deploy-to-other-cloud-providers",
+    "dense": 0.6322,
+    "lexical": 0.0394
+   },
+   {
+    "doc": "deployment/server-workers.md",
+    "heading": "recap",
+    "dense": 0.5737,
+    "lexical": 0.2232
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "uvicorn",
+    "dense": 0.559,
+    "lexical": 0.213
+   },
+   {
+    "doc": "tutorial/path-operation-configuration.md",
+    "heading": "description-from-docstring",
+    "dense": 0.4767,
+    "lexical": 0.1731
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6221,
+    "lexical": 0.1284
+   },
+   {
+    "doc": "tutorial/stream-json-lines.md",
+    "heading": "json-lines",
+    "dense": 0.3899,
+    "lexical": 0.1194
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about enabling 'native multi-tenancy' (multi-locador nativo) in FastAPI. None of the provided passages discuss multi-tenancy features. The closest related concept is running multiple processes/workers for CPU utilization, but this is not the same as multi-tenancy. The question is in Portuguese, but the core concept is outside the scope of the English documentation provided."
+ },
+ "unans-0037": {
+  "nearest_sections": [
+   {
+    "doc": "advanced/dataclasses.md",
+    "heading": "version",
+    "dense": 0.6935,
+    "lexical": 0.0167
+   },
+   {
+    "doc": "deployment/versions.md",
+    "heading": "upgrading-the-fastapi-versions",
+    "dense": 0.6908,
+    "lexical": 0.0545
+   },
+   {
+    "doc": "deployment/versions.md",
+    "heading": "pin-your-fastapi-version",
+    "dense": 0.6828,
+    "lexical": 0.0992
+   },
+   {
+    "doc": "tutorial/schema-extra-example.md",
+    "heading": "summary",
+    "dense": 0.6612,
+    "lexical": 0.0071
+   },
+   {
+    "doc": "deployment/versions.md",
+    "heading": "about-fastapi-versions",
+    "dense": 0.6601,
+    "lexical": 0.1405
+   },
+   {
+    "doc": "advanced/security/oauth2-scopes.md",
+    "heading": "oauth2-scopes",
+    "dense": 0.5848,
+    "lexical": 0.1337
+   },
+   {
+    "doc": "deployment/versions.md",
+    "heading": "about-versions",
+    "dense": 0.6531,
+    "lexical": 0.1293
+   },
+   {
+    "doc": "advanced/websockets.md",
+    "heading": "using-depends-and-others",
+    "dense": 0.5849,
+    "lexical": 0.1194
+   },
+   {
+    "doc": "deployment/versions.md",
+    "heading": "about-starlette",
+    "dense": 0.6491,
+    "lexical": 0.1177
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about enabling automatic API versioning, which is not mentioned in any of the provided passages. The passages discuss version pinning, upgrading FastAPI, and OAuth2 scopes, but not a feature for automatic API versioning.\n\nThe question is self-contained as it doesn't refer to any preceding context. It is a very realistic question for a developer using FastAPI, as versioning is a common concern in API development."
+ },
+ "unans-0038": {
+  "nearest_sections": [
+   {
+    "doc": "advanced/dataclasses.md",
+    "heading": "version",
+    "dense": 0.6546,
+    "lexical": 0.0171
+   },
+   {
+    "doc": "deployment/versions.md",
+    "heading": "upgrading-the-fastapi-versions",
+    "dense": 0.6438,
+    "lexical": 0.0149
+   },
+   {
+    "doc": "deployment/versions.md",
+    "heading": "pin-your-fastapi-version",
+    "dense": 0.6437,
+    "lexical": 0.0241
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6333,
+    "lexical": 0.0541
+   },
+   {
+    "doc": "tutorial/index.md",
+    "heading": "ai-agent-skills",
+    "dense": 0.6276,
+    "lexical": 0.064
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "write-the-callback-documentation-code",
+    "dense": 0.5757,
+    "lexical": 0.1448
+   },
+   {
+    "doc": "async.md",
+    "heading": "in-a-hurry",
+    "dense": 0.5832,
+    "lexical": 0.1413
+   },
+   {
+    "doc": "advanced/security/oauth2-scopes.md",
+    "heading": "about-third-party-integrations",
+    "dense": 0.5442,
+    "lexical": 0.116
+   },
+   {
+    "doc": "tutorial/server-sent-events.md",
+    "heading": "technical-details",
+    "dense": 0.5812,
+    "lexical": 0.1112
+   },
+   {
+    "doc": "advanced/behind-a-proxy.md",
+    "heading": "disable-automatic-server-from-root-path",
+    "dense": 0.5577,
+    "lexical": 0.1044
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about 'best practices for implementing automatic API versioning using a third-party library.' The provided passages discuss versioning of FastAPI itself, using third-party libraries for AI skills, and general third-party integrations (like OAuth2), but none of them specifically detail best practices for *implementing* automatic API versioning using an external library. Therefore, it is unanswerable from the provided context. It is self-contained and a realistic question for a developer."
+ },
+ "unans-0039": {
+  "nearest_sections": [
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "add-the-callback-router",
+    "dense": 0.646,
+    "lexical": 0.0148
+   },
+   {
+    "doc": "advanced/dataclasses.md",
+    "heading": "version",
+    "dense": 0.6088,
+    "lexical": 0.0468
+   },
+   {
+    "doc": "deployment/versions.md",
+    "heading": "pin-your-fastapi-version",
+    "dense": 0.6057,
+    "lexical": 0.0285
+   },
+   {
+    "doc": "advanced/sub-applications.md",
+    "heading": "technical-details-root-path",
+    "dense": 0.6034,
+    "lexical": 0.0269
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6018,
+    "lexical": 0.1484
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "openapi",
+    "dense": 0.5391,
+    "lexical": 0.3322
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "swagger-openapi",
+    "dense": 0.5585,
+    "lexical": 0.2106
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "follow-fastapi-online",
+    "dense": 0.491,
+    "lexical": 0.1895
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "requests",
+    "dense": 0.5516,
+    "lexical": 0.1867
+   },
+   {
+    "doc": "deployment/concepts.md",
+    "heading": "small-errors-automatically-handled",
+    "dense": 0.5147,
+    "lexical": 0.1838
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about implementing automatic API versioning using path versioning routes. While the passages mention 'Version' (in the context of FastAPI versioning, not API versioning), they do not provide any information or guidance on how to implement API versioning (e.g., using `/v1/`, `/v2/`) within FastAPI routes. Therefore, the question is unanswerable based on the provided context. It is self-contained and a realistic question for a developer working with API design."
+ },
+ "unans-0040": {
+  "nearest_sections": [
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6315,
+    "lexical": 0.0868
+   },
+   {
+    "doc": "fastapi-cli.md",
+    "heading": "fastapi-cli",
+    "dense": 0.6077,
+    "lexical": 0.0318
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "try-fastapi-cloud",
+    "dense": 0.5972,
+    "lexical": 0.0349
+   },
+   {
+    "doc": "deployment/manually.md",
+    "heading": "use-the-fastapi-run-command",
+    "dense": 0.5938,
+    "lexical": 0.0248
+   },
+   {
+    "doc": "index.md",
+    "heading": "opinions",
+    "dense": 0.5935,
+    "lexical": 0.0084
+   },
+   {
+    "doc": "tutorial/request-files.md",
+    "heading": "import-file",
+    "dense": 0.4855,
+    "lexical": 0.2241
+   },
+   {
+    "doc": "tutorial/request-forms-and-files.md",
+    "heading": "import-file-and-form",
+    "dense": 0.4513,
+    "lexical": 0.1785
+   },
+   {
+    "doc": "tutorial/security/first-steps.md",
+    "heading": "use-it",
+    "dense": 0.5303,
+    "lexical": 0.158
+   },
+   {
+    "doc": "tutorial/dependencies/index.md",
+    "heading": "dependencies",
+    "dense": 0.5146,
+    "lexical": 0.1486
+   },
+   {
+    "doc": "tutorial/testing.md",
+    "heading": "fastapi-app-file",
+    "dense": 0.5151,
+    "lexical": 0.1363
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about integrating FastAPI with AWS S3 for file storage, which is an external service integration not covered in the provided documentation snippets. It is self-contained and a realistic question for a developer, although the answer is that the docs don't cover it."
+ },
+ "unans-0041": {
+  "nearest_sections": [
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "deploy-to-other-cloud-providers",
+    "dense": 0.6581,
+    "lexical": 0.1352
+   },
+   {
+    "doc": "index.md",
+    "heading": "deploy-to-other-cloud-providers",
+    "dense": 0.6581,
+    "lexical": 0.1352
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "deploy-to-other-cloud-providers",
+    "dense": 0.6581,
+    "lexical": 0.1352
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "about-fastapi-cloud",
+    "dense": 0.6566,
+    "lexical": 0.1086
+   },
+   {
+    "doc": "deployment/cloud.md",
+    "heading": "fastapi-cloud",
+    "dense": 0.653,
+    "lexical": 0.1212
+   },
+   {
+    "doc": "help-fastapi.md",
+    "heading": "try-fastapi-cloud",
+    "dense": 0.6419,
+    "lexical": 0.1766
+   },
+   {
+    "doc": "index.md",
+    "heading": "without-fastapi-cloud-cli",
+    "dense": 0.5697,
+    "lexical": 0.1757
+   },
+   {
+    "doc": "deployment/cloud.md",
+    "heading": "deploy-fastapi-on-cloud-providers",
+    "dense": 0.6306,
+    "lexical": 0.1571
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks for 'best practices for using Google Cloud Storage with FastAPI applications.' The provided passages only state that FastAPI can be deployed to 'any cloud provider' and refer the user to the cloud provider's guides. None of the passages offer specific best practices for integrating GCS with FastAPI. It is completely outside the scope of the provided documentation snippets."
+ },
+ "unans-0042": {
+  "nearest_sections": [
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "deploy-your-app-optional",
+    "dense": 0.6469,
+    "lexical": 0.0251
+   },
+   {
+    "doc": "index.md",
+    "heading": "deploy-your-app-optional",
+    "dense": 0.6469,
+    "lexical": 0.0251
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "deploy-to-other-cloud-providers",
+    "dense": 0.6444,
+    "lexical": 0.0283
+   },
+   {
+    "doc": "deployment/fastapicloud.md",
+    "heading": "deploy-to-other-cloud-providers",
+    "dense": 0.6444,
+    "lexical": 0.0283
+   },
+   {
+    "doc": "index.md",
+    "heading": "deploy-to-other-cloud-providers",
+    "dense": 0.6444,
+    "lexical": 0.0283
+   },
+   {
+    "doc": "tutorial/request-files.md",
+    "heading": "optional-file-upload",
+    "dense": 0.4166,
+    "lexical": 0.2777
+   },
+   {
+    "doc": "index.md",
+    "heading": "check-it",
+    "dense": 0.3946,
+    "lexical": 0.203
+   },
+   {
+    "doc": "advanced/request-body-limits.md",
+    "heading": "what-counts-toward-the-limit",
+    "dense": 0.5237,
+    "lexical": 0.1614
+   },
+   {
+    "doc": "tutorial/request-files.md",
+    "heading": "multiple-file-uploads",
+    "dense": 0.5587,
+    "lexical": 0.1593
+   },
+   {
+    "doc": "advanced/request-body-limits.md",
+    "heading": "request-body-limits",
+    "dense": 0.5125,
+    "lexical": 0.1185
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about integrating cloud storage for saving uploaded files. None of the provided passages discuss specific integrations with cloud storage providers (like AWS S3, Google Cloud Storage, etc.). The passages cover deployment, file upload mechanics (like `UploadFile`), and request body limits, but not the actual storage mechanism integration.\n\nIt is self-contained as it doesn't reference any prior context. It is realistic because developers often need to handle file uploads and then store them somewhere, and cloud storage is a common requirement."
+ },
+ "unans-0043": {
+  "nearest_sections": [
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6617,
+    "lexical": 0.0101
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "first-steps",
+    "dense": 0.6376,
+    "lexical": 0.0194
+   },
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6316,
+    "lexical": 0.058
+   },
+   {
+    "doc": "features.md",
+    "heading": "dependency-injection",
+    "dense": 0.6287,
+    "lexical": 0.0052
+   },
+   {
+    "doc": "index.md",
+    "heading": "fastapi",
+    "dense": 0.6272,
+    "lexical": 0.0222
+   },
+   {
+    "doc": "tutorial/debugging.md",
+    "heading": "debugging",
+    "dense": 0.4534,
+    "lexical": 0.1899
+   },
+   {
+    "doc": "advanced/openapi-callbacks.md",
+    "heading": "write-the-callback-documentation-code",
+    "dense": 0.5583,
+    "lexical": 0.1608
+   },
+   {
+    "doc": "advanced/websockets.md",
+    "heading": "using-depends-and-others",
+    "dense": 0.5802,
+    "lexical": 0.1463
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "step-2-create-a-fastapi-instance",
+    "dense": 0.6057,
+    "lexical": 0.1366
+   },
+   {
+    "doc": "tutorial/server-sent-events.md",
+    "heading": "resuming-with-last-event-id",
+    "dense": 0.4154,
+    "lexical": 0.1206
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about a 'visual drag-and-drop API designer' for creating endpoints without code. The passages mention an official VS Code extension that provides a 'path operation explorer' and 'path operation search,' but they do not mention any visual drag-and-drop designer feature for creating endpoints without writing code. Therefore, the question is unanswerable from the provided context. It is reasonably self-contained, but the concept of a visual designer is specific and not covered. A developer might ask this if they are looking for a low-code/no-code way to build APIs with FastAPI."
+ },
+ "unans-0044": {
+  "nearest_sections": [
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "openapi",
+    "dense": 0.7071,
+    "lexical": 0.2804
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "what-is-openapi-for",
+    "dense": 0.6982,
+    "lexical": 0.3554
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "check-the-openapi-json",
+    "dense": 0.6903,
+    "lexical": 0.2295
+   },
+   {
+    "doc": "advanced/behind-a-proxy.md",
+    "heading": "additional-servers",
+    "dense": 0.6762,
+    "lexical": 0.1544
+   },
+   {
+    "doc": "how-to/extending-openapi.md",
+    "heading": "generate-the-openapi-schema",
+    "dense": 0.6603,
+    "lexical": 0.406
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "openapi-and-json-schema",
+    "dense": 0.6019,
+    "lexical": 0.2769
+   },
+   {
+    "doc": "reference/openapi/models.md",
+    "heading": "openapi-models",
+    "dense": 0.49,
+    "lexical": 0.2714
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about using a 'built-in visual API designer' to generate OpenAPI schema automatically. While the docs confirm FastAPI generates an OpenAPI schema, they do not mention or describe a 'built-in visual API designer' tool for this purpose. The closest passages discuss the generated schema itself, not a visual designer interface for creation."
+ },
+ "unans-0045": {
+  "nearest_sections": [
+   {
+    "doc": "alternatives.md",
+    "heading": "used-by-fastapi",
+    "dense": 0.6552,
+    "lexical": 0.0995
+   },
+   {
+    "doc": "about/index.md",
+    "heading": "about",
+    "dense": 0.6332,
+    "lexical": 0.0398
+   },
+   {
+    "doc": "editor-support.md",
+    "heading": "ai-coding-agents",
+    "dense": 0.6316,
+    "lexical": 0.0173
+   },
+   {
+    "doc": "tutorial/first-steps.md",
+    "heading": "first-steps",
+    "dense": 0.6246,
+    "lexical": 0.011
+   },
+   {
+    "doc": "tutorial/header-param-models.md",
+    "heading": "summary",
+    "dense": 0.6246,
+    "lexical": 0.0388
+   },
+   {
+    "doc": "tutorial/debugging.md",
+    "heading": "debugging",
+    "dense": 0.437,
+    "lexical": 0.276
+   },
+   {
+    "doc": "advanced/websockets.md",
+    "heading": "using-depends-and-others",
+    "dense": 0.5817,
+    "lexical": 0.2242
+   },
+   {
+    "doc": "advanced/websockets.md",
+    "heading": "more-info",
+    "dense": 0.4248,
+    "lexical": 0.1732
+   },
+   {
+    "doc": "project-generation.md",
+    "heading": "full-stack-fastapi-template",
+    "dense": 0.5954,
+    "lexical": 0.1283
+   },
+   {
+    "doc": "tutorial/debugging.md",
+    "heading": "run-your-code-with-your-debugger",
+    "dense": 0.5405,
+    "lexical": 0.1137
+   }
+  ],
+  "judge_grounded": 5,
+  "judge_reason": "The question asks about using a visual drag-and-drop designer to create endpoints, which is a feature not mentioned or implied in the provided FastAPI documentation passages. The closest mention is about VS Code extensions providing a 'path operation explorer', but this is an editor feature, not a core FastAPI feature described in the docs. The question is self-contained. It's somewhat realistic as developers look for low-code/visual ways to build APIs, but FastAPI is fundamentally code-driven, so it's not a primary, common question."
+ }
+}

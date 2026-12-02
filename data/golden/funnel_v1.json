@@ -1,0 +1,113 @@
+{
+  "stages": {
+    "planned": {
+      "factual": 150,
+      "multi_hop": 50,
+      "cross_lingual": 60,
+      "unanswerable": 45,
+      "total": 305
+    },
+    "generated": {
+      "factual": 150,
+      "multi_hop": 50,
+      "cross_lingual": 60,
+      "unanswerable": 45,
+      "total": 305
+    },
+    "judged": {
+      "factual": 150,
+      "multi_hop": 50,
+      "cross_lingual": 60,
+      "unanswerable": 45,
+      "total": 305
+    },
+    "passed_filter": {
+      "factual": 146,
+      "multi_hop": 48,
+      "cross_lingual": 57,
+      "unanswerable": 44,
+      "total": 295
+    },
+    "after_dedup": {
+      "factual": 134,
+      "multi_hop": 44,
+      "cross_lingual": 54,
+      "unanswerable": 42,
+      "total": 274
+    }
+  },
+  "criteria": {
+    "grounded": {
+      "mean": 4.69,
+      "share_ge_4": 0.911,
+      "share_lt_3": 0.026
+    },
+    "self_contained": {
+      "mean": 4.74,
+      "share_ge_4": 0.99,
+      "share_lt_3": 0.003
+    },
+    "realistic": {
+      "mean": 4.63,
+      "share_ge_4": 0.984,
+      "share_lt_3": 0.003
+    }
+  },
+  "judge": {
+    "model": "gemma4:e4b",
+    "attempts": 305,
+    "invalid_json": 0,
+    "invalid_json_rate": 0.0,
+    "failed_after_retries": []
+  },
+  "dedup": {
+    "threshold": 0.9,
+    "model": "bge-m3",
+    "dropped": {
+      "fact-0049": "fact-0016",
+      "fact-0065": "fact-0059",
+      "fact-0105": "fact-0017",
+      "fact-0122": "fact-0095",
+      "fact-0131": "fact-0088",
+      "mhop-0012": "fact-0114",
+      "mhop-0044": "fact-0134",
+      "xl-0014": "fact-0016",
+      "xl-0022": "fact-0061",
+      "fact-0019": "fact-0035",
+      "fact-0074": "fact-0046",
+      "fact-0124": "mhop-0041",
+      "fact-0140": "fact-0052",
+      "fact-0143": "fact-0052",
+      "mhop-0046": "fact-0052",
+      "unans-0022": "unans-0023",
+      "xl-0016": "mhop-0027",
+      "fact-0078": "fact-0023",
+      "fact-0107": "xl-0019",
+      "mhop-0014": "fact-0090",
+      "unans-0032": "unans-0031"
+    }
+  },
+  "generation": {
+    "model": "qwen3:8b",
+    "seed": 42,
+    "options": {
+      "temperature": 0.7,
+      "seed": 42,
+      "num_ctx": 8192
+    },
+    "min_section_chars": 400,
+    "plan": {
+      "factual": 150,
+      "multi_hop": 50,
+      "cross_lingual": 60,
+      "unanswerable": 45
+    },
+    "deepeval_synthesizer": "0 evolutions; multi_hop: 1 MULTICONTEXT evolution",
+    "cross_lingual": "generated in English, then translated to pt-BR by the generator"
+  },
+  "gpu_seconds": {
+    "generate": 1099.8,
+    "embed": 44.1,
+    "judge": 545.2
+  }
+}
