@@ -215,3 +215,18 @@ def test_output_validates_against_the_contract(tmp_path):
     cases = load_golden(path)
     assert [c.id for c in cases] == ["fact-0001", "xl-0001", "unans-0001"]
     assert all(c.origin == "synthetic" and c.review.status == "pending" for c in cases)
+
+
+def test_review_sample_is_stratified_and_reproducible():
+    cases = load_golden(gf.GOLDEN / "filtered_v1.jsonl")
+    sample = gf.draw_sample(cases)
+    assert [c.type for c in sample] == [t for t in PLAN for _ in range(10)]
+    assert len({c.id for c in sample}) == 40 and {c.id for c in sample} <= {c.id for c in cases}
+    assert [c.id for c in gf.draw_sample(cases)] == [c.id for c in sample]
+    rows = (gf.GOLDEN / "review" / "sample_v1.csv").read_text(encoding="utf-8").splitlines()
+    assert rows[1:] == [f"{c.id},{c.type},," for c in sample]  # the committed sample is this draw
+
+
+def test_fenced_text_keeps_its_own_code_fences_inside():
+    block = gf.fenced("before\n```python\nx = 1\n```\nafter")
+    assert block.startswith("````text\n") and block.endswith("\n````")
