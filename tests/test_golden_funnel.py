@@ -88,6 +88,15 @@ def test_relabel_turns_single_section_multi_hop_into_factual():
     assert unverified == ["mhop-0003"] and "mhop-0003" not in out
 
 
+def test_relabeled_answer_quoting_the_removed_section_is_caught():
+    # fact-0191 in run 2: the sync return type lives only in the removed section
+    answer = "Use `AsyncIterable[Item]` for async functions and `Iterable[Item]` otherwise."
+    kept = "declare the return type as `AsyncIterable[Item]`"
+    removed = ["the right return type would be `Iterable[Item]`"]
+    assert gf.leans_on_removed(answer, kept, removed)
+    assert not gf.leans_on_removed("Use `AsyncIterable[Item]`.", kept, removed)
+
+
 def test_unanswerable_judging_is_blind_and_inverted():
     case = {"type": "unanswerable", "question": "Q?", "expected_answer": "The docs do not cover this."}
     prompt = judge_prompt(case, ["passage"])

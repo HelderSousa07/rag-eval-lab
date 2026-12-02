@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+import re
 import sys
 import time
 from pathlib import Path
@@ -502,6 +503,17 @@ def judge(ask, prompt: str, schema: type[BaseModel] = Judgment, retries: int = J
     return None, invalid, errors
 
 
+def leans_on_removed(answer: str, kept: str, removed: list[str]) -> bool:
+    """True if the answer quotes a `code` span found in a removed section but not in the kept one: the
+    deterministic half of the support check (gemma4 called such answers supported)."""
+
+    def has(text: str, q: str) -> bool:  # whole token: `Iterable[Item]` is not in `AsyncIterable[Item]`
+        return re.search(r"(?<![\w.])" + re.escape(q) + r"(?!\w)", text) is not None
+
+    spans = re.findall(r"`([^`]+)`", answer)
+    return any(any(has(r, q) for r in removed) and not has(kept, q) for q in spans)
+
+
 def relabel(cases: dict[str, dict], alone: dict[str, list[bool | None]], first_free: int):
     """Multi-hop cases that one section answers alone become factual on that section, with a new id.
 
@@ -588,13 +600,19 @@ def judge_all(sections: list[DocSection], ask=None) -> dict:
     cases, relabeled, unverified = relabel(cases, alone, first_free=PLAN["factual"] + 1)
 
     # a relabeled case keeps its generated answer, which may lean on the section that was removed
-    unsupported = []
+    unsupported = {}
     for new, old in sorted(relabeled.items()):
         sec = cases[new]["relevant_sections"][0]
-        prompt = support_prompt(cases[new], passages([sec])[0])
-        r = cached("support", f"{old}|{sec['doc']}#{sec['heading']}", prompt, Support)
-        if not (r["result"] and r["result"]["supported"]):
-            unsupported.append(new)
+        kept = passages([sec])[0]
+        removed = passages([s for s in generated[old]["relevant_sections"] if s != sec])
+        r = cached(
+            "support", f"{old}|{sec['doc']}#{sec['heading']}", support_prompt(cases[new], kept), Support
+        )
+        if leans_on_removed(cases[new]["expected_answer"], kept, removed):
+            unsupported[new] = "quotes code found only in the removed section"
+        elif not (r["result"] and r["result"]["supported"]):
+            unsupported[new] = "judge: answer not supported by the kept section"
+        if new in unsupported:
             del cases[new]
 
     unans = {i: c["question"] for i, c in cases.items() if c["type"] == "unanswerable"}
@@ -744,7 +762,9 @@ def finalize(sections: list[DocSection]) -> dict:
         "truncated": st["truncated"],
         "multi_hop_relabeled_to_factual": st["relabeled"],
         "multi_hop_unverified_dropped": st["unverified"],
-        "relabeled_answer_unsupported_dropped": {i: st["relabeled"][i] for i in st["unsupported"]},
+        "relabeled_answer_unsupported_dropped": {
+            i: {"from": st["relabeled"][i], "why": why} for i, why in st["unsupported"].items()
+        },
         "unanswerable_borderline": borderline,
         "unanswerable_manual_rulings": {i: "borderline (owner-side ruling on PR #4)" for i in manual},
         "criteria": {
