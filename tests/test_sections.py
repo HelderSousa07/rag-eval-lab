@@ -8,6 +8,14 @@ FIXTURES = Path(__file__).parent / "fixtures" / "sections"
 def test_parse_fixture_corpus():
     assert load_sections(FIXTURES) == [
         DocSection(
+            "reference/stub.md",
+            "stub-class",
+            "`Stub` class",
+            1,
+            "Use `Stub` for both HTTP and WebSockets.\n\n\nAfter the directive.",
+            0,
+        ),
+        DocSection(
             "tutorial/query-params.md",
             "query-parameters",
             "Query Parameters",
@@ -26,4 +34,12 @@ def test_parse_fixture_corpus():
         ),
         DocSection("tutorial/query-params.md", "deep", "Deep", 3, "", 1),
         DocSection("tutorial/query-params.md", "no-anchor-here", "No anchor here", 2, "Text.", 0),
+        DocSection(
+            "tutorial/query-params.md",
+            "no-anchor-here_1",
+            "No anchor here",
+            2,
+            "````markdown\n```python\nx = 1\n```\n# Not a heading inside a four-backtick fence\n````",
+            0,
+        ),
     ]
