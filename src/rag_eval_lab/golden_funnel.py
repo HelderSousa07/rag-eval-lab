@@ -6,12 +6,16 @@ Usage, one GPU phase at a time (each is resumable: work is cached in .cache/gold
     uv run python -m rag_eval_lab.golden_funnel judge      # judge_model (gemma4:e4b)
     uv run python -m rag_eval_lab.golden_funnel finalize   # CPU: cut, dedup, write data/golden/*_v1.*
 
+Every cached record carries a hash of what produced it (plan entry, text, judge prompt); a record whose
+hash no longer matches is redone, so a resumed run never mixes plans or shows stale evidence.
+
 Cross-lingual questions are generated in English from the section, then translated to pt-BR: the
 DeepEval templates are English-only, and one generation path keeps them comparable to factual ones.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import sys
@@ -23,6 +27,7 @@ import ollama
 from pydantic import BaseModel, ValidationError
 
 from rag_eval_lab.contracts import FilterScores, GoldenCase, load_config, load_golden
+from rag_eval_lab.corpus import FASTAPI_COMMIT
 from rag_eval_lab.sections import DocSection, load_sections
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,8 +39,9 @@ SEED = 42
 GEN_OPTIONS = {"temperature": 0.7, "seed": SEED, "num_ctx": 8192}
 JUDGE_OPTIONS = {"temperature": 0, "num_ctx": 8192}
 MIN_SECTION_CHARS = 400  # shorter sections are mostly a stripped code example plus a sentence
-PLAN = {"factual": 150, "multi_hop": 50, "cross_lingual": 60, "unanswerable": 45}
-PREFIX = {"factual": "fact", "multi_hop": "mhop", "cross_lingual": "xl", "unanswerable": "unans"}
+# multi_hop is oversupplied: the necessity check turns single-section questions into factual ones
+# Run 2 kept 24 of 90 multi_hop (57 were single-section), 8% of the pool; 240 brings it to ~15%.
+PLAN = {"factual": 130, "multi_hop": 240, "cross_lingual": 60, "unanswerable": 60}
 JUDGE_RETRIES = 3
 DEDUP_THRESHOLD = 0.9
 NEAREST_K = 5
@@ -43,15 +49,13 @@ UNANSWERABLE_EXPECTED = {
     "en": "The FastAPI documentation does not cover this.",
     "pt": "A documentação do FastAPI não cobre isso.",
 }
-# One generation prompt per area; 2 questions in English and 1 in Portuguese each (15 x 3 = 45).
+# One generation prompt per area; 2 questions in English and 1 in Portuguese each (20 x 3 = 60).
+# ORM/migrations, GraphQL and user accounts were dropped after review: the docs give a supported route.
 UNANSWERABLE_AREAS = [
-    "built-in database ORM and migrations",
     "a built-in admin panel",
     "server-side frontend components and UI widgets",
-    "built-in user registration and account management",
     "a built-in task scheduler or cron jobs",
     "built-in distributed caching",
-    "built-in GraphQL server implementation",
     "built-in rate limiting and quotas",
     "hot-reloading configuration from a remote config server",
     "built-in message queue or event bus integration",
@@ -60,7 +64,21 @@ UNANSWERABLE_AREAS = [
     "automatic API versioning",
     "built-in file storage on cloud providers",
     "a built-in visual drag-and-drop API designer",
+    "built-in payment processing",
+    "built-in feature flags",
+    "built-in A/B testing of endpoints",
+    "built-in audit logging of user actions",
+    "built-in PDF or spreadsheet report generation",
+    "built-in full-text search over the database",
+    "built-in image resizing and thumbnails",
+    "built-in translation of response messages into the user's language",
 ]
+
+
+def sha(obj) -> str:
+    text = obj if isinstance(obj, str) else json.dumps(obj, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(text.encode()).hexdigest()
+
 
 # --- section selection ------------------------------------------------------
 
@@ -74,7 +92,7 @@ def section_text(s: DocSection) -> str:
 
 
 def plan_candidates(sections: list[DocSection], seed: int = SEED) -> list[dict]:
-    """Deterministic list of candidates to generate: id, type, language and source sections."""
+    """Deterministic list of candidates to generate: id, type, language, source sections, plan_sha."""
     rng = random.Random(seed)
     pool = [s for s in sections if len(s.text) >= MIN_SECTION_CHARS]
     rng.shuffle(pool)
@@ -94,26 +112,29 @@ def plan_candidates(sections: list[DocSection], seed: int = SEED) -> list[dict]:
     for area in UNANSWERABLE_AREAS:
         for lang in ("en", "en", "pt"):
             n += 1
-            plan.append(
-                {
-                    "id": f"unans-{n:04d}",
-                    "type": "unanswerable",
-                    "language": lang,
-                    "sections": [],
-                    "area": area,
-                }
-            )
+            uid = f"unans-{n:04d}"
+            plan.append({"id": uid, "type": "unanswerable", "language": lang, "sections": [], "area": area})
+    for p in plan:
+        p["plan_sha"] = sha(
+            {k: p.get(k) for k in ("id", "type", "language", "area")}
+            | {"sections": [sha(section_key(s) + section_text(s)) for s in p["sections"]]}
+        )
     return plan
+
+
+def plan_hash(plan: list[dict]) -> str:
+    return sha([p["plan_sha"] for p in plan])
 
 
 # --- cache ------------------------------------------------------------------
 
 
-def read_jsonl(path: Path) -> dict[str, dict]:
+def read_jsonl(path: Path, key: str = "id") -> dict[str, dict]:
+    """Rows by key; a later row for the same key replaces an earlier one."""
     if not path.exists():
         return {}
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    return {r["id"]: r for r in rows}
+    return {r[key]: r for r in rows}
 
 
 def append_jsonl(path: Path, row: dict) -> None:
@@ -127,6 +148,13 @@ def add_time(phase: str, seconds: float) -> None:
     times = json.loads(path.read_text()) if path.exists() else {}
     times[phase] = round(times.get(phase, 0) + seconds, 1)
     path.write_text(json.dumps(times, indent=2))
+
+
+def load_generated(plan: list[dict]) -> dict[str, dict]:
+    """Cached generations that belong to this exact plan; rows from any other plan are ignored."""
+    current = {p["id"]: p["plan_sha"] for p in plan}
+    rows = read_jsonl(CACHE / "generated.jsonl")
+    return {i: r for i, r in rows.items() if current.get(i) == r.get("plan_sha")}
 
 
 # --- phase 1: generation (generator_model) ----------------------------------
@@ -187,29 +215,32 @@ def _synthesizer(multi_hop: bool):
             scenario="A Python developer building a web API with FastAPI asks a question.",
             task=task,
             input_format="One short, natural question a developer would type, answerable from the text.",
-            expected_output_format="A concise answer in 1-3 sentences.",
         ),
     )
-
-
-class Translation(BaseModel):
-    question: str
-    expected_answer: str
 
 
 class UnanswerableBatch(BaseModel):
     questions: list[str]
 
 
-def translate(question: str, answer: str) -> Translation:
+# Expected answers and translations are plain text, never JSON: under a JSON schema qwen3 sometimes
+# writes an unescaped `"` (e.g. `directory="static"`), which closes the string and cuts the answer.
+def answer(question: str, passages: list[str]) -> str:
     prompt = (
-        "Translate this developer question and its answer into Brazilian Portuguese, the way a Brazilian "
-        "developer would write them. Keep code identifiers, library names and English technical terms "
-        "that Brazilian developers use as is.\n"
-        f"Question: {question}\nAnswer: {answer}\n"
-        'Return JSON {"question": ..., "expected_answer": ...}.'
+        "Answer the developer's question using only the documentation passages below. Give a complete "
+        "answer in 1-3 sentences, with the exact names and values the passages give. Plain text, no "
+        "code blocks.\n\nPassages:\n" + "\n\n---\n\n".join(passages) + f"\n\nQuestion: {question}\nAnswer:"
     )
-    return Translation.model_validate_json(chat(CONFIG.generator_model, prompt, GEN_OPTIONS, Translation))
+    return chat(CONFIG.generator_model, prompt, GEN_OPTIONS)
+
+
+def translate(text: str) -> str:
+    prompt = (
+        "Translate into Brazilian Portuguese, the way a Brazilian developer would write it. Keep code "
+        "identifiers, library names and the English technical terms Brazilian developers use as is. "
+        f"Reply with the translation only.\n\n{text}"
+    )
+    return chat(CONFIG.generator_model, prompt, GEN_OPTIONS)
 
 
 def unanswerable_questions(area: str, language: str, n: int) -> list[str]:
@@ -227,13 +258,13 @@ def unanswerable_questions(area: str, language: str, n: int) -> list[str]:
 def generate(plan: list[dict]) -> None:
     random.seed(SEED)  # deepeval picks evolutions with the global random
     path = CACHE / "generated.jsonl"
-    done = read_jsonl(path)
+    done = load_generated(plan)
     todo = [p for p in plan if p["id"] not in done]
-    print(f"generate: {len(done)} cached, {len(todo)} to do")
+    print(f"generate: {len(done)} cached for this plan, {len(todo)} to do")
 
     def row(p: dict, question: str, answer: str) -> dict:
         secs = [{"doc": s.doc, "heading": s.heading} for s in p["sections"]]
-        return {k: p[k] for k in ("id", "type", "language")} | {
+        return {k: p[k] for k in ("id", "type", "language", "plan_sha")} | {
             "question": question.strip(),
             "expected_answer": answer.strip(),
             "relevant_sections": secs,
@@ -249,6 +280,7 @@ def generate(plan: list[dict]) -> None:
             t = time.time()
             goldens = synth.generate_goldens_from_contexts(
                 contexts=[[section_text(s) for s in p["sections"]] for p in batch],
+                include_expected_output=False,
                 max_goldens_per_context=1,
                 source_files=[p["id"] for p in batch],
             )
@@ -257,15 +289,13 @@ def generate(plan: list[dict]) -> None:
                 g = by_id.get(p["id"])
                 if g is None:  # the generator returned nothing; a rerun retries it
                     continue
-                q, a = g.input, g.expected_output
+                q = g.input
+                a = answer(q, [section_text(s) for s in p["sections"]])
                 if p["type"] == "cross_lingual":
-                    tr = translate(q, a)
-                    q, a = tr.question, tr.expected_answer
+                    q, a = translate(q), translate(a)
                 append_jsonl(path, row(p, q, a))
             add_time("generate", time.time() - t)
-            print(
-                f"  {min(i + 8, len(batch_plan))}/{len(batch_plan)} {'multi_hop' if multi_hop else 'single'}"
-            )
+            print(f"  {min(i + 8, len(batch_plan))}/{len(batch_plan)} (multi_hop={multi_hop})")
 
     by_area: dict[str, list[dict]] = {}
     for p in todo:
@@ -281,73 +311,116 @@ def generate(plan: list[dict]) -> None:
         add_time("generate", time.time() - t)
 
 
+def looks_truncated(text: str) -> bool:
+    """Cheap check for a cut-off question or answer: unbalanced brackets, backticks or double quotes,
+    or a last character that cannot end a sentence."""
+    # shortcut: a list written "1) ... 2) ..." counts as unbalanced; fine for 1-3 sentence answers
+    t = text.rstrip()
+    return (
+        not t
+        or t[-1] in "([{=,:"
+        or any(t.count(a) != t.count(b) for a, b in ("()", "[]", "{}"))
+        or t.count("`") % 2 == 1
+        or t.count('"') % 2 == 1
+    )
+
+
 # --- phase 2: embeddings (embedding_model) ----------------------------------
 
 
-def embed(texts: list[str]) -> np.ndarray:
-    vecs = []
-    for i in range(0, len(texts), 32):
-        vecs += ollama.embed(model=CONFIG.embedding_model, input=texts[i : i + 32]).embeddings
-    v = np.array(vecs, dtype=np.float32)
-    return v / np.linalg.norm(v, axis=1, keepdims=True)
+def embeddings(texts: list[str], compute: bool = False) -> np.ndarray:
+    """Unit vectors for texts, cached by text hash so a vector can never be attributed to other text.
+
+    With compute=False a text missing from the cache is an error (CPU phases must not call the GPU).
+    """
+    path = CACHE / "embeddings.npz"
+    cache = dict(np.load(path)) if path.exists() else {}
+    keys = [sha(t) for t in texts]
+    missing = {k: t for k, t in zip(keys, texts, strict=True) if k not in cache}
+    if missing:
+        if not compute:
+            raise RuntimeError(f"{len(missing)} texts have no cached embedding; run the embed phase")
+        todo = list(missing.items())
+        for i in range(0, len(todo), 32):
+            chunk = todo[i : i + 32]
+            vecs = ollama.embed(model=CONFIG.embedding_model, input=[t for _, t in chunk]).embeddings
+            for (k, _), v in zip(chunk, vecs, strict=True):
+                v = np.array(v, dtype=np.float32)
+                cache[k] = v / np.linalg.norm(v)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(path, **cache)
+    return np.stack([cache[k] for k in keys]) if keys else np.zeros((0, 0), dtype=np.float32)
 
 
 def embed_phase(sections: list[DocSection]) -> None:
     t = time.time()
-    generated = read_jsonl(CACHE / "generated.jsonl")
-    ids = sorted(generated)
-    np.save(CACHE / "section_emb.npy", embed([section_text(s) for s in sections]))
-    np.save(CACHE / "question_emb.npy", embed([generated[i]["question"] for i in ids]))
-    (CACHE / "question_ids.json").write_text(json.dumps(ids))
+    generated = load_generated(plan_candidates(sections))
+    embeddings([section_text(s) for s in sections], compute=True)
+    embeddings([r["question"] for r in generated.values()], compute=True)
     add_time("embed", time.time() - t)
 
 
-def nearest_sections(sections: list[DocSection], k: int = NEAREST_K) -> dict[str, list[dict]]:
+def nearest_sections(sections: list[DocSection], questions: dict[str, str], k: int = NEAREST_K):
     """Corpus check for unanswerable candidates: the k closest sections by embedding plus the k
     closest by TF-IDF (dense alone missed oauth2-scopes for a "roles and permissions" question)."""
     from sklearn.feature_extraction.text import TfidfVectorizer
 
-    sec = np.load(CACHE / "section_emb.npy")
-    q = np.load(CACHE / "question_emb.npy")
-    ids = json.loads((CACHE / "question_ids.json").read_text())
-    generated = read_jsonl(CACHE / "generated.jsonl")
+    texts = [section_text(s) for s in sections]
+    sec = embeddings(texts)
     tfidf = TfidfVectorizer(stop_words="english", sublinear_tf=True)
-    sec_lex = tfidf.fit_transform([section_text(s) for s in sections])
+    sec_lex = tfidf.fit_transform(texts)
     out = {}
-    for i, qid in enumerate(ids):
-        if qid.startswith("unans-"):
-            # shortcut: the lexical leg is English-only, so it adds little for pt questions
-            dense = sec @ q[i]
-            lex = (sec_lex @ tfidf.transform([generated[qid]["question"]]).T).toarray().ravel()
-            top = dict.fromkeys([*np.argsort(-dense)[:k], *np.argsort(-lex)[:k]])
-            out[qid] = [
-                {
-                    "doc": sections[j].doc,
-                    "heading": sections[j].heading,
-                    "dense": round(float(dense[j]), 4),
-                    "lexical": round(float(lex[j]), 4),
-                }
-                for j in top
-            ]
+    q_emb = embeddings(list(questions.values()))  # one cache load, not one per question
+    for n, (qid, question) in enumerate(questions.items()):
+        # shortcut: the lexical leg is English-only, so it adds little for pt questions
+        dense = sec @ q_emb[n]
+        lex = (sec_lex @ tfidf.transform([question]).T).toarray().ravel()
+        top = dict.fromkeys([*np.argsort(-dense)[:k], *np.argsort(-lex)[:k]])
+        out[qid] = [
+            {
+                "doc": sections[j].doc,
+                "heading": sections[j].heading,
+                "dense": round(float(dense[j]), 4),
+                "lexical": round(float(lex[j]), 4),
+            }
+            for j in top
+        ]
     return out
 
 
 # --- phase 3: judge (judge_model) ------------------------------------------
 
-CRITERIA = """Score each criterion from 1 (worst) to 5 (best):
-- grounded: {grounded}
-- self_contained: does the question make sense on its own, without seeing the passages (no "this \
-example", "the code above", "the passage")?
-- realistic: would a developer using FastAPI actually ask this?"""
+GROUNDED_ANSWERABLE = """grounded: can the question be answered from the passages alone, and is the \
+expected answer complete, correct and fully supported by them? Code examples were removed from these docs.
+  5 = yes to both, no doubt.
+  4 = yes, but the expected answer leaves out a minor detail the passages give.
+  3 = answerable, but the expected answer is partly unsupported or incomplete.
+  2 = the passages only partly answer it, the answer needs code that is not shown, or the expected \
+answer is cut off.
+  1 = the passages do not answer it, or the expected answer is wrong."""
 
-GROUNDED_ANSWERABLE = (
-    "can the question be answered using only the passages below? Code examples were removed from these "
-    "docs: if the answer needs code that is not shown, score 2 or less."
-)
-GROUNDED_UNANSWERABLE = (
-    "the question is meant to be UNANSWERABLE from the FastAPI docs. The passages below are the closest "
-    "sections of the docs. Score 5 if none of them answers the question, 1 if one of them clearly does."
-)
+# Blind: the judge is not told the question is meant to be unanswerable and never sees the refusal.
+GROUNDED_BLIND = """grounded: do the passages answer the question? It counts as answered when they \
+explain how to do it, or say FastAPI does not do it itself and point to the supported way (e.g. a \
+library) with enough detail to act on.
+  5 = fully answered, no doubt.
+  4 = answered, with minor gaps.
+  3 = they mention related tools or the topic but give no procedure.
+  2 = only loosely related.
+  1 = nothing relevant."""
+
+OTHER_CRITERIA = """self_contained: does the question make sense on its own, without the passages?
+  5 = clear on its own, no doubt.
+  4 = clear, slightly vague wording.
+  3 = understandable, but the reader must guess what it refers to.
+  2 = refers to something not given ("this example", "the code above", "the passage").
+  1 = meaningless without the passages.
+realistic: would a developer using FastAPI ask exactly this?
+  5 = yes, no doubt; natural wording, no typos.
+  4 = plausible, slightly unnatural wording.
+  3 = plausible but odd, or it has a typo or a made-up word.
+  2 = unlikely: trivia about the docs themselves, or not about FastAPI.
+  1 = nobody would ask this."""
 
 
 class Judgment(FilterScores):
@@ -355,39 +428,148 @@ class Judgment(FilterScores):
     reason: str = ""
 
 
+class Necessity(BaseModel):
+    fully_answers: bool
+    reason: str = ""
+
+
 def judge_prompt(case: dict, passages: list[str]) -> str:
-    grounded = GROUNDED_UNANSWERABLE if case["type"] == "unanswerable" else GROUNDED_ANSWERABLE
+    blind = case["type"] == "unanswerable"
+    shown = "" if blind else f"\nExpected answer: {case['expected_answer']}"
     return (
         "You are reviewing candidate questions for a test set of a FastAPI documentation chatbot. "
-        "Questions may be in English or Portuguese; the docs are in English.\n\n"
-        + CRITERIA.format(grounded=grounded)
-        + f"\n\nQuestion: {case['question']}\nExpected answer: {case['expected_answer']}\n\nPassages:\n"
+        "Questions may be in English or Portuguese; the docs are in English. Score each criterion from "
+        "1 to 5 using the anchors; give 5 only when there is no doubt.\n\n"
+        + (GROUNDED_BLIND if blind else GROUNDED_ANSWERABLE)
+        + "\n"
+        + OTHER_CRITERIA
+        + f"\n\nQuestion: {case['question']}{shown}\n\nPassages:\n"
         + "\n\n---\n\n".join(passages)
         + '\n\nReturn only JSON: {"grounded": int, "self_contained": int, "realistic": int, "reason": str}'
     )
 
 
-def judge(ask, prompt: str, retries: int = JUDGE_RETRIES) -> tuple[Judgment | None, int]:
-    """Ask until the reply is valid JSON with scores in range; returns (judgment, invalid replies)."""
+def necessity_prompt(case: dict, passage: str) -> str:
+    return (
+        "Does this documentation passage ALONE contain everything needed to give the complete reference "
+        "answer to the question? Answer false if any part of the reference answer needs information "
+        f"that is not in the passage.\n\nQuestion: {case['question']}\nReference answer: "
+        f"{case['expected_answer']}\n\nPassage:\n{passage}\n\n"
+        'Return only JSON: {"fully_answers": true or false, "reason": str}'
+    )
+
+
+def judge(ask, prompt: str, schema: type[BaseModel] = Judgment, retries: int = JUDGE_RETRIES):
+    """Ask until the reply is valid JSON for schema; returns (parsed or None, invalid replies).
+
+    Ollama aborting a reply that loops ("token repeat limit reached") counts as an invalid reply.
+    """
     invalid = 0
     for _ in range(retries):
         try:
-            return Judgment.model_validate_json(ask(prompt)), invalid
-        except ValidationError:
+            return schema.model_validate_json(ask(prompt)), invalid
+        except (ValidationError, ollama.ResponseError):
             invalid += 1
     return None, invalid
 
 
-def judge_phase(sections: list[DocSection]) -> None:
-    by_key = {section_key(s): s for s in sections}
-    nearest = nearest_sections(sections)
-    (CACHE / "nearest.json").write_text(json.dumps(nearest, indent=1))
-    path = CACHE / "judged.jsonl"
-    done = read_jsonl(path)
-    generated = read_jsonl(CACHE / "generated.jsonl")
-    todo = [c for i, c in sorted(generated.items()) if i not in done]
-    print(f"judge: {len(done)} cached, {len(todo)} to do")
+def relabel(cases: dict[str, dict], alone: dict[str, list[bool | None]], first_free: int):
+    """Multi-hop cases that one section answers alone become factual on that section, with a new id.
 
+    alone maps a multi_hop id to, per labeled section, whether that section alone fully answers it
+    (None: the check failed). A case that cannot be verified as multi-hop is dropped.
+    Returns (cases after relabeling, {new id: old id}, [dropped unverified ids]).
+    """
+    out, relabeled, unverified, n = {}, {}, [], first_free
+    for cid, c in sorted(cases.items()):
+        flags = alone.get(cid)
+        if c["type"] == "multi_hop" and flags and True in flags:
+            new = f"fact-{n:04d}"
+            n += 1
+            sec = c["relevant_sections"][flags.index(True)]
+            out[new] = c | {"id": new, "type": "factual", "relevant_sections": [sec]}
+            relabeled[new] = cid
+        elif c["type"] == "multi_hop" and flags and None in flags:
+            unverified.append(cid)
+        else:
+            out[cid] = c
+    return out, relabeled, unverified
+
+
+def judge_all(sections: list[DocSection], ask=None) -> dict:
+    """Run (ask given) or replay from cache (ask=None) every judge step; returns the funnel state.
+
+    Steps: truncation check -> multi-hop necessity -> relabel -> corpus check for unanswerable -> scores.
+    A cached judgment is reused only if its prompt hash matches, so changed evidence is re-judged.
+    """
+    by_key = {section_key(s): s for s in sections}
+    plan = plan_candidates(sections)
+    generated = load_generated(plan)
+    truncated = sorted(
+        i
+        for i, r in generated.items()
+        if looks_truncated(r["question"]) or looks_truncated(r["expected_answer"])
+    )
+    cases = {i: r for i, r in generated.items() if i not in truncated}
+
+    def passages(secs: list[dict]) -> list[str]:
+        return [section_text(by_key[f"{s['doc']}#{s['heading']}"]) for s in secs]
+
+    store: dict[Path, dict[str, dict]] = {}
+
+    def cached(path: Path, key: str, prompt: str, schema: type[BaseModel]) -> dict:
+        rows = store.setdefault(path, read_jsonl(path, "key"))
+        row = rows.get(key)
+        if row and row["prompt_sha"] == sha(prompt):
+            return row
+        if ask is None:
+            raise RuntimeError(f"{key}: no current judgment in {path.name}; run the judge phase")
+        t = time.time()
+        parsed, invalid = judge(ask, prompt, schema)
+        row = {"key": key, "prompt_sha": sha(prompt), "result": parsed.model_dump() if parsed else None}
+        row["invalid_json"] = invalid
+        append_jsonl(path, row)
+        rows[key] = row
+        add_time("judge", time.time() - t)
+        return row
+
+    calls = []
+    alone = {}
+    for cid, c in sorted(cases.items()):
+        if c["type"] == "multi_hop":
+            flags = []
+            for sec, text in zip(c["relevant_sections"], passages(c["relevant_sections"]), strict=True):
+                key = f"{cid}|{sec['doc']}#{sec['heading']}"
+                r = cached(CACHE / "necessity.jsonl", key, necessity_prompt(c, text), Necessity)
+                calls.append(r)
+                flags.append(r["result"]["fully_answers"] if r["result"] else None)
+            alone[cid] = flags
+    cases, relabeled, unverified = relabel(cases, alone, first_free=PLAN["factual"] + 1)
+
+    unans = {i: c["question"] for i, c in cases.items() if c["type"] == "unanswerable"}
+    nearest = nearest_sections(sections, unans)
+    scored = {}
+    for n, (cid, c) in enumerate(sorted(cases.items()), 1):
+        evidence = passages(nearest.get(cid, c["relevant_sections"]))
+        r = cached(CACHE / "judged.jsonl", cid, judge_prompt(c, evidence), Judgment)
+        calls.append(r)
+        scored[cid] = r
+        if ask and n % 20 == 0:
+            print(f"  judged {n}/{len(cases)}")
+    return {
+        "plan": plan,
+        "generated": generated,
+        "truncated": truncated,
+        "relabeled": relabeled,
+        "unverified": unverified,
+        "cases": cases,
+        "scored": scored,
+        "nearest": nearest,
+        "calls": calls,
+    }
+
+
+def judge_phase(sections: list[DocSection]) -> None:
     def ask(prompt: str) -> str:
         r = ollama.chat(
             model=CONFIG.judge_model,
@@ -398,19 +580,7 @@ def judge_phase(sections: list[DocSection]) -> None:
         )
         return r.message.content
 
-    for n, case in enumerate(todo, 1):
-        t = time.time()
-        secs = nearest.get(case["id"], case["relevant_sections"])
-        passages = [section_text(by_key[f"{s['doc']}#{s['heading']}"]) for s in secs]
-        j, invalid = judge(ask, judge_prompt(case, passages))
-        scores = j.model_dump(include={"grounded", "self_contained", "realistic"}) if j else None
-        append_jsonl(
-            path,
-            {"id": case["id"], "scores": scores, "reason": j.reason if j else None, "invalid_json": invalid},
-        )
-        add_time("judge", time.time() - t)
-        if n % 10 == 0:
-            print(f"  {n}/{len(todo)}")
+    judge_all(sections, ask)
 
 
 # --- phase 4: cut, dedup, outputs (CPU) -------------------------------------
@@ -420,6 +590,13 @@ def passes(scores: dict) -> bool:
     """PLANO section 6: mean >= 4 and no criterion below 3."""
     v = list(scores.values())
     return sum(v) / len(v) >= 4 and min(v) >= 3
+
+
+def filter_scores(case: dict, result: dict) -> dict:
+    """The judge's scores as stored. For unanswerable cases the blind judge rated how well the docs
+    answer the question, so grounded is inverted: 5 = the docs do not answer it."""
+    s = {k: result[k] for k in ("grounded", "self_contained", "realistic")}
+    return s | {"grounded": 6 - s["grounded"]} if case["type"] == "unanswerable" else s
 
 
 def dedup(ids: list[str], emb: np.ndarray, score: dict[str, float], threshold: float = DEDUP_THRESHOLD):
@@ -453,31 +630,32 @@ def write_jsonl(path: Path, cases: list[GoldenCase]) -> None:
     load_golden(path)  # the contract check
 
 
-def finalize() -> dict:
-    generated = read_jsonl(CACHE / "generated.jsonl")
-    judged = read_jsonl(CACHE / "judged.jsonl")
-    failed = sorted(i for i in generated if not (judged.get(i) or {}).get("scores"))
-    cases = [to_case(generated[i], judged[i]["scores"]) for i in sorted(generated) if i not in failed]
+def finalize(sections: list[DocSection]) -> dict:
+    st = judge_all(sections)
+    work, scored = st["cases"], st["scored"]
+    failed = sorted(i for i in work if scored[i]["result"] is None)
+    cases = [
+        to_case(work[i], filter_scores(work[i], scored[i]["result"])) for i in sorted(work) if i not in failed
+    ]
     passed = [c for c in cases if passes(c.filter_scores.model_dump())]
-
-    ids = json.loads((CACHE / "question_ids.json").read_text())
-    emb = np.load(CACHE / "question_emb.npy")
-    row = {qid: n for n, qid in enumerate(ids)}
-    pid = [c.id for c in passed]
     mean = {c.id: sum(c.filter_scores.model_dump().values()) / 3 for c in passed}
-    kept, dropped = dedup(pid, emb[[row[i] for i in pid]], mean)
+    kept, dropped = dedup([c.id for c in passed], embeddings([c.question for c in passed]), mean)
     survivors = [c for c in passed if c.id in set(kept)]
+    docs_answer = {i: scored[i]["result"]["grounded"] for i in st["nearest"] if i not in failed}
+    borderline = sorted(i for i, g in docs_answer.items() if g == 3)
 
     write_jsonl(GOLDEN / "candidates_v1.jsonl", cases)
     write_jsonl(GOLDEN / "filtered_v1.jsonl", survivors)
-    nearest = json.loads((CACHE / "nearest.json").read_text())
     (GOLDEN / "unanswerable_check_v1.json").write_text(
         json.dumps(
             {
-                c.id: {"nearest_sections": nearest[c.id], "judge_grounded": c.filter_scores.grounded}
-                | {"judge_reason": judged[c.id]["reason"]}
-                for c in cases
-                if c.type == "unanswerable"
+                i: {
+                    "nearest_sections": st["nearest"][i],
+                    "docs_answer_score": g,  # blind judge, 5 = the docs fully answer it
+                    "judge_reason": scored[i]["result"]["reason"],
+                    "verdict": "not answered" if g <= 2 else "borderline" if g == 3 else "answered: dropped",
+                }
+                for i, g in sorted(docs_answer.items())
             },
             indent=1,
             ensure_ascii=False,
@@ -488,17 +666,26 @@ def finalize() -> dict:
     def count(types: list[str]) -> dict:
         return {t: types.count(t) for t in PLAN} | {"total": len(types)}
 
-    attempts = sum(judged[i]["invalid_json"] + (1 if judged[i]["scores"] else 0) for i in judged)
-    invalid = sum(r["invalid_json"] for r in judged.values())
+    calls = st["calls"]
+    attempts = sum(r["invalid_json"] + (r["result"] is not None) for r in calls)
+    invalid = sum(r["invalid_json"] for r in calls)
     criteria = ("grounded", "self_contained", "realistic")
     funnel = {
         "stages": {
-            "planned": {t: n for t, n in PLAN.items()} | {"total": sum(PLAN.values())},
-            "generated": count([r["type"] for r in generated.values()]),
+            "planned": dict(PLAN) | {"total": sum(PLAN.values())},
+            "generated": count([r["type"] for r in st["generated"].values()]),
+            "after_truncation_check": count(
+                [r["type"] for i, r in st["generated"].items() if i not in st["truncated"]]
+            ),
+            "after_multi_hop_relabel": count([c["type"] for c in work.values()]),
             "judged": count([c.type for c in cases]),
             "passed_filter": count([c.type for c in passed]),
             "after_dedup": count([c.type for c in survivors]),
         },
+        "truncated": st["truncated"],
+        "multi_hop_relabeled_to_factual": st["relabeled"],
+        "multi_hop_unverified_dropped": st["unverified"],
+        "unanswerable_borderline": borderline,
         "criteria": {
             k: {
                 "mean": round(sum(getattr(c.filter_scores, k) for c in cases) / len(cases), 2),
@@ -509,10 +696,15 @@ def finalize() -> dict:
         },
         "judge": {
             "model": CONFIG.judge_model,
+            "calls": len(calls),
             "attempts": attempts,
             "invalid_json": invalid,
             "invalid_json_rate": round(invalid / attempts, 4) if attempts else 0,
             "failed_after_retries": failed,
+            # a case whose necessity check failed is dropped: it cannot be verified as multi-hop
+            "necessity_failed_after_retries": sorted(
+                r["key"] for r in calls if r["result"] is None and "|" in r["key"]
+            ),
         },
         "dedup": {"threshold": DEDUP_THRESHOLD, "model": CONFIG.embedding_model, "dropped": dropped},
         "generation": {
@@ -521,8 +713,15 @@ def finalize() -> dict:
             "options": GEN_OPTIONS,
             "min_section_chars": MIN_SECTION_CHARS,
             "plan": PLAN,
-            "deepeval_synthesizer": "0 evolutions; multi_hop: 1 MULTICONTEXT evolution",
-            "cross_lingual": "generated in English, then translated to pt-BR by the generator",
+            "plan_sha256": plan_hash(st["plan"]),
+            "corpus_commit": FASTAPI_COMMIT,
+            "sections_py_sha256": sha(
+                (ROOT / "src" / "rag_eval_lab" / "sections.py").read_text(encoding="utf-8")
+            ),
+            "n_sections": len(sections),
+            "deepeval_synthesizer": "questions only; 0 evolutions, multi_hop: 1 MULTICONTEXT evolution",
+            "expected_answers": "plain-text generator call over the source sections (no JSON)",
+            "cross_lingual": "generated in English, then question and answer translated to pt-BR",
         },
         "gpu_seconds": json.loads((CACHE / "times.json").read_text()),
     }
@@ -540,6 +739,6 @@ if __name__ == "__main__":
     elif phase == "judge":
         judge_phase(secs)
     elif phase == "finalize":
-        print(json.dumps(finalize()["stages"], indent=2))
+        print(json.dumps(finalize(secs)["stages"], indent=2))
     else:
         sys.exit(__doc__)

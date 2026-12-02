@@ -1,13 +1,21 @@
+import json
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
+from rag_eval_lab import golden_funnel as gf
 from rag_eval_lab.contracts import load_golden
 from rag_eval_lab.golden_funnel import (
     PLAN,
     dedup,
+    filter_scores,
     judge,
+    judge_prompt,
+    looks_truncated,
     passes,
     plan_candidates,
+    relabel,
     to_case,
     write_jsonl,
 )
@@ -35,9 +43,24 @@ def test_dedup_keeps_the_higher_scoring_case():
     assert dropped == {"a": "b"}
 
 
-def test_dedup_tie_breaks_on_id_and_keeps_distinct():
-    emb = np.eye(3, dtype=np.float32)
-    assert dedup(["x", "y", "z"], emb, dict.fromkeys("xyz", 4.0)) == (["x", "y", "z"], {})
+def test_dedup_tie_keeps_the_smaller_id():
+    emb = np.array([[1, 0], [1, 0]], dtype=np.float32)
+    assert dedup(["b", "a"], emb, {"a": 4.0, "b": 4.0}) == (["a"], {"b": "a"})
+
+
+@pytest.mark.parametrize(
+    ("text", "cut"),
+    [
+        ("The default behavior of `check_dir` in FastAPI is set to `", True),  # fact-0029, run 1
+        ("For example, `StaticFiles(directory=", True),  # fact-0149, run 1
+        ("Use the `--workers` flag in the `CMD` instruction, such as `CMD [", True),  # mhop-0009, run 1
+        ('Mount it with `app.mount("/static", StaticFiles(directory="static"))`.', False),
+        ("Set `response_model=None` in the decorator.", False),
+        ("", True),
+    ],
+)
+def test_truncation_check(text, cut):
+    assert looks_truncated(text) is cut
 
 
 def test_judge_retries_and_counts_invalid_json():
@@ -51,6 +74,54 @@ def test_judge_retries_and_counts_invalid_json():
     j, invalid = judge(lambda _: next(replies), "prompt")
     assert invalid == 2  # broken JSON and an out-of-range score
     assert (j.grounded, j.self_contained, j.realistic, j.reason) == (5, 4, 4, "ok")
+
+
+def test_relabel_turns_single_section_multi_hop_into_factual():
+    a, b = {"doc": "p.md", "heading": "a"}, {"doc": "p.md", "heading": "b"}
+    mh = {"type": "multi_hop", "language": "en", "relevant_sections": [a, b]}
+    cases = {f"mhop-000{i}": mh | {"id": f"mhop-000{i}"} for i in (1, 2, 3)}
+    alone = {"mhop-0001": [False, True], "mhop-0002": [False, False], "mhop-0003": [None, False]}
+    out, relabeled, unverified = relabel(cases, alone, first_free=131)
+    assert relabeled == {"fact-0131": "mhop-0001"}
+    assert out["fact-0131"]["type"] == "factual" and out["fact-0131"]["relevant_sections"] == [b]
+    assert out["mhop-0002"] == cases["mhop-0002"]
+    assert unverified == ["mhop-0003"] and "mhop-0003" not in out
+
+
+def test_unanswerable_judging_is_blind_and_inverted():
+    case = {"type": "unanswerable", "question": "Q?", "expected_answer": "The docs do not cover this."}
+    prompt = judge_prompt(case, ["passage"])
+    assert "do not cover" not in prompt and "unanswerable" not in prompt.lower()
+    scores = {"grounded": 1, "self_contained": 5, "realistic": 4}  # 1 = the docs say nothing
+    assert filter_scores(case, scores)["grounded"] == 5
+    assert filter_scores({"type": "factual"}, scores)["grounded"] == 1
+
+
+def test_resume_ignores_generations_from_another_plan(tmp_path, monkeypatch):
+    monkeypatch.setattr(gf, "CACHE", tmp_path)
+    plan = plan_candidates(_sections())
+    rows = [{"id": plan[0]["id"], "plan_sha": plan[0]["plan_sha"]}, {"id": plan[1]["id"], "plan_sha": "old"}]
+    (tmp_path / "generated.jsonl").write_text("".join(json.dumps(r) + chr(10) for r in rows))
+    assert list(gf.load_generated(plan)) == [plan[0]["id"]]
+
+
+def test_embeddings_are_cached_by_text_not_position(tmp_path, monkeypatch):
+    monkeypatch.setattr(gf, "CACHE", tmp_path)
+    vec = {"alpha": [1.0, 0.0], "beta": [0.0, 2.0]}
+    monkeypatch.setattr(
+        gf.ollama, "embed", lambda model, input: SimpleNamespace(embeddings=[vec[t] for t in input])
+    )
+    gf.embeddings(["alpha", "beta"], compute=True)
+    assert gf.embeddings(["beta", "alpha"]).tolist() == [[0.0, 1.0], [1.0, 0.0]]
+    with pytest.raises(RuntimeError):
+        gf.embeddings(["gamma"])  # never silently attributed to another text
+
+
+def test_judge_counts_an_aborted_reply_as_invalid():
+    def ask(_):
+        raise gf.ollama.ResponseError("prediction aborted, token repeat limit reached", 500)
+
+    assert judge(ask, "prompt", retries=2) == (None, 2)
 
 
 def test_judge_gives_up_after_retries():
