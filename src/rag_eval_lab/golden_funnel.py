@@ -161,7 +161,7 @@ def load_generated(plan: list[dict]) -> dict[str, dict]:
     """Cached generations that belong to this exact plan; rows from any other plan are ignored."""
     current = {p["id"]: p["plan_sha"] for p in plan}
     rows = read_jsonl(CACHE / "generated.jsonl")
-    return {i: r for i, r in rows.items() if current.get(i) == r.get("plan_sha")}
+    return {i: r for i, r in rows.items() if i in current and current[i] == r.get("plan_sha")}
 
 
 # --- phase 1: generation (generator_model) ----------------------------------
@@ -372,6 +372,8 @@ def nearest_sections(sections: list[DocSection], questions: dict[str, str], k: i
     closest by TF-IDF (dense alone missed oauth2-scopes for a "roles and permissions" question)."""
     from sklearn.feature_extraction.text import TfidfVectorizer
 
+    if not questions:
+        return {}
     texts = [section_text(s) for s in sections]
     sec = embeddings(texts)
     tfidf = TfidfVectorizer(stop_words="english", sublinear_tf=True)
@@ -435,14 +437,12 @@ class Judgment(FilterScores):
     reason: str = ""
 
 
-class Necessity(BaseModel):
-    fully_answers: bool
-    reason: str = ""
+class Sufficiency(BaseModel):
+    sufficient: bool
 
 
-class Contribution(BaseModel):
-    contributes: bool
-    reason: str = ""
+class Support(BaseModel):
+    supported: bool
 
 
 def judge_prompt(case: dict, passages: list[str]) -> str:
@@ -461,46 +461,54 @@ def judge_prompt(case: dict, passages: list[str]) -> str:
     )
 
 
-def necessity_prompt(case: dict, passage: str) -> str:
+def sufficiency_prompt(case: dict, passage: str) -> str:
+    # judged against the question only: details the generated answer adds must not make a section "needed"
     return (
-        "Does this documentation passage ALONE contain everything needed to give the complete reference "
-        "answer to the question? Answer false if any part of the reference answer needs information "
-        f"that is not in the passage.\n\nQuestion: {case['question']}\nReference answer: "
-        f"{case['expected_answer']}\n\nPassage:\n{passage}\n\n"
-        'Return only JSON: {"fully_answers": true or false, "reason": str}'
+        "Can the question below be fully answered using only this documentation passage? Answer true "
+        "only if the passage alone contains everything needed to answer what the question asks.\n\n"
+        f"Question: {case['question']}\n\nPassage:\n{passage}\n\n"
+        'Return only JSON: {"sufficient": true or false}'
     )
 
 
-def contribution_prompt(case: dict, passage: str) -> str:
+def support_prompt(case: dict, passage: str) -> str:
     return (
-        "Does this documentation passage contain at least one fact that the reference answer uses? "
-        "Answer false if the reference answer would be just as complete without this passage."
-        f"\n\nQuestion: {case['question']}\nReference answer: {case['expected_answer']}\n\n"
+        "Is every statement in the reference answer below supported by this documentation passage? "
+        "Answer false if any statement is missing from the passage or contradicts it.\n\n"
+        f"Question: {case['question']}\nReference answer: {case['expected_answer']}\n\n"
         f"Passage:\n{passage}\n\n"
-        'Return only JSON: {"contributes": true or false, "reason": str}'
+        'Return only JSON: {"supported": true or false}'
     )
 
 
 def judge(ask, prompt: str, schema: type[BaseModel] = Judgment, retries: int = JUDGE_RETRIES):
-    """Ask until the reply is valid JSON for schema; returns (parsed or None, invalid replies).
+    """Ask until the reply is valid JSON for schema.
 
-    Ollama aborting a reply that loops ("token repeat limit reached") counts as an invalid reply.
+    Returns (parsed or None, invalid JSON replies, failed calls). A failed call is an error from
+    Ollama: model unavailable, connection refused, or a reply aborted for looping ("token repeat
+    limit reached").
     """
-    invalid = 0
+    invalid = errors = 0
     for _ in range(retries):
         try:
-            return schema.model_validate_json(ask(prompt)), invalid
-        except (ValidationError, ollama.ResponseError):
+            reply = ask(prompt, schema)
+        except (ollama.ResponseError, ConnectionError):
+            errors += 1
+            continue
+        try:
+            return schema.model_validate_json(reply), invalid, errors
+        except ValidationError:
             invalid += 1
-    return None, invalid
+    return None, invalid, errors
 
 
 def relabel(cases: dict[str, dict], alone: dict[str, list[bool | None]], first_free: int):
     """Multi-hop cases that one section answers alone become factual on that section, with a new id.
 
-    alone maps a multi_hop id to, per labeled section, whether that section alone fully answers it
-    (None: the check failed). A case that cannot be verified as multi-hop is dropped.
-    Returns (cases after relabeling, {new id: old id}, [dropped unverified ids]).
+    alone maps a multi_hop id to, per labeled section, whether that section alone is sufficient for
+    the question (None: the check failed). With two sections, a section is needed exactly when the
+    other is not sufficient, so "neither sufficient" is a true multi-hop case. A case that cannot be
+    verified is dropped. Returns (cases after relabeling, {new id: old id}, [dropped unverified ids]).
     """
     out, relabeled, unverified, n = {}, {}, [], first_free
     for cid, c in sorted(cases.items()):
@@ -518,20 +526,13 @@ def relabel(cases: dict[str, dict], alone: dict[str, list[bool | None]], first_f
     return out, relabeled, unverified
 
 
-def keep_flags(contributes: list[bool | None]) -> list[bool | None]:
-    """Contribution verdicts -> relabel() flags: both sections used -> stays multi_hop; exactly one
-    used -> factual on it; none used or a failed check -> dropped."""
-    if contributes == [True, True]:
-        return [False, False]
-    return contributes if contributes.count(True) == 1 and None not in contributes else [None]
-
-
 def judge_all(sections: list[DocSection], ask=None) -> dict:
     """Run (ask given) or replay from cache (ask=None) every judge step; returns the funnel state.
 
-    Steps: truncation check -> multi-hop necessity and contribution (relabel) -> corpus check for
-    unanswerable -> scores.
-    A cached judgment is reused only if its prompt hash matches, so changed evidence is re-judged.
+    Steps: truncation check -> multi-hop sufficiency (relabel) -> support check of each relabeled
+    answer against its kept section -> corpus check for unanswerable -> scores.
+    A cached judgment is reused only if its prompt hash matches, so changed evidence is re-judged;
+    a cached failure (no result) is retried by the next judge run.
     """
     by_key = {section_key(s): s for s in sections}
     plan = plan_candidates(sections)
@@ -547,53 +548,61 @@ def judge_all(sections: list[DocSection], ask=None) -> dict:
         return [section_text(by_key[f"{s['doc']}#{s['heading']}"]) for s in secs]
 
     store: dict[Path, dict[str, dict]] = {}
+    calls: dict[str, list[dict]] = {"sufficiency": [], "support": [], "judge": []}
+    files = {"sufficiency": "sufficiency.jsonl", "support": "support.jsonl", "judge": "judged.jsonl"}
 
-    def cached(path: Path, key: str, prompt: str, schema: type[BaseModel]) -> dict:
+    def cached(step: str, key: str, prompt: str, schema: type[BaseModel]) -> dict:
+        path = CACHE / files[step]
         rows = store.setdefault(path, read_jsonl(path, "key"))
         row = rows.get(key)
-        if row and row["prompt_sha"] == sha(prompt):
+        fresh = row is not None and row["prompt_sha"] == sha(prompt)
+        if fresh and (row["result"] is not None or ask is None):
+            calls[step].append(row)
             return row
         if ask is None:
             raise RuntimeError(f"{key}: no current judgment in {path.name}; run the judge phase")
         t = time.time()
-        parsed, invalid = judge(ask, prompt, schema)
-        row = {"key": key, "prompt_sha": sha(prompt), "result": parsed.model_dump() if parsed else None}
-        row["invalid_json"] = invalid
+        parsed, invalid, errors = judge(ask, prompt, schema)
+        prev = row if fresh else {}  # a retried failure keeps its earlier failures in the counts
+        row = {
+            "key": key,
+            "prompt_sha": sha(prompt),
+            "result": parsed.model_dump() if parsed else None,
+            "invalid_json": prev.get("invalid_json", 0) + invalid,
+            "failed_calls": prev.get("failed_calls", 0) + errors,
+        }
         append_jsonl(path, row)
         rows[key] = row
+        calls[step].append(row)
         add_time("judge", time.time() - t)
         return row
 
-    calls = []
-
-    def per_section(cs: dict, path: str, prompt, schema: type[BaseModel], field: str) -> dict:
-        """For each multi_hop case, the judge's verdict on each labeled section (None: check failed)."""
-        flags = {}
-        for cid, c in sorted(cs.items()):
-            if c["type"] == "multi_hop":
-                flags[cid] = []
-                for sec, text in zip(c["relevant_sections"], passages(c["relevant_sections"]), strict=True):
-                    r = cached(CACHE / path, f"{cid}|{sec['doc']}#{sec['heading']}", prompt(c, text), schema)
-                    calls.append(r)
-                    flags[cid].append(r["result"][field] if r["result"] else None)
-        return flags
-
-    # 1. one section alone answers it -> factual on that section
-    alone = per_section(cases, "necessity.jsonl", necessity_prompt, Necessity, "fully_answers")
+    alone = {}
+    for cid, c in sorted(cases.items()):
+        if c["type"] == "multi_hop":
+            alone[cid] = []
+            for sec, text in zip(c["relevant_sections"], passages(c["relevant_sections"]), strict=True):
+                key = f"{cid}|{sec['doc']}#{sec['heading']}"
+                r = cached("sufficiency", key, sufficiency_prompt(c, text), Sufficiency)
+                alone[cid].append(r["result"]["sufficient"] if r["result"] else None)
     cases, relabeled, unverified = relabel(cases, alone, first_free=PLAN["factual"] + 1)
-    # 2. one section contributes nothing -> factual on the other; neither contributes -> dropped
-    used = per_section(cases, "contribution.jsonl", contribution_prompt, Contribution, "contributes")
-    keep = {cid: keep_flags(f) for cid, f in used.items()}
-    cases, relabeled2, unverified2 = relabel(cases, keep, first_free=PLAN["factual"] + 1 + len(relabeled))
+
+    # a relabeled case keeps its generated answer, which may lean on the section that was removed
+    unsupported = []
+    for new, old in sorted(relabeled.items()):
+        sec = cases[new]["relevant_sections"][0]
+        prompt = support_prompt(cases[new], passages([sec])[0])
+        r = cached("support", f"{old}|{sec['doc']}#{sec['heading']}", prompt, Support)
+        if not (r["result"] and r["result"]["supported"]):
+            unsupported.append(new)
+            del cases[new]
 
     unans = {i: c["question"] for i, c in cases.items() if c["type"] == "unanswerable"}
     nearest = nearest_sections(sections, unans)
     scored = {}
     for n, (cid, c) in enumerate(sorted(cases.items()), 1):
         evidence = passages(nearest.get(cid, c["relevant_sections"]))
-        r = cached(CACHE / "judged.jsonl", cid, judge_prompt(c, evidence), Judgment)
-        calls.append(r)
-        scored[cid] = r
+        scored[cid] = cached("judge", cid, judge_prompt(c, evidence), Judgment)
         if ask and n % 20 == 0:
             print(f"  judged {n}/{len(cases)}")
     return {
@@ -602,7 +611,7 @@ def judge_all(sections: list[DocSection], ask=None) -> dict:
         "truncated": truncated,
         "relabeled": relabeled,
         "unverified": unverified,
-        "contribution": {"relabeled_to_factual": relabeled2, "dropped": unverified2},
+        "unsupported": unsupported,
         "cases": cases,
         "scored": scored,
         "nearest": nearest,
@@ -611,11 +620,13 @@ def judge_all(sections: list[DocSection], ask=None) -> dict:
 
 
 def judge_phase(sections: list[DocSection]) -> None:
-    def ask(prompt: str) -> str:
+    def ask(prompt: str, schema: type[BaseModel]) -> str:
         r = ollama.chat(
             model=CONFIG.judge_model,
             messages=[{"role": "user", "content": prompt}],
-            format="json",
+            # the yes/no checks are schema-constrained so the reply is just {"sufficient": true} and has
+            # no free text to loop in; the scoring prompt keeps the JSON mode its cached judgments used
+            format="json" if schema is Judgment else schema.model_json_schema(),
             options=JUDGE_OPTIONS,
             think=False,
         )
@@ -676,6 +687,7 @@ def finalize(sections: list[DocSection]) -> dict:
     work, scored = st["cases"], st["scored"]
     failed = sorted(i for i in work if scored[i]["result"] is None)
     manual = sorted(i for i in work if work[i]["question"] in MANUAL_BORDERLINE and i not in failed)
+    raw = {i: scored[i]["result"]["grounded"] for i in st["nearest"] if i not in failed}
     for i in manual:  # a copy: the cached judgment itself stays as the judge gave it
         scored[i] = scored[i] | {"result": scored[i]["result"] | {"grounded": 3}}
     cases = [
@@ -695,7 +707,8 @@ def finalize(sections: list[DocSection]) -> dict:
             {
                 i: {
                     "nearest_sections": st["nearest"][i],
-                    "docs_answer_score": g,  # blind judge, 5 = the docs fully answer it
+                    "docs_answer_score_raw": raw[i],  # blind judge, 5 = the docs fully answer it
+                    "docs_answer_score": g,  # after manual rulings
                     "judge_reason": scored[i]["result"]["reason"],
                     "verdict": "not answered" if g <= 2 else "borderline" if g == 3 else "answered: dropped",
                 }
@@ -711,8 +724,10 @@ def finalize(sections: list[DocSection]) -> dict:
         return {t: types.count(t) for t in PLAN} | {"total": len(types)}
 
     calls = st["calls"]
-    attempts = sum(r["invalid_json"] + (r["result"] is not None) for r in calls)
-    invalid = sum(r["invalid_json"] for r in calls)
+    every = [r for rows in calls.values() for r in rows]
+    invalid = sum(r["invalid_json"] for r in every)
+    errors = sum(r.get("failed_calls", 0) for r in every)
+    attempts = invalid + errors + sum(r["result"] is not None for r in every)
     criteria = ("grounded", "self_contained", "realistic")
     funnel = {
         "stages": {
@@ -721,7 +736,7 @@ def finalize(sections: list[DocSection]) -> dict:
             "after_truncation_check": count(
                 [r["type"] for i, r in st["generated"].items() if i not in st["truncated"]]
             ),
-            "after_multi_hop_relabel": count([c["type"] for c in work.values()]),
+            "after_multi_hop_checks": count([c["type"] for c in work.values()]),
             "judged": count([c.type for c in cases]),
             "passed_filter": count([c.type for c in passed]),
             "after_dedup": count([c.type for c in survivors]),
@@ -729,7 +744,7 @@ def finalize(sections: list[DocSection]) -> dict:
         "truncated": st["truncated"],
         "multi_hop_relabeled_to_factual": st["relabeled"],
         "multi_hop_unverified_dropped": st["unverified"],
-        "multi_hop_unused_section": st["contribution"],
+        "relabeled_answer_unsupported_dropped": {i: st["relabeled"][i] for i in st["unsupported"]},
         "unanswerable_borderline": borderline,
         "unanswerable_manual_rulings": {i: "borderline (owner-side ruling on PR #4)" for i in manual},
         "criteria": {
@@ -742,15 +757,15 @@ def finalize(sections: list[DocSection]) -> dict:
         },
         "judge": {
             "model": CONFIG.judge_model,
-            "calls": len(calls),
+            "calls": {step: len(rows) for step, rows in calls.items()},
             "attempts": attempts,
             "invalid_json": invalid,
             "invalid_json_rate": round(invalid / attempts, 4) if attempts else 0,
-            "failed_after_retries": failed,
-            # a case whose necessity check failed is dropped: it cannot be verified as multi-hop
-            "necessity_failed_after_retries": sorted(
-                r["key"] for r in calls if r["result"] is None and "|" in r["key"]
-            ),
+            "failed_calls": errors,
+            "failed_call_rate": round(errors / attempts, 4) if attempts else 0,
+            "failed_after_retries": {
+                step: sorted(r["key"] for r in rows if r["result"] is None) for step, rows in calls.items()
+            },
         },
         "dedup": {"threshold": DEDUP_THRESHOLD, "model": CONFIG.embedding_model, "dropped": dropped},
         "generation": {

@@ -12,7 +12,6 @@ from rag_eval_lab.golden_funnel import (
     filter_scores,
     judge,
     judge_prompt,
-    keep_flags,
     looks_truncated,
     passes,
     plan_candidates,
@@ -72,8 +71,8 @@ def test_judge_retries_and_counts_invalid_json():
             '{"grounded": 5, "self_contained": 4, "realistic": 4, "reason": "ok", "extra": 1}',
         ]
     )
-    j, invalid = judge(lambda _: next(replies), "prompt")
-    assert invalid == 2  # broken JSON and an out-of-range score
+    j, invalid, errors = judge(lambda *_: next(replies), "prompt")
+    assert (invalid, errors) == (2, 0)  # broken JSON and an out-of-range score
     assert (j.grounded, j.self_contained, j.realistic, j.reason) == (5, 4, 4, "ok")
 
 
@@ -89,20 +88,6 @@ def test_relabel_turns_single_section_multi_hop_into_factual():
     assert unverified == ["mhop-0003"] and "mhop-0003" not in out
 
 
-@pytest.mark.parametrize(
-    ("contributes", "flags"),
-    [
-        ([True, True], [False, False]),  # both used: stays multi_hop
-        ([True, False], [True, False]),  # only the first used: factual on it
-        ([False, True], [False, True]),
-        ([False, False], [None]),  # neither used: dropped
-        ([True, None], [None]),  # failed check: dropped
-    ],
-)
-def test_contribution_check_maps_to_relabel_flags(contributes, flags):
-    assert keep_flags(contributes) == flags
-
-
 def test_unanswerable_judging_is_blind_and_inverted():
     case = {"type": "unanswerable", "question": "Q?", "expected_answer": "The docs do not cover this."}
     prompt = judge_prompt(case, ["passage"])
@@ -115,7 +100,11 @@ def test_unanswerable_judging_is_blind_and_inverted():
 def test_resume_ignores_generations_from_another_plan(tmp_path, monkeypatch):
     monkeypatch.setattr(gf, "CACHE", tmp_path)
     plan = plan_candidates(_sections())
-    rows = [{"id": plan[0]["id"], "plan_sha": plan[0]["plan_sha"]}, {"id": plan[1]["id"], "plan_sha": "old"}]
+    rows = [
+        {"id": plan[0]["id"], "plan_sha": plan[0]["plan_sha"]},
+        {"id": plan[1]["id"], "plan_sha": "old"},
+        {"id": "mhop-9999"},  # hashless and outside the plan: None must not match None
+    ]
     (tmp_path / "generated.jsonl").write_text("".join(json.dumps(r) + chr(10) for r in rows))
     assert list(gf.load_generated(plan)) == [plan[0]["id"]]
 
@@ -132,16 +121,36 @@ def test_embeddings_are_cached_by_text_not_position(tmp_path, monkeypatch):
         gf.embeddings(["gamma"])  # never silently attributed to another text
 
 
-def test_judge_counts_an_aborted_reply_as_invalid():
-    def ask(_):
+def test_judge_counts_failed_calls_apart_from_invalid_json():
+    def ask(*_):
         raise gf.ollama.ResponseError("prediction aborted, token repeat limit reached", 500)
 
-    assert judge(ask, "prompt", retries=2) == (None, 2)
+    assert judge(ask, "prompt", retries=2) == (None, 0, 2)
 
 
 def test_judge_gives_up_after_retries():
-    j, invalid = judge(lambda _: "{", "prompt", retries=3)
-    assert j is None and invalid == 3
+    j, invalid, errors = judge(lambda *_: "{", "prompt", retries=3)
+    assert j is None and (invalid, errors) == (3, 0)
+
+
+def test_a_failed_judgment_is_retried_on_resume(tmp_path, monkeypatch):
+    monkeypatch.setattr(gf, "CACHE", tmp_path)
+    sections = _sections()
+    p = gf.plan_candidates(sections)[0]  # a factual case
+    s = p["sections"][0]
+    row = {"id": p["id"], "type": p["type"], "language": "en", "plan_sha": p["plan_sha"], "question": "Q?",
+           "expected_answer": "A.", "relevant_sections": [{"doc": s.doc, "heading": s.heading}]}  # fmt: skip
+    (tmp_path / "generated.jsonl").write_text(json.dumps(row) + chr(10))
+
+    def down(*_):
+        raise gf.ollama.ResponseError("model not found", 404)
+
+    gf.judge_all(sections, down)
+    good = '{"grounded": 5, "self_contained": 5, "realistic": 5}'
+    st = gf.judge_all(sections, lambda *_: good)
+    r = st["scored"][p["id"]]
+    assert r["result"]["grounded"] == 5 and r["failed_calls"] == 3  # earlier failures stay counted
+    assert gf.judge_all(sections)["scored"][p["id"]]["result"]["grounded"] == 5  # replay without a model
 
 
 def _sections():
