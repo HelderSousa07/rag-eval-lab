@@ -12,6 +12,7 @@ from rag_eval_lab.golden_funnel import (
     filter_scores,
     judge,
     judge_prompt,
+    keep_flags,
     looks_truncated,
     passes,
     plan_candidates,
@@ -86,6 +87,20 @@ def test_relabel_turns_single_section_multi_hop_into_factual():
     assert out["fact-0131"]["type"] == "factual" and out["fact-0131"]["relevant_sections"] == [b]
     assert out["mhop-0002"] == cases["mhop-0002"]
     assert unverified == ["mhop-0003"] and "mhop-0003" not in out
+
+
+@pytest.mark.parametrize(
+    ("contributes", "flags"),
+    [
+        ([True, True], [False, False]),  # both used: stays multi_hop
+        ([True, False], [True, False]),  # only the first used: factual on it
+        ([False, True], [False, True]),
+        ([False, False], [None]),  # neither used: dropped
+        ([True, None], [None]),  # failed check: dropped
+    ],
+)
+def test_contribution_check_maps_to_relabel_flags(contributes, flags):
+    assert keep_flags(contributes) == flags
 
 
 def test_unanswerable_judging_is_blind_and_inverted():

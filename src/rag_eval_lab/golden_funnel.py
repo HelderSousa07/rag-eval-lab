@@ -75,6 +75,13 @@ UNANSWERABLE_AREAS = [
 ]
 
 
+# Owner-side rulings that override the blind corpus check, keyed by question text (ids move between runs).
+# PR #4 review: the docs mention Celery and RabbitMQ but give no integration procedure -> borderline.
+MANUAL_BORDERLINE = {
+    "How do I integrate a message queue like RabbitMQ with FastAPI to handle background tasks?"
+}
+
+
 def sha(obj) -> str:
     text = obj if isinstance(obj, str) else json.dumps(obj, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(text.encode()).hexdigest()
@@ -433,6 +440,11 @@ class Necessity(BaseModel):
     reason: str = ""
 
 
+class Contribution(BaseModel):
+    contributes: bool
+    reason: str = ""
+
+
 def judge_prompt(case: dict, passages: list[str]) -> str:
     blind = case["type"] == "unanswerable"
     shown = "" if blind else f"\nExpected answer: {case['expected_answer']}"
@@ -456,6 +468,16 @@ def necessity_prompt(case: dict, passage: str) -> str:
         f"that is not in the passage.\n\nQuestion: {case['question']}\nReference answer: "
         f"{case['expected_answer']}\n\nPassage:\n{passage}\n\n"
         'Return only JSON: {"fully_answers": true or false, "reason": str}'
+    )
+
+
+def contribution_prompt(case: dict, passage: str) -> str:
+    return (
+        "Does this documentation passage contain at least one fact that the reference answer uses? "
+        "Answer false if the reference answer would be just as complete without this passage."
+        f"\n\nQuestion: {case['question']}\nReference answer: {case['expected_answer']}\n\n"
+        f"Passage:\n{passage}\n\n"
+        'Return only JSON: {"contributes": true or false, "reason": str}'
     )
 
 
@@ -496,10 +518,19 @@ def relabel(cases: dict[str, dict], alone: dict[str, list[bool | None]], first_f
     return out, relabeled, unverified
 
 
+def keep_flags(contributes: list[bool | None]) -> list[bool | None]:
+    """Contribution verdicts -> relabel() flags: both sections used -> stays multi_hop; exactly one
+    used -> factual on it; none used or a failed check -> dropped."""
+    if contributes == [True, True]:
+        return [False, False]
+    return contributes if contributes.count(True) == 1 and None not in contributes else [None]
+
+
 def judge_all(sections: list[DocSection], ask=None) -> dict:
     """Run (ask given) or replay from cache (ask=None) every judge step; returns the funnel state.
 
-    Steps: truncation check -> multi-hop necessity -> relabel -> corpus check for unanswerable -> scores.
+    Steps: truncation check -> multi-hop necessity and contribution (relabel) -> corpus check for
+    unanswerable -> scores.
     A cached judgment is reused only if its prompt hash matches, so changed evidence is re-judged.
     """
     by_key = {section_key(s): s for s in sections}
@@ -534,17 +565,26 @@ def judge_all(sections: list[DocSection], ask=None) -> dict:
         return row
 
     calls = []
-    alone = {}
-    for cid, c in sorted(cases.items()):
-        if c["type"] == "multi_hop":
-            flags = []
-            for sec, text in zip(c["relevant_sections"], passages(c["relevant_sections"]), strict=True):
-                key = f"{cid}|{sec['doc']}#{sec['heading']}"
-                r = cached(CACHE / "necessity.jsonl", key, necessity_prompt(c, text), Necessity)
-                calls.append(r)
-                flags.append(r["result"]["fully_answers"] if r["result"] else None)
-            alone[cid] = flags
+
+    def per_section(cs: dict, path: str, prompt, schema: type[BaseModel], field: str) -> dict:
+        """For each multi_hop case, the judge's verdict on each labeled section (None: check failed)."""
+        flags = {}
+        for cid, c in sorted(cs.items()):
+            if c["type"] == "multi_hop":
+                flags[cid] = []
+                for sec, text in zip(c["relevant_sections"], passages(c["relevant_sections"]), strict=True):
+                    r = cached(CACHE / path, f"{cid}|{sec['doc']}#{sec['heading']}", prompt(c, text), schema)
+                    calls.append(r)
+                    flags[cid].append(r["result"][field] if r["result"] else None)
+        return flags
+
+    # 1. one section alone answers it -> factual on that section
+    alone = per_section(cases, "necessity.jsonl", necessity_prompt, Necessity, "fully_answers")
     cases, relabeled, unverified = relabel(cases, alone, first_free=PLAN["factual"] + 1)
+    # 2. one section contributes nothing -> factual on the other; neither contributes -> dropped
+    used = per_section(cases, "contribution.jsonl", contribution_prompt, Contribution, "contributes")
+    keep = {cid: keep_flags(f) for cid, f in used.items()}
+    cases, relabeled2, unverified2 = relabel(cases, keep, first_free=PLAN["factual"] + 1 + len(relabeled))
 
     unans = {i: c["question"] for i, c in cases.items() if c["type"] == "unanswerable"}
     nearest = nearest_sections(sections, unans)
@@ -562,6 +602,7 @@ def judge_all(sections: list[DocSection], ask=None) -> dict:
         "truncated": truncated,
         "relabeled": relabeled,
         "unverified": unverified,
+        "contribution": {"relabeled_to_factual": relabeled2, "dropped": unverified2},
         "cases": cases,
         "scored": scored,
         "nearest": nearest,
@@ -634,6 +675,9 @@ def finalize(sections: list[DocSection]) -> dict:
     st = judge_all(sections)
     work, scored = st["cases"], st["scored"]
     failed = sorted(i for i in work if scored[i]["result"] is None)
+    manual = sorted(i for i in work if work[i]["question"] in MANUAL_BORDERLINE and i not in failed)
+    for i in manual:  # a copy: the cached judgment itself stays as the judge gave it
+        scored[i] = scored[i] | {"result": scored[i]["result"] | {"grounded": 3}}
     cases = [
         to_case(work[i], filter_scores(work[i], scored[i]["result"])) for i in sorted(work) if i not in failed
     ]
@@ -685,7 +729,9 @@ def finalize(sections: list[DocSection]) -> dict:
         "truncated": st["truncated"],
         "multi_hop_relabeled_to_factual": st["relabeled"],
         "multi_hop_unverified_dropped": st["unverified"],
+        "multi_hop_unused_section": st["contribution"],
         "unanswerable_borderline": borderline,
+        "unanswerable_manual_rulings": {i: "borderline (owner-side ruling on PR #4)" for i in manual},
         "criteria": {
             k: {
                 "mean": round(sum(getattr(c.filter_scores, k) for c in cases) / len(cases), 2),
