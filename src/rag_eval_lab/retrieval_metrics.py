@@ -14,7 +14,7 @@ def retrieval_metrics(
     """Score sections by (doc, heading) in the given retrieval order.
 
     Keep the first occurrence of each section and assign consecutive section ranks.
-    Hit, recall and binary nDCG use the first k section ranks. MRR uses all ranks.
+    Hit@k, Recall@k, MRR@k and binary nDCG@k use the first k section ranks.
     If there are no relevant sections, all scores are None.
     """
     if k < 1:
@@ -24,19 +24,18 @@ def retrieval_metrics(
     relevant = {(section.doc, section.heading) for section in relevant_sections}
     if relevant:
         ranked_sections = dict.fromkeys((chunk.doc, chunk.heading) for chunk in retrieved)
-        relevant_ranks = [
-            rank for rank, section in enumerate(ranked_sections, start=1) if section in relevant
+        hits_at_k = [
+            rank for rank, section in enumerate(ranked_sections, start=1) if rank <= k and section in relevant
         ]
-        hits_at_k = [rank for rank in relevant_ranks if rank <= k]
 
         hit = float(bool(hits_at_k))
         recall = len(hits_at_k) / len(relevant)
-        mrr = 1 / relevant_ranks[0] if relevant_ranks else 0.0
+        mrr = 1 / hits_at_k[0] if hits_at_k else 0.0
         dcg = sum(1 / log2(rank + 1) for rank in hits_at_k)
         ideal_dcg = sum(1 / log2(rank + 1) for rank in range(1, min(k, len(relevant)) + 1))
         ndcg = dcg / ideal_dcg
 
-    return {f"hit@{k}": hit, f"recall@{k}": recall, "mrr": mrr, f"ndcg@{k}": ndcg}
+    return {f"hit@{k}": hit, f"recall@{k}": recall, f"mrr@{k}": mrr, f"ndcg@{k}": ndcg}
 
 
 def aggregate_retrieval_metrics(
