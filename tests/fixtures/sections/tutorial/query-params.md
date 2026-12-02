@@ -25,3 +25,12 @@ def read(q: str | None = None): ...
 ## No anchor here
 
 Text.
+
+## No anchor here
+
+````markdown
+```python
+x = 1
+```
+# Not a heading inside a four-backtick fence
+````
