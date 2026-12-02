@@ -5,10 +5,10 @@ Each config gets its own index under data/qdrant/<config_hash>/, so experiments 
 
 from __future__ import annotations
 
+import shutil
 import time
 import uuid
 from collections.abc import Callable, Iterable
-from functools import cache
 from pathlib import Path
 
 import ollama
@@ -19,6 +19,7 @@ from rag_eval_lab.sections import DocSection, load_sections
 
 QDRANT_DIR = Path(__file__).resolve().parents[2] / "data" / "qdrant"
 COLLECTION = "chunks"
+COMPLETE = "ingest-complete"  # marker file inside an index folder
 BM25 = "Qdrant/bm25"  # fastembed sparse model; qdrant-client runs it locally
 
 Embed = Callable[[list[str]], list[list[float]]]
@@ -77,10 +78,18 @@ def index_path(config: RagConfig) -> Path:
     return QDRANT_DIR / config_hash(config)
 
 
-@cache
+_CLIENTS: dict[Path, QdrantClient] = {}  # local mode locks the folder: one client per path
+
+
 def _client(path: Path) -> QdrantClient:
-    # local mode locks the folder, so one client per path per process
-    return QdrantClient(path=str(path))
+    if path not in _CLIENTS:
+        _CLIENTS[path] = QdrantClient(path=str(path))
+    return _CLIENTS[path]
+
+
+def close_clients() -> None:
+    while _CLIENTS:
+        _CLIENTS.popitem()[1].close()
 
 
 def ingest(
@@ -95,9 +104,13 @@ def ingest(
         load_sections() if sections is None else sections, config.chunk_size, config.chunk_overlap
     )
     embed = embed or ollama_embed(config.embedding_model)
-    client = _client(path or index_path(config))
-    if client.collection_exists(COLLECTION):
-        client.delete_collection(COLLECTION)
+    path = path or index_path(config)
+    if client := _CLIENTS.pop(path, None):
+        client.close()
+    # Qdrant's delete_collection ignores files it cannot remove (Windows), so stale points could survive
+    if path.exists():
+        shutil.rmtree(path)  # raises if anything is left: never reuse a half-deleted index
+    client = _client(path)
     for i in range(0, len(chunks), batch):
         part = chunks[i : i + batch]
         dense = embed([c["text"] for c in part])
@@ -121,17 +134,20 @@ def ingest(
                 for c, d in zip(part, dense, strict=True)
             ],
         )
+    (path / COMPLETE).touch()  # written last: an interrupted ingest leaves no marker
     return len(chunks)
 
 
 def retrieve(
     question: str, config: RagConfig, embed: Embed | None = None, path: Path | None = None
 ) -> list[tuple[RetrievedChunk, str]]:
-    """Top-k chunks with their text; builds the index first if this config has none."""
+    """Top-k chunks with their text, from a complete index of this config."""
     path = path or index_path(config)
+    if not (path / COMPLETE).exists():
+        raise RuntimeError(
+            f"No complete index at {path}: run `python -m rag_eval_lab ingest --config <this config>`"
+        )
     client = _client(path)
-    if not client.collection_exists(COLLECTION):
-        ingest(config, embed=embed, path=path)
     dense = (embed or ollama_embed(config.embedding_model))([question])[0]
     if config.hybrid:
         query = dict(

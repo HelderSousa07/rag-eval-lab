@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_eval_lab.contracts import load_config
+from rag_eval_lab.contracts import RetrievedChunk, load_config
 from rag_eval_lab.rag import (
     COLLECTION,
     REFUSAL,
@@ -69,10 +69,52 @@ def test_index_round_trip(tmp_path, hybrid):
     assert text.startswith("Query Parameters > Optional parameters\n\n")
 
 
+SMALL = BASELINE.model_copy(update={"chunk_size": 200, "chunk_overlap": 20, "top_k": 3})
+THREE = [
+    DocSection("a.md", "alpha", "Alpha", 1, "Routing paths and handlers."),
+    DocSection("a.md", "beta", "Beta", 2, "Middleware wraps every request."),
+    DocSection("a.md", "gamma", "Gamma", 2, "Use HTTPConnection for both HTTP and WebSockets."),
+]
+
+
+def test_rebuild_with_fewer_sections_drops_old_points(tmp_path):
+    ingest(SMALL, THREE, embed=fake_embed, path=tmp_path)
+    assert ingest(SMALL, THREE[:1], embed=fake_embed, path=tmp_path) == 1
+    assert [c.heading for c, _ in retrieve("middleware", SMALL, embed=fake_embed, path=tmp_path)] == ["alpha"]
+
+
+def test_interrupted_ingest_is_not_used(tmp_path):
+    calls = []
+
+    def failing_embed(texts):
+        calls.append(texts)
+        if len(calls) == 2:
+            raise ConnectionError("ollama went away")
+        return fake_embed(texts)
+
+    with pytest.raises(ConnectionError):
+        ingest(SMALL, THREE, embed=failing_embed, path=tmp_path, batch=1)
+    with pytest.raises(RuntimeError, match="No complete index"):
+        retrieve("routing", SMALL, embed=fake_embed, path=tmp_path)
+
+
+def test_hybrid_uses_the_lexical_signal(tmp_path):
+    def misleading(texts):  # dense ranks the only section that has the query words last
+        return [[0.0, 1.0] if "Gamma" in t else [1.0, 0.0] for t in texts]
+
+    for hybrid in (True, False):
+        config = SMALL.model_copy(update={"hybrid": hybrid})
+        path = tmp_path / str(hybrid)
+        ingest(config, THREE, embed=misleading, path=path)
+        hits = retrieve("HTTPConnection WebSockets", config, embed=misleading, path=path)
+        assert (hits[0][0].heading == "gamma") is hybrid
+
+
 def test_prompt_carries_context_and_refusals():
-    hits = [(r, "Query Parameters\n\nbody") for r in []]
-    system, user = build_messages("Q?", hits, "v1")
+    chunk = RetrievedChunk(doc="a.md", heading="gamma", chunk_id="a.md#gamma:0", score=1.0)
+    system, user = build_messages("Q?", [(chunk, "Alpha > Gamma\n\nUse HTTPConnection.")], "v1")
     assert REFUSAL["en"] in system["content"] and REFUSAL["pt"] in system["content"]
+    assert "[1] a.md#gamma\nAlpha > Gamma\n\nUse HTTPConnection." in user["content"]
     assert user["content"].endswith("Question: Q?")
 
 

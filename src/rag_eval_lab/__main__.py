@@ -6,7 +6,7 @@ import argparse
 import time
 
 from rag_eval_lab.contracts import load_config
-from rag_eval_lab.rag import _client, answer, index_path, ingest
+from rag_eval_lab.rag import answer, close_clients, index_path, ingest
 
 
 def main() -> None:
@@ -19,17 +19,19 @@ def main() -> None:
     args = parser.parse_args()
     config = load_config(args.config)
 
-    if args.command == "ingest":
-        start = time.perf_counter()
-        n = ingest(config)
-        print(f"{n} chunks indexed in {time.perf_counter() - start:.1f}s -> {index_path(config)}")
-    else:
-        text, retrieved, latency_ms = answer(args.question, config)
-        print(text, "\n\nRetrieved sections:")
-        for c in retrieved:
-            print(f"  {c.score:.3f}  {c.doc}#{c.heading}")
-        print(f"\n{latency_ms:.0f} ms")
-    _client(index_path(config)).close()  # closing it at interpreter exit instead raises ImportError
+    try:
+        if args.command == "ingest":
+            start = time.perf_counter()
+            n = ingest(config)
+            print(f"{n} chunks indexed in {time.perf_counter() - start:.1f}s -> {index_path(config)}")
+        else:
+            text, retrieved, latency_ms = answer(args.question, config)
+            print(text, "\n\nRetrieved sections:")
+            for c in retrieved:
+                print(f"  {c.score:.3f}  {c.doc}#{c.heading}")
+            print(f"\n{latency_ms:.0f} ms")
+    finally:
+        close_clients()  # closing them at interpreter exit instead raises ImportError
 
 
 if __name__ == "__main__":
