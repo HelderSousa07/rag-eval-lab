@@ -1,0 +1,9 @@
+# Baseline configuration (PLANO.md, section 4). Every experiment is a copy of this file with a change.
+chunk_size: 1000        # characters
+chunk_overlap: 150      # characters
+embedding_model: bge-m3
+top_k: 5
+hybrid: false
+generator_model: qwen3:8b
+judge_model: gemma4:e4b
+prompt_version: v1
