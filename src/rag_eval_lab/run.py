@@ -74,11 +74,15 @@ def is_refusal(text: str) -> bool:
     return any(sentence in text for sentence in REFUSAL.values())
 
 
-def _cached(kind: str, key: list, compute: Callable[[], dict]) -> dict:
+def cache_path(kind: str, key: list) -> Path:
     digest = hashlib.sha256(
         json.dumps(key, sort_keys=True, ensure_ascii=False, default=str).encode()
     ).hexdigest()
-    path = CACHE_DIR / kind / f"{digest}.json"
+    return CACHE_DIR / kind / f"{digest}.json"
+
+
+def _cached(kind: str, key: list, compute: Callable[[], dict]) -> dict:
+    path = cache_path(kind, key)
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     value = compute()  # raises on failure, so a failure is never written
@@ -100,6 +104,22 @@ def retrieve_all(
     return out
 
 
+def generation_key(
+    question: str,
+    contexts: Contexts,
+    config: RagConfig,
+    generate_fn: Callable[[str, Contexts, RagConfig, dict], str] = generate,
+    settings: dict = GENERATION,
+) -> list:
+    # the messages carry the prompt, the question and the retrieved texts
+    return [
+        config_hash(config),
+        settings,
+        f"{generate_fn.__module__}.{generate_fn.__qualname__}",
+        build_messages(question, contexts, config.prompt_version),
+    ]
+
+
 def generate_all(
     cases: list[GoldenCase],
     retrieved: dict[str, tuple[Contexts, float]],
@@ -117,14 +137,9 @@ def generate_all(
             text = generate_fn(c.question, contexts, config, settings)
             return {"answer": text, "ms": (time.perf_counter() - start) * 1000}
 
-        # the messages carry the prompt, the question and the retrieved texts
-        key = [
-            config_hash(config),
-            settings,
-            f"{generate_fn.__module__}.{generate_fn.__qualname__}",
-            build_messages(c.question, contexts, config.prompt_version),
-        ]
-        out[c.id] = _cached("generations", key, compute)
+        out[c.id] = _cached(
+            "generations", generation_key(c.question, contexts, config, generate_fn, settings), compute
+        )
         print(f"generated {n}/{len(cases)}", file=sys.stderr)
     return out
 

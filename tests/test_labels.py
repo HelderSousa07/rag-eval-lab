@@ -1,6 +1,7 @@
 import pytest
 
 from rag_eval_lab import labels as L
+from rag_eval_lab import run as runner
 from rag_eval_lab.contracts import load_golden, load_labels
 from rag_eval_lab.run import GOLDEN, JUDGE_METRICS
 
@@ -34,3 +35,21 @@ def test_sheet_carries_no_judge_score():
         for reason in results[lb.id].judge_reasons.values():
             assert reason not in page
     assert not any(name in page for name in JUDGE_METRICS)
+
+
+def test_sheet_refuses_excerpts_the_generator_did_not_see(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "CACHE_DIR", tmp_path / "cache")
+    run, golden = L.pinned_run(), load_golden(GOLDEN)
+    labels = load_labels(L.LABELS)[:1]
+    case = {c.id: c for c in run.cases}[labels[0].id]
+    texts = {ch.chunk_id: f"text of {ch.chunk_id}" for ch in case.retrieved}
+    question = {c.id: c.question for c in golden}[case.id]
+    key = runner.generation_key(question, [(ch, texts[ch.chunk_id]) for ch in case.retrieved], run.config)
+    runner._cached("generations", key, lambda: {"answer": case.answer, "ms": 1.0})
+    L.check_evidence(labels, run, golden, texts)
+
+    drifted = texts | {case.retrieved[0].chunk_id: "edited since the run"}
+    with pytest.raises(ValueError, match=f"{case.id}: the rebuilt excerpts"):
+        L.check_evidence(labels, run, golden, drifted)
+    with pytest.raises(ValueError, match="not in the local corpus"):
+        L.check_evidence(labels, run, golden, {})

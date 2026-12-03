@@ -18,7 +18,7 @@ from pathlib import Path
 
 from rag_eval_lab.contracts import LABEL_COLUMNS, GoldenCase, Label, Run, load_golden, load_labels, load_run
 from rag_eval_lab.rag import chunk_sections
-from rag_eval_lab.run import GOLDEN, ROOT, RUNS_DIR
+from rag_eval_lab.run import GOLDEN, ROOT, RUNS_DIR, cache_path, generation_key
 from rag_eval_lab.sections import load_sections
 
 BASELINE = ROOT / "results" / "baseline.json"
@@ -50,10 +50,8 @@ def draw(run: Run, seed: int = SEED, size: int = SIZE) -> list[Label]:
 
 
 def write_labels(labels: list[Label], path: Path = LABELS) -> None:
-    if path.exists():  # never overwrite labels the owner may have filled in
-        raise FileExistsError(f"{path} exists; delete it first to draw a new sample")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as f:
+    with path.open("x", encoding="utf-8", newline="") as f:  # never overwrite labels the owner filled in
         writer = csv.DictWriter(f, LABEL_COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(lb.model_dump(mode="json") | {"correct": "", "faithful": ""} for lb in labels)
@@ -65,6 +63,27 @@ def chunk_texts(run: Run) -> dict[str, str]:
         c["chunk_id"]: c["text"]
         for c in chunk_sections(load_sections(), run.config.chunk_size, run.config.chunk_overlap)
     }
+
+
+def check_evidence(labels: list[Label], run: Run, golden: list[GoldenCase], texts: dict[str, str]) -> None:
+    """Raise unless each case's rebuilt prompt is the one its answer was generated from (generation cache)."""
+    questions, results = {c.id: c.question for c in golden}, {c.id: c for c in run.cases}
+    for lb in labels:
+        retrieved = results[lb.id].retrieved
+        if missing := [ch.chunk_id for ch in retrieved if ch.chunk_id not in texts]:
+            raise ValueError(
+                f"{lb.id}: {missing} not in the local corpus (run python -m rag_eval_lab.corpus)"
+            )
+        contexts = [(ch, texts[ch.chunk_id]) for ch in retrieved]
+        path = cache_path("generations", generation_key(questions[lb.id], contexts, run.config))
+        if (
+            not path.exists()
+            or json.loads(path.read_text(encoding="utf-8"))["answer"] != results[lb.id].answer
+        ):
+            raise ValueError(
+                f"{lb.id}: the rebuilt excerpts are not the ones the generator saw "
+                "(corpus drift, or no .cache/generations entry from the run)"
+            )
 
 
 def sheet_html(labels: list[Label], run: Run, golden: list[GoldenCase], texts: dict[str, str]) -> str:
@@ -91,9 +110,13 @@ def sheet_html(labels: list[Label], run: Run, golden: list[GoldenCase], texts: d
         "padding:.5rem}pre.a{background:#eef4ff}.q{font-size:1.15em;font-weight:600}</style></head><body>"
         f"<h1>Labeling sheet: {len(labels)} answers from run {e(run.run_id)}</h1>"
         "<p>For each answer, fill <code>correct</code> and <code>faithful</code> with <code>pass</code> or "
-        "<code>fail</code> in <code>data/human_labels/labels.csv</code> (same order as this page). "
-        "<b>correct</b>: the answer agrees with the expected answer on its key points. <b>faithful</b>: "
-        "every claim in the answer is backed by the excerpts. Judge scores are left out on purpose.</p>"
+        "<code>fail</code> in <code>data/human_labels/labels.csv</code> (same order as this page). Label the "
+        "two independently. <b>correct</b>: pass if the answer gives the key points of the expected answer "
+        "and makes no material error. <b>faithful</b> (strict): pass only if every claim in the answer is "
+        "backed by the excerpts shown; a claim they neither support nor contradict fails it. Every question "
+        "here has an answer in the docs, so a refusal is <code>correct</code> = fail and "
+        "<code>faithful</code> "
+        "= pass (it claims nothing). Judge scores are left out on purpose.</p>"
         + "".join(parts)
         + "</body></html>"
     )
@@ -104,13 +127,18 @@ def main() -> None:
     parser.add_argument("command", choices=["sample", "sheet"])
     command = parser.parse_args().command
     if command == "sample":
-        labels = draw(pinned_run())
+        run = pinned_run()
+        labels = draw(run)
+    else:
+        labels = load_labels(LABELS)
+        (run_id,) = {lb.run_id for lb in labels}
+        run = load_run(RUNS_DIR / f"{run_id}.json")
+    golden, texts = load_golden(GOLDEN), chunk_texts(run)
+    check_evidence(labels, run, golden, texts)  # before any write: a failure leaves no CSV behind
+    if command == "sample":
         write_labels(labels)
         print(f"{LABELS}: {len(labels)} rows")
-    labels = load_labels(LABELS)
-    (run_id,) = {lb.run_id for lb in labels}
-    run = load_run(RUNS_DIR / f"{run_id}.json")
-    SHEET.write_text(sheet_html(labels, run, load_golden(GOLDEN), chunk_texts(run)), encoding="utf-8")
+    SHEET.write_text(sheet_html(labels, run, golden, texts), encoding="utf-8")
     print(f"{SHEET}: {len(labels)} answers")
 
 
