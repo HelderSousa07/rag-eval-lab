@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from kaleido.errors import ChromeNotFoundError
 
-from rag_eval_lab.contracts import load_run
+from rag_eval_lab.contracts import config_hash, load_run
 from rag_eval_lab.report import main
 
 EXAMPLE = Path(__file__).parent / "fixtures" / "run_example.json"
@@ -52,6 +52,25 @@ def test_report_compares_runs_and_loads_plotly_once(tmp_path):
     assert html.count('src="https://cdn.plot.ly/') == 1
     assert '"x":[490,453,402,40,40,140]' in html
     assert "100.0% accepted" in html
+
+
+def test_report_uses_each_runs_retrieval_cutoff(tmp_path):
+    top_one = tmp_path / "top-one.json"
+    run = load_run(EXAMPLE)
+    run.run_id = "example-top-one"
+    run.config.top_k = 1
+    run.config_hash = config_hash(run.config)
+    for metrics in [*(case.metrics for case in run.cases), *run.aggregates.values()]:
+        for key in ("hit", "recall", "mrr", "ndcg"):
+            metrics[f"{key}@1"] = metrics.pop(f"{key}@5")
+    top_one.write_text(run.model_dump_json(), encoding="utf-8")
+
+    html = build_report(tmp_path / "report", EXAMPLE, top_one)
+
+    assert "<dt>Retrieval quality · Hit@1</dt><dd>66.7%</dd>" in html
+    assert '<th scope="row">Recall@1</th><td>100.0%</td><td>25.0%</td><td>50.0%</td><td>—</td>' in html
+    assert '"customdata":["Hit@1","Mean correctness"]' in html
+    assert html.count('"y":[0.6666666666666666,0.42000000000000004]') == 2
 
 
 def test_report_exports_plotly_pngs(tmp_path, monkeypatch):

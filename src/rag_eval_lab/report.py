@@ -14,10 +14,6 @@ from rag_eval_lab.contracts import QUESTION_TYPES, Run, load_golden, load_run
 GOLDEN = Path(__file__).resolve().parents[2] / "data" / "golden"
 # The midpoint of the 0–1 correctness scale marks a low-scoring answer for this report.
 CORRECTNESS_THRESHOLD = 0.5
-HEADLINE_METRICS = (
-    ("hit@5", "Retrieval quality · Hit@5"),
-    ("correctness", "Generation quality · Mean correctness"),
-)
 RATE_METRICS = (
     ("correct_refusal_rate", "Correct refusal rate"),
     ("false_refusal_rate", "False refusal rate"),
@@ -25,10 +21,10 @@ RATE_METRICS = (
 )
 METRIC_GROUPS = {
     "Retrieval": (
-        ("hit@5", "Hit@5"),
-        ("recall@5", "Recall@5"),
-        ("mrr@5", "MRR@5"),
-        ("ndcg@5", "nDCG@5"),
+        ("hit@{k}", "Hit@{k}"),
+        ("recall@{k}", "Recall@{k}"),
+        ("mrr@{k}", "MRR@{k}"),
+        ("ndcg@{k}", "nDCG@{k}"),
         ("contextual_precision", "Contextual precision"),
         ("contextual_recall", "Contextual recall"),
         ("contextual_relevancy", "Contextual relevancy"),
@@ -48,9 +44,10 @@ def _percent(value: float | None) -> str:
 
 
 def _run_summary(run: Run) -> str:
+    k = run.config.top_k
     missed = wrong = unscored = 0
     for case in run.cases:
-        hit = case.metrics.get("hit@5")
+        hit = case.metrics.get(f"hit@{k}")
         correctness = case.metrics.get("correctness")
         if hit == 0:
             missed += 1
@@ -61,8 +58,12 @@ def _run_summary(run: Run) -> str:
                 wrong += 1
 
     overall = run.aggregates.get("all", {})
+    headline_metrics = (
+        (f"hit@{k}", f"Retrieval quality · Hit@{k}"),
+        ("correctness", "Generation quality · Mean correctness"),
+    )
     headline = "".join(
-        f"<div><dt>{label}</dt><dd>{_percent(overall.get(key))}</dd></div>" for key, label in HEADLINE_METRICS
+        f"<div><dt>{label}</dt><dd>{_percent(overall.get(key))}</dd></div>" for key, label in headline_metrics
     )
     failures = (
         ("Retrieval missed", missed),
@@ -85,6 +86,8 @@ def _metric_table(run: Run) -> str:
     for group, metrics in METRIC_GROUPS.items():
         rows = [f'<tr class="group"><th scope="rowgroup" colspan="5">{group}</th></tr>']
         for key, label in metrics:
+            key = key.format(k=run.config.top_k)
+            label = label.format(k=run.config.top_k)
             values = "".join(
                 f"<td>{_percent(run.aggregates.get(kind, {}).get(key))}</td>" for kind in QUESTION_TYPES
             )
@@ -126,13 +129,17 @@ def _chart(figure: go.Figure, chart_id: str, png_dir: Path | None) -> str:
 
 def _comparison(runs: list[Run], png_dir: Path | None) -> str:
     fig = go.Figure()
+    cutoffs = {run.config.top_k for run in runs}
+    cutoff = cutoffs.pop() if len(cutoffs) == 1 else "k"
     for run in runs:
         overall = run.aggregates.get("all", {})
+        k = run.config.top_k
         fig.add_bar(
             name=escape(run.run_id),
-            x=["Retrieval<br>Hit@5", "Generation<br>Mean correctness"],
-            y=[overall.get(key) for key, _ in HEADLINE_METRICS],
-            hovertemplate="%{y:.1%}",
+            x=[f"Retrieval<br>Hit@{cutoff}", "Generation<br>Mean correctness"],
+            y=[overall.get(f"hit@{k}"), overall.get("correctness")],
+            customdata=[f"Hit@{k}", "Mean correctness"],
+            hovertemplate="%{customdata}: %{y:.1%}",
         )
     fig.update_layout(
         barmode="group",
@@ -229,7 +236,7 @@ def _render(runs: list[Run], png_dir: Path | None) -> str:
     <header>
       <p>rag-eval-lab</p>
       <h1>Your RAG accuracy is two numbers, not one.</h1>
-      <p>Hit@5 tracks whether retrieval found a relevant section.
+      <p>Hit@k tracks whether retrieval found a relevant section among the top k results.
         Mean correctness tracks how well scored answers match the expected answer.</p>
     </header>
     {"".join(map(_run_summary, runs))}
