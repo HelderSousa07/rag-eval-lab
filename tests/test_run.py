@@ -200,4 +200,5 @@ def test_smoke_on_five_cases():
     for r in run.cases:
         print(r.id, r.metrics)
     print(run.aggregates["all"])
-    assert run.aggregates["all"]["judge_failure_rate"] < 0.5
+    for r, c in zip(run.cases, cases, strict=True):  # every answerable case got every judge score
+        assert all((r.metrics[k] is None) == (c.type == "unanswerable") for k in runner.JUDGE_METRICS), r.id
