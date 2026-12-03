@@ -8,6 +8,7 @@ requires-python = ">=3.12,<3.13"
 # The whole stack (PLANO.md, section 4) is pinned here in wave 0 so parallel agents never edit this file and uv.lock at the same time.
 dependencies = [
     "deepeval>=3",
+    "kaleido>=1.5.2",
     "ollama>=0.4",
     "plotly>=5",
     "pydantic>=2.7",
