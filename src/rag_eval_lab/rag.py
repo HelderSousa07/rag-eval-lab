@@ -186,14 +186,25 @@ def build_messages(
     ]
 
 
-def answer(question: str, config: RagConfig) -> tuple[str, list[RetrievedChunk], float]:
-    """What the eval runner calls: (answer, retrieved chunks, latency in ms for retrieval + generation)."""
-    start = time.perf_counter()
-    contexts = retrieve(question, config)
+# Generation settings that RagConfig does not hold; the eval runner keys its answer cache on them.
+# think=False: qwen3 would otherwise spend seconds on a hidden reasoning trace.
+GENERATION = {"think": False, "options": {"temperature": 0}}
+
+
+def generate(
+    question: str, contexts: list[tuple[RetrievedChunk, str]], config: RagConfig, settings: dict = GENERATION
+) -> str:
     reply = ollama.chat(
         model=config.generator_model,
         messages=build_messages(question, contexts, config.prompt_version),
-        think=False,  # qwen3 would otherwise spend seconds on a hidden reasoning trace
-        options={"temperature": 0},
+        **settings,
     )
-    return reply.message.content.strip(), [c for c, _ in contexts], (time.perf_counter() - start) * 1000
+    return reply.message.content.strip()
+
+
+def answer(question: str, config: RagConfig) -> tuple[str, list[RetrievedChunk], float]:
+    """(answer, retrieved chunks, latency in ms for retrieval + generation), for the ask CLI."""
+    start = time.perf_counter()
+    contexts = retrieve(question, config)
+    text = generate(question, contexts, config)
+    return text, [c for c, _ in contexts], (time.perf_counter() - start) * 1000
