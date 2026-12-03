@@ -240,7 +240,8 @@ def _render(runs: list[Run], png_dir: Path | None) -> str:
     {"".join(map(_run_summary, runs))}
     <p>Answers below {CORRECTNESS_THRESHOLD:g} correctness count as retrieval failures when recall@k is
       below 1, and as generation failures when recall@k is 1.</p>
-    <p>Correct refusals are measured on unanswerable cases and false refusals on answerable cases.</p>
+    <p>Correct refusals are measured on unanswerable cases and false refusals on answerable cases.
+      The judge failure rate uses six attempted metric slots per answerable case.</p>
     {_comparison(runs, png_dir) if len(runs) > 1 else ""}
     {_golden_funnel(png_dir)}
     <section class="breakdown">

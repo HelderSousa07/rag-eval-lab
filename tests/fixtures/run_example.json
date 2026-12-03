@@ -159,9 +159,7 @@
         "answer_relevancy": 0.9,
         "correctness": null
       },
-      "judge_reasons": {
-        "correctness": "Example judge failure"
-      }
+      "judge_reasons": {}
     },
     {
       "id": "unans-0001",
@@ -219,7 +217,7 @@
       "correctness": 0.42000000000000004,
       "correct_refusal_rate": 0.5,
       "false_refusal_rate": 0.16666666666666666,
-      "judge_failure_rate": 0.16666666666666666
+      "judge_failure_rate": 0.027777777777777776
     },
     "factual": {
       "hit@5": 1.0,
@@ -267,7 +265,7 @@
       "correctness": 0.3,
       "correct_refusal_rate": null,
       "false_refusal_rate": 0.0,
-      "judge_failure_rate": 0.5
+      "judge_failure_rate": 0.08333333333333333
     },
     "unanswerable": {
       "hit@5": null,

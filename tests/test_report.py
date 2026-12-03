@@ -32,7 +32,7 @@ def test_report_shows_quality_failure_split_and_refusal_rates(tmp_path):
     assert stats["Generation failures"] == "1"
     assert stats["Correct refusal rate"] == "50.0%"
     assert stats["False refusal rate"] == "16.7%"
-    assert stats["Judge failure rate"] == "16.7%"
+    assert stats["Judge failure rate"] == "2.8%"
     assert "Factual" in html and "Multi-hop" in html and "Cross-lingual" in html and "Unanswerable" in html
 
 
