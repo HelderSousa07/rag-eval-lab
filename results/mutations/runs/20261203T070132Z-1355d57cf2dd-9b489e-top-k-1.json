@@ -1,0 +1,2849 @@
+{
+  "run_id": "20261203T070132Z-1355d57cf2dd-9b489e-top-k-1",
+  "config_hash": "1355d57cf2dd",
+  "config": {
+    "chunk_size": 1000,
+    "chunk_overlap": 150,
+    "embedding_model": "bge-m3",
+    "top_k": 1,
+    "hybrid": false,
+    "generator_model": "qwen3:8b",
+    "judge_model": "gemma4:e4b",
+    "prompt_version": "v1"
+  },
+  "created_at": "2026-12-03T07:01:32.118189Z",
+  "cases": [
+    {
+      "id": "fact-0002",
+      "retrieved": [
+        {
+          "doc": "tutorial/query-param-models.md",
+          "heading": "summary",
+          "chunk_id": "tutorial/query-param-models.md#summary:0",
+          "score": 0.6331006478417611
+        }
+      ],
+      "answer": "",
+      "latency_ms": 57.268000000476604,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0007",
+      "retrieved": [
+        {
+          "doc": "deployment/docker.md",
+          "heading": "multiple-containers",
+          "chunk_id": "deployment/docker.md#multiple-containers:0",
+          "score": 0.7460235729939277
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.570999999326887,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0008",
+      "retrieved": [
+        {
+          "doc": "how-to/conditional-openapi.md",
+          "heading": "conditional-openapi-from-settings-and-env-vars",
+          "chunk_id": "how-to/conditional-openapi.md#conditional-openapi-from-settings-and-env-vars:0",
+          "score": 0.7131507746581623
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.44110000014189,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0009",
+      "retrieved": [
+        {
+          "doc": "async.md",
+          "heading": "concurrency-parallelism-web-machine-learning",
+          "chunk_id": "async.md#concurrency-parallelism-web-machine-learning:0",
+          "score": 0.7520904502999223
+        }
+      ],
+      "answer": "",
+      "latency_ms": 39.36909999902127,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0010",
+      "retrieved": [
+        {
+          "doc": "advanced/request-body-limits.md",
+          "heading": "request-body-limits",
+          "chunk_id": "advanced/request-body-limits.md#request-body-limits:0",
+          "score": 0.6964353038224288
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.779100001585903,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0013",
+      "retrieved": [
+        {
+          "doc": "how-to/separate-openapi-schemas.md",
+          "heading": "model-for-input",
+          "chunk_id": "how-to/separate-openapi-schemas.md#model-for-input:0",
+          "score": 0.7171226820573888
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.651199998828815,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0024",
+      "retrieved": [
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:0",
+          "score": 0.7721835627676864
+        }
+      ],
+      "answer": "",
+      "latency_ms": 40.90580000047339,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0026",
+      "retrieved": [
+        {
+          "doc": "deployment/docker.md",
+          "heading": "replication-number-of-processes",
+          "chunk_id": "deployment/docker.md#replication-number-of-processes:0",
+          "score": 0.7167209601536961
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.4882999995898,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0029",
+      "retrieved": [
+        {
+          "doc": "advanced/openapi-callbacks.md",
+          "heading": "create-the-callback-path-operation",
+          "chunk_id": "advanced/openapi-callbacks.md#create-the-callback-path-operation:0",
+          "score": 0.7419745532770637
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.68980000211741,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0030",
+      "retrieved": [
+        {
+          "doc": "tutorial/frontend.md",
+          "heading": "check-directory",
+          "chunk_id": "tutorial/frontend.md#check-directory:0",
+          "score": 0.6807146064445113
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.903200001077494,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0031",
+      "retrieved": [
+        {
+          "doc": "tutorial/bigger-applications.md",
+          "heading": "include-the-apirouters-for-users-and-items",
+          "chunk_id": "tutorial/bigger-applications.md#include-the-apirouters-for-users-and-items:0",
+          "score": 0.6421280119042905
+        }
+      ],
+      "answer": "",
+      "latency_ms": 35.1288999991084,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0034",
+      "retrieved": [
+        {
+          "doc": "reference/templating.md",
+          "heading": "templating-jinja2templates",
+          "chunk_id": "reference/templating.md#templating-jinja2templates:0",
+          "score": 0.7843181457313286
+        }
+      ],
+      "answer": "",
+      "latency_ms": 45.617800002219155,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0035",
+      "retrieved": [
+        {
+          "doc": "advanced/security/oauth2-scopes.md",
+          "heading": "oauth2-scopes",
+          "chunk_id": "advanced/security/oauth2-scopes.md#oauth2-scopes:0",
+          "score": 0.7417309986351641
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.176700002106372,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0037",
+      "retrieved": [
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "data-with-the-same-values-as-the-defaults",
+          "chunk_id": "tutorial/response-model.md#data-with-the-same-values-as-the-defaults:0",
+          "score": 0.7349225296331454
+        }
+      ],
+      "answer": "",
+      "latency_ms": 37.164399996981956,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0040",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "dependencies-with-yield",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield:0",
+          "score": 0.7157888484730281
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.609500001446577,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0041",
+      "retrieved": [
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-with-yield-and-scope",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-with-yield-and-scope:0",
+          "score": 0.7827470364836625
+        }
+      ],
+      "answer": "",
+      "latency_ms": 27.97120000104769,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0045",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "fastapi",
+          "chunk_id": "index.md#fastapi:1",
+          "score": 0.6276712379507192
+        }
+      ],
+      "answer": "",
+      "latency_ms": 26.177600000664825,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0049",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "create-it",
+          "chunk_id": "index.md#create-it:0",
+          "score": 0.7308648890771928
+        }
+      ],
+      "answer": "",
+      "latency_ms": 25.0780999995186,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0050",
+      "retrieved": [
+        {
+          "doc": "tutorial/schema-extra-example.md",
+          "heading": "pydantic-and-fastapi-examples",
+          "chunk_id": "tutorial/schema-extra-example.md#pydantic-and-fastapi-examples:0",
+          "score": 0.7503274913490191
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.599300000380026,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0060",
+      "retrieved": [
+        {
+          "doc": "tutorial/header-params.md",
+          "heading": "recap",
+          "chunk_id": "tutorial/header-params.md#recap:0",
+          "score": 0.6992279031967346
+        }
+      ],
+      "answer": "",
+      "latency_ms": 26.021900001069298,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0063",
+      "retrieved": [
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "using-the-sdk",
+          "chunk_id": "advanced/generate-clients.md#using-the-sdk:0",
+          "score": 0.7148991734556533
+        }
+      ],
+      "answer": "",
+      "latency_ms": 23.5367999994196,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0067",
+      "retrieved": [
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-with-yield-and-except-technical-details",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-with-yield-and-except-technical-details:0",
+          "score": 0.8196574877720142
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.0615999987931,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0068",
+      "retrieved": [
+        {
+          "doc": "how-to/graphql.md",
+          "heading": "graphql-with-strawberry",
+          "chunk_id": "how-to/graphql.md#graphql-with-strawberry:0",
+          "score": 0.7219180467590941
+        }
+      ],
+      "answer": "",
+      "latency_ms": 24.689699999726145,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0069",
+      "retrieved": [
+        {
+          "doc": "tutorial/security/oauth2-jwt.md",
+          "heading": "technical-details-about-the-jwt-subject-sub",
+          "chunk_id": "tutorial/security/oauth2-jwt.md#technical-details-about-the-jwt-subject-sub:0",
+          "score": 0.6865579539747562
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.19190000143135,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0070",
+      "retrieved": [
+        {
+          "doc": "tutorial/cookie-param-models.md",
+          "heading": "cookie-parameter-models",
+          "chunk_id": "tutorial/cookie-param-models.md#cookie-parameter-models:0",
+          "score": 0.7226699713176946
+        }
+      ],
+      "answer": "",
+      "latency_ms": 25.901200002408586,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0072",
+      "retrieved": [
+        {
+          "doc": "environment-variables.md",
+          "heading": "environment-variables",
+          "chunk_id": "environment-variables.md#environment-variables:0",
+          "score": 0.6855020092765748
+        }
+      ],
+      "answer": "",
+      "latency_ms": 45.199699998192955,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0076",
+      "retrieved": [
+        {
+          "doc": "async.md",
+          "heading": "path-operation-functions",
+          "chunk_id": "async.md#path-operation-functions:0",
+          "score": 0.7229081823314238
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.420700001035584,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0078",
+      "retrieved": [
+        {
+          "doc": "deployment/fastapicloud.md",
+          "heading": "about-fastapi-cloud",
+          "chunk_id": "deployment/fastapicloud.md#about-fastapi-cloud:0",
+          "score": 0.7804904666101703
+        }
+      ],
+      "answer": "",
+      "latency_ms": 26.858000001084292,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0083",
+      "retrieved": [
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "generating-sdks",
+          "chunk_id": "advanced/generate-clients.md#generating-sdks:0",
+          "score": 0.7621311279944436
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.02089999790769,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0086",
+      "retrieved": [
+        {
+          "doc": "advanced/openapi-callbacks.md",
+          "heading": "the-normal-fastapi-app",
+          "chunk_id": "advanced/openapi-callbacks.md#the-normal-fastapi-app:0",
+          "score": 0.7140660570916145
+        }
+      ],
+      "answer": "",
+      "latency_ms": 46.094699999230215,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0087",
+      "retrieved": [
+        {
+          "doc": "advanced/middleware.md",
+          "heading": "other-middlewares",
+          "chunk_id": "advanced/middleware.md#other-middlewares:0",
+          "score": 0.71827551854954
+        }
+      ],
+      "answer": "",
+      "latency_ms": 24.31559999968158,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0091",
+      "retrieved": [
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "fastapi-app-with-tags",
+          "chunk_id": "advanced/generate-clients.md#fastapi-app-with-tags:0",
+          "score": 0.6386471984753159
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.99279999898863,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0104",
+      "retrieved": [
+        {
+          "doc": "advanced/behind-a-proxy.md",
+          "heading": "enable-proxy-forwarded-headers",
+          "chunk_id": "advanced/behind-a-proxy.md#enable-proxy-forwarded-headers:0",
+          "score": 0.7857308618781643
+        }
+      ],
+      "answer": "",
+      "latency_ms": 26.58040000096662,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0105",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/classes-as-dependencies.md",
+          "heading": "use-it",
+          "chunk_id": "tutorial/dependencies/classes-as-dependencies.md#use-it:0",
+          "score": 0.7200459664574997
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.506200000672834,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0106",
+      "retrieved": [
+        {
+          "doc": "tutorial/background-tasks.md",
+          "heading": "technical-details",
+          "chunk_id": "tutorial/background-tasks.md#technical-details:0",
+          "score": 0.7752981953494257
+        }
+      ],
+      "answer": "",
+      "latency_ms": 26.06260000175098,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0110",
+      "retrieved": [
+        {
+          "doc": "deployment/manually.md",
+          "heading": "asgi-servers",
+          "chunk_id": "deployment/manually.md#asgi-servers:0",
+          "score": 0.7390640243617703
+        }
+      ],
+      "answer": "",
+      "latency_ms": 25.18719999716268,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0116",
+      "retrieved": [
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "query-parameters-and-string-validations",
+          "chunk_id": "tutorial/query-params-str-validations.md#query-parameters-and-string-validations:0",
+          "score": 0.7390555695486238
+        }
+      ],
+      "answer": "",
+      "latency_ms": 26.385799999843584,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0117",
+      "retrieved": [
+        {
+          "doc": "advanced/opentelemetry.md",
+          "heading": "trace-request-operations",
+          "chunk_id": "advanced/opentelemetry.md#trace-request-operations:0",
+          "score": 0.760868531956859
+        }
+      ],
+      "answer": "",
+      "latency_ms": 26.745600000140257,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0127",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/classes-as-dependencies.md",
+          "heading": "use-it",
+          "chunk_id": "tutorial/dependencies/classes-as-dependencies.md#use-it:0",
+          "score": 0.7590920992260918
+        }
+      ],
+      "answer": "",
+      "latency_ms": 25.937800000974676,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0129",
+      "retrieved": [
+        {
+          "doc": "tutorial/security/first-steps.md",
+          "heading": "fastapis-oauth2passwordbearer",
+          "chunk_id": "tutorial/security/first-steps.md#fastapis-oauth2passwordbearer:0",
+          "score": 0.6998751391368965
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.659799999033567,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0137",
+      "retrieved": [
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "using-just-list",
+          "chunk_id": "tutorial/query-params-str-validations.md#using-just-list:0",
+          "score": 0.6993152329084013
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.10480000032112,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0141",
+      "retrieved": [
+        {
+          "doc": "tutorial/index.md",
+          "heading": "install-fastapi",
+          "chunk_id": "tutorial/index.md#install-fastapi:1",
+          "score": 0.7723628787791746
+        }
+      ],
+      "answer": "",
+      "latency_ms": 26.67500000097789,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0155",
+      "retrieved": [
+        {
+          "doc": "advanced/middleware.md",
+          "heading": "adding-asgi-middlewares",
+          "chunk_id": "advanced/middleware.md#adding-asgi-middlewares:1",
+          "score": 0.6988501091566941
+        }
+      ],
+      "answer": "",
+      "latency_ms": 26.329899999836925,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0167",
+      "retrieved": [
+        {
+          "doc": "tutorial/handling-errors.md",
+          "heading": "install-custom-exception-handlers",
+          "chunk_id": "tutorial/handling-errors.md#install-custom-exception-handlers:0",
+          "score": 0.7308956926220633
+        }
+      ],
+      "answer": "",
+      "latency_ms": 29.992499999934807,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0169",
+      "retrieved": [
+        {
+          "doc": "tutorial/security/oauth2-jwt.md",
+          "heading": "technical-details-about-the-jwt-subject-sub",
+          "chunk_id": "tutorial/security/oauth2-jwt.md#technical-details-about-the-jwt-subject-sub:1",
+          "score": 0.6800418482874357
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.868599998939317,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0171",
+      "retrieved": [
+        {
+          "doc": "tutorial/background-tasks.md",
+          "heading": "dependency-injection",
+          "chunk_id": "tutorial/background-tasks.md#dependency-injection:0",
+          "score": 0.7877802259186145
+        }
+      ],
+      "answer": "",
+      "latency_ms": 34.57690000141156,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0173",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "fastapi",
+          "chunk_id": "index.md#fastapi:1",
+          "score": 0.6903912822005652
+        }
+      ],
+      "answer": "",
+      "latency_ms": 27.75630000178353,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0183",
+      "retrieved": [
+        {
+          "doc": "advanced/dataclasses.md",
+          "heading": "dataclasses-in-nested-data-structures",
+          "chunk_id": "advanced/dataclasses.md#dataclasses-in-nested-data-structures:1",
+          "score": 0.7174245622909134
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.698399998480454,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0184",
+      "retrieved": [
+        {
+          "doc": "async.md",
+          "heading": "path-operation-functions",
+          "chunk_id": "async.md#path-operation-functions:0",
+          "score": 0.721233706777582
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.387800002557924,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0188",
+      "retrieved": [
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "document-in-openapi-and-override-response",
+          "chunk_id": "advanced/custom-response.md#document-in-openapi-and-override-response:0",
+          "score": 0.7359731837120191
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.10130000015488,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0190",
+      "retrieved": [
+        {
+          "doc": "deployment/concepts.md",
+          "heading": "server-memory",
+          "chunk_id": "deployment/concepts.md#server-memory:0",
+          "score": 0.6811919374594553
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.688999999460066,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0201",
+      "retrieved": [
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "disable-response-model",
+          "chunk_id": "tutorial/response-model.md#disable-response-model:0",
+          "score": 0.7888503368218848
+        }
+      ],
+      "answer": "",
+      "latency_ms": 27.329000000463566,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0208",
+      "retrieved": [
+        {
+          "doc": "advanced/index.md",
+          "heading": "read-the-tutorial-first",
+          "chunk_id": "advanced/index.md#read-the-tutorial-first:0",
+          "score": 0.7959926751784715
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.3562999983551,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0216",
+      "retrieved": [
+        {
+          "doc": "tutorial/extra-models.md",
+          "heading": "reduce-duplication",
+          "chunk_id": "tutorial/extra-models.md#reduce-duplication:0",
+          "score": 0.7408811952295119
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.845400000544032,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0221",
+      "retrieved": [
+        {
+          "doc": "how-to/extending-openapi.md",
+          "heading": "cache-the-openapi-schema",
+          "chunk_id": "how-to/extending-openapi.md#cache-the-openapi-schema:0",
+          "score": 0.7654580209036697
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.0819999978994,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0222",
+      "retrieved": [
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "data-with-the-same-values-as-the-defaults",
+          "chunk_id": "tutorial/response-model.md#data-with-the-same-values-as-the-defaults:0",
+          "score": 0.6845512999506796
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.722600000648526,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0223",
+      "retrieved": [
+        {
+          "doc": "tutorial/bigger-applications.md",
+          "heading": "path-operations-with-apirouter",
+          "chunk_id": "tutorial/bigger-applications.md#path-operations-with-apirouter:0",
+          "score": 0.6842208360463319
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.582999999751337,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0224",
+      "retrieved": [
+        {
+          "doc": "advanced/using-request-directly.md",
+          "heading": "details-about-the-request-object",
+          "chunk_id": "advanced/using-request-directly.md#details-about-the-request-object:0",
+          "score": 0.7694518909983828
+        }
+      ],
+      "answer": "",
+      "latency_ms": 27.915399998164503,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0229",
+      "retrieved": [
+        {
+          "doc": "tutorial/cors.md",
+          "heading": "steps",
+          "chunk_id": "tutorial/cors.md#steps:0",
+          "score": 0.7700544342047964
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.12599999824306,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0236",
+      "retrieved": [
+        {
+          "doc": "tutorial/security/oauth2-jwt.md",
+          "heading": "recap",
+          "chunk_id": "tutorial/security/oauth2-jwt.md#recap:0",
+          "score": 0.6790465046629014
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.18110000024899,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0237",
+      "retrieved": [
+        {
+          "doc": "tutorial/security/simple-oauth2.md",
+          "heading": "return-the-token",
+          "chunk_id": "tutorial/security/simple-oauth2.md#return-the-token:0",
+          "score": 0.6620195180705055
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.973199999920325,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0253",
+      "retrieved": [
+        {
+          "doc": "features.md",
+          "heading": "dependency-injection",
+          "chunk_id": "features.md#dependency-injection:0",
+          "score": 0.7248863323986104
+        }
+      ],
+      "answer": "",
+      "latency_ms": 34.32249999968917,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0258",
+      "retrieved": [
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "return-type-and-data-filtering",
+          "chunk_id": "tutorial/response-model.md#return-type-and-data-filtering:0",
+          "score": 0.7642233264239615
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.56950000306824,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0260",
+      "retrieved": [
+        {
+          "doc": "advanced/dataclasses.md",
+          "heading": "using-dataclasses",
+          "chunk_id": "advanced/dataclasses.md#using-dataclasses:0",
+          "score": 0.6624367259029895
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.19499999997788,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0264",
+      "retrieved": [
+        {
+          "doc": "tutorial/body.md",
+          "heading": "request-body-path-query-parameters",
+          "chunk_id": "tutorial/body.md#request-body-path-query-parameters:0",
+          "score": 0.7529227621878248
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.744299998739734,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0267",
+      "retrieved": [
+        {
+          "doc": "tutorial/stream-json-lines.md",
+          "heading": "stream-json-lines-with-fastapi",
+          "chunk_id": "tutorial/stream-json-lines.md#stream-json-lines-with-fastapi:0",
+          "score": 0.8016695833028598
+        }
+      ],
+      "answer": "",
+      "latency_ms": 34.60510000149952,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0269",
+      "retrieved": [
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "json-responses",
+          "chunk_id": "advanced/custom-response.md#json-responses:0",
+          "score": 0.7396534119508777
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.78470000097877,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0271",
+      "retrieved": [
+        {
+          "doc": "tutorial/query-params.md",
+          "heading": "optional-parameters",
+          "chunk_id": "tutorial/query-params.md#optional-parameters:0",
+          "score": 0.7687470023208072
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.74230000251555,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0283",
+      "retrieved": [
+        {
+          "doc": "tutorial/body.md",
+          "heading": "results",
+          "chunk_id": "tutorial/body.md#results:0",
+          "score": 0.7246619720897325
+        }
+      ],
+      "answer": "",
+      "latency_ms": 42.24160000012489,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0284",
+      "retrieved": [
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "fastapi-app-with-tags",
+          "chunk_id": "advanced/generate-clients.md#fastapi-app-with-tags:0",
+          "score": 0.7168185589799827
+        }
+      ],
+      "answer": "",
+      "latency_ms": 29.29990000120597,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0009",
+      "retrieved": [
+        {
+          "doc": "tutorial/security/get-current-user.md",
+          "heading": "inject-the-current-user",
+          "chunk_id": "tutorial/security/get-current-user.md#inject-the-current-user:0",
+          "score": 0.7209650493268489
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.814699999813456,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0010",
+      "retrieved": [
+        {
+          "doc": "environment-variables.md",
+          "heading": "environment-variables",
+          "chunk_id": "environment-variables.md#environment-variables:0",
+          "score": 0.6546263137207
+        }
+      ],
+      "answer": "",
+      "latency_ms": 35.99460000259569,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0019",
+      "retrieved": [
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "query-parameters-and-string-validations",
+          "chunk_id": "tutorial/query-params-str-validations.md#query-parameters-and-string-validations:0",
+          "score": 0.7169424084401312
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.12659999897005,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0020",
+      "retrieved": [
+        {
+          "doc": "advanced/events.md",
+          "heading": "lifespan",
+          "chunk_id": "advanced/events.md#lifespan:0",
+          "score": 0.7295519146807077
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.72389999701409,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0022",
+      "retrieved": [
+        {
+          "doc": "reference/responses.md",
+          "heading": "custom-response-classes-file-html-redirect-streaming-etc",
+          "chunk_id": "reference/responses.md#custom-response-classes-file-html-redirect-streaming-etc:0",
+          "score": 0.7284730689361048
+        }
+      ],
+      "answer": "",
+      "latency_ms": 35.16989999843645,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0052",
+      "retrieved": [
+        {
+          "doc": "advanced/security/http-basic-auth.md",
+          "heading": "fix-it-with-secrets-compare-digest",
+          "chunk_id": "advanced/security/http-basic-auth.md#fix-it-with-secrets-compare-digest:0",
+          "score": 0.6638743535578904
+        }
+      ],
+      "answer": "",
+      "latency_ms": 51.98550000204705,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0065",
+      "retrieved": [
+        {
+          "doc": "tutorial/request-form-models.md",
+          "heading": "summary",
+          "chunk_id": "tutorial/request-form-models.md#summary:0",
+          "score": 0.6606052210780772
+        }
+      ],
+      "answer": "",
+      "latency_ms": 48.681000000215136,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0078",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:4",
+          "score": 0.6856800508054606
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.13099999993574,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0099",
+      "retrieved": [
+        {
+          "doc": "advanced/response-directly.md",
+          "heading": "returning-a-custom-response",
+          "chunk_id": "advanced/response-directly.md#returning-a-custom-response:0",
+          "score": 0.7817370885130109
+        }
+      ],
+      "answer": "",
+      "latency_ms": 27.47119999912684,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0100",
+      "retrieved": [
+        {
+          "doc": "advanced/response-cookies.md",
+          "heading": "return-a-response-directly",
+          "chunk_id": "advanced/response-cookies.md#return-a-response-directly:0",
+          "score": 0.7841429531694569
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.736100001377054,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0127",
+      "retrieved": [
+        {
+          "doc": "advanced/response-headers.md",
+          "heading": "return-a-response-directly",
+          "chunk_id": "advanced/response-headers.md#return-a-response-directly:0",
+          "score": 0.7780803702707059
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.76440000263392,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0138",
+      "retrieved": [
+        {
+          "doc": "tutorial/sql-databases.md",
+          "heading": "heropublic-the-public-data-model",
+          "chunk_id": "tutorial/sql-databases.md#heropublic-the-public-data-model:0",
+          "score": 0.6797120321209167
+        }
+      ],
+      "answer": "",
+      "latency_ms": 34.46529999928316,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0157",
+      "retrieved": [
+        {
+          "doc": "deployment/docker.md",
+          "heading": "one-load-balancer-multiple-worker-containers",
+          "chunk_id": "deployment/docker.md#one-load-balancer-multiple-worker-containers:0",
+          "score": 0.6701459858887133
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.169600002409425,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0161",
+      "retrieved": [
+        {
+          "doc": "deployment/concepts.md",
+          "heading": "replication-processes-and-memory",
+          "chunk_id": "deployment/concepts.md#replication-processes-and-memory:0",
+          "score": 0.7123836017165596
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.36699999999837,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0180",
+      "retrieved": [
+        {
+          "doc": "about/index.md",
+          "heading": "about",
+          "chunk_id": "about/index.md#about:0",
+          "score": 0.7022950641598915
+        }
+      ],
+      "answer": "",
+      "latency_ms": 34.190599999419646,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0193",
+      "retrieved": [
+        {
+          "doc": "async.md",
+          "heading": "other-forms-of-asynchronous-code",
+          "chunk_id": "async.md#other-forms-of-asynchronous-code:0",
+          "score": 0.7195633997877989
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.042799997725524,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0196",
+      "retrieved": [
+        {
+          "doc": "deployment/docker.md",
+          "heading": "recap",
+          "chunk_id": "deployment/docker.md#recap:0",
+          "score": 0.6770254015859443
+        }
+      ],
+      "answer": "",
+      "latency_ms": 34.219799999846146,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0204",
+      "retrieved": [
+        {
+          "doc": "reference/staticfiles.md",
+          "heading": "static-files-staticfiles",
+          "chunk_id": "reference/staticfiles.md#static-files-staticfiles:0",
+          "score": 0.7388759735915122
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.576700000296114,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0216",
+      "retrieved": [
+        {
+          "doc": "advanced/wsgi.md",
+          "heading": "using-wsgimiddleware",
+          "chunk_id": "advanced/wsgi.md#using-wsgimiddleware:0",
+          "score": 0.7421735394608169
+        }
+      ],
+      "answer": "",
+      "latency_ms": 35.42190000007395,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0223",
+      "retrieved": [
+        {
+          "doc": "advanced/opentelemetry.md",
+          "heading": "trace-websocket-connections",
+          "chunk_id": "advanced/opentelemetry.md#trace-websocket-connections:0",
+          "score": 0.6974953581205813
+        }
+      ],
+      "answer": "",
+      "latency_ms": 38.855699996929616,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0228",
+      "retrieved": [
+        {
+          "doc": "advanced/websockets.md",
+          "heading": "create-a-websocket",
+          "chunk_id": "advanced/websockets.md#create-a-websocket:0",
+          "score": 0.6687474831407892
+        }
+      ],
+      "answer": "",
+      "latency_ms": 37.63439999966067,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 0.5,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0003",
+      "retrieved": [
+        {
+          "doc": "tutorial/sql-databases.md",
+          "heading": "sql-relational-databases",
+          "chunk_id": "tutorial/sql-databases.md#sql-relational-databases:0",
+          "score": 0.7122141626961205
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.46599999672617,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0005",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "early-exit-and-scope",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#early-exit-and-scope:0",
+          "score": 0.6964480332225649
+        }
+      ],
+      "answer": "",
+      "latency_ms": 37.61600000143517,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0008",
+      "retrieved": [
+        {
+          "doc": "tutorial/body-multiple-params.md",
+          "heading": "singular-values-in-body",
+          "chunk_id": "tutorial/body-multiple-params.md#singular-values-in-body:0",
+          "score": 0.6281749402383312
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.34560000136844,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0009",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "a-database-dependency-with-yield",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#a-database-dependency-with-yield:0",
+          "score": 0.7339702694299703
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.44140000324114,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0011",
+      "retrieved": [
+        {
+          "doc": "advanced/opentelemetry.md",
+          "heading": "fastapi-cloud",
+          "chunk_id": "advanced/opentelemetry.md#fastapi-cloud:0",
+          "score": 0.7775034697046923
+        }
+      ],
+      "answer": "",
+      "latency_ms": 29.886300002544886,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0013",
+      "retrieved": [
+        {
+          "doc": "deployment/https.md",
+          "heading": "lets-encrypt",
+          "chunk_id": "deployment/https.md#lets-encrypt:0",
+          "score": 0.7683223202425213
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.03840000080527,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0014",
+      "retrieved": [
+        {
+          "doc": "project-generation.md",
+          "heading": "full-stack-fastapi-template-technology-stack-and-features",
+          "chunk_id": "project-generation.md#full-stack-fastapi-template-technology-stack-and-features:0",
+          "score": 0.6285809683698778
+        }
+      ],
+      "answer": "",
+      "latency_ms": 39.100000001781154,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0015",
+      "retrieved": [
+        {
+          "doc": "tutorial/index.md",
+          "heading": "install-fastapi",
+          "chunk_id": "tutorial/index.md#install-fastapi:1",
+          "score": 0.7250445541429211
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.09620000052382,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0016",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "fastapi",
+          "chunk_id": "index.md#fastapi:1",
+          "score": 0.7054372712591783
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.960300002538133,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0017",
+      "retrieved": [
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "preprocess-the-openapi-specification-for-the-client-generator",
+          "chunk_id": "advanced/generate-clients.md#preprocess-the-openapi-specification-for-the-client-generator:0",
+          "score": 0.70314348570574
+        }
+      ],
+      "answer": "",
+      "latency_ms": 35.58069999780855,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0022",
+      "retrieved": [
+        {
+          "doc": "tutorial/schema-extra-example.md",
+          "heading": "using-the-openapi-examples-parameter",
+          "chunk_id": "tutorial/schema-extra-example.md#using-the-openapi-examples-parameter:0",
+          "score": 0.6471851121906158
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.72539999993751,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0027",
+      "retrieved": [
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "annotate-a-response-subclass",
+          "chunk_id": "tutorial/response-model.md#annotate-a-response-subclass:0",
+          "score": 0.7180319656186275
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.604199997673277,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0029",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "dependencies-with-yield-and-except",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield-and-except:0",
+          "score": 0.7213190334281951
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.61859999920125,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0030",
+      "retrieved": [
+        {
+          "doc": "advanced/behind-a-proxy.md",
+          "heading": "mounting-a-sub-application",
+          "chunk_id": "advanced/behind-a-proxy.md#mounting-a-sub-application:0",
+          "score": 0.6504111445188866
+        }
+      ],
+      "answer": "",
+      "latency_ms": 35.06510000079288,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0032",
+      "retrieved": [
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "deploy-your-app-optional",
+          "chunk_id": "tutorial/first-steps.md#deploy-your-app-optional:0",
+          "score": 0.7844715885390499
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.133299999055453,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0033",
+      "retrieved": [
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "query-parameters-and-string-validations",
+          "chunk_id": "tutorial/query-params-str-validations.md#query-parameters-and-string-validations:0",
+          "score": 0.6541559623460214
+        }
+      ],
+      "answer": "",
+      "latency_ms": 30.07959999740706,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0035",
+      "retrieved": [
+        {
+          "doc": "tutorial/static-files.md",
+          "heading": "use-staticfiles",
+          "chunk_id": "tutorial/static-files.md#use-staticfiles:0",
+          "score": 0.6975483985029629
+        }
+      ],
+      "answer": "",
+      "latency_ms": 27.299899997160537,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0036",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/index.md",
+          "heading": "create-a-dependency-or-dependable",
+          "chunk_id": "tutorial/dependencies/index.md#create-a-dependency-or-dependable:1",
+          "score": 0.71050804957564
+        }
+      ],
+      "answer": "",
+      "latency_ms": 34.44929999750457,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0037",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "recap",
+          "chunk_id": "index.md#recap:3",
+          "score": 0.6810795459049984
+        }
+      ],
+      "answer": "",
+      "latency_ms": 37.024399996880675,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0040",
+      "retrieved": [
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "json-responses",
+          "chunk_id": "advanced/custom-response.md#json-responses:0",
+          "score": 0.7054747318378216
+        }
+      ],
+      "answer": "",
+      "latency_ms": 43.6383999985992,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0042",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "recap",
+          "chunk_id": "index.md#recap:2",
+          "score": 0.6461363585694635
+        }
+      ],
+      "answer": "",
+      "latency_ms": 43.14479999811738,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0043",
+      "retrieved": [
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "disable-response-model",
+          "chunk_id": "tutorial/response-model.md#disable-response-model:0",
+          "score": 0.5802356599094672
+        }
+      ],
+      "answer": "",
+      "latency_ms": 44.0305999982229,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0044",
+      "retrieved": [
+        {
+          "doc": "tutorial/extra-models.md",
+          "heading": "reduce-duplication",
+          "chunk_id": "tutorial/extra-models.md#reduce-duplication:0",
+          "score": 0.6266225747613092
+        }
+      ],
+      "answer": "",
+      "latency_ms": 29.715399999986403,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0045",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/dependencies-in-path-operation-decorators.md",
+          "heading": "global-dependencies",
+          "chunk_id": "tutorial/dependencies/dependencies-in-path-operation-decorators.md#global-dependencies:0",
+          "score": 0.7161808998296272
+        }
+      ],
+      "answer": "",
+      "latency_ms": 35.15890000198851,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0046",
+      "retrieved": [
+        {
+          "doc": "alternatives.md",
+          "heading": "webargs",
+          "chunk_id": "alternatives.md#webargs:0",
+          "score": 0.6434527505408001
+        }
+      ],
+      "answer": "",
+      "latency_ms": 29.19109999857028,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0049",
+      "retrieved": [
+        {
+          "doc": "advanced/index.md",
+          "heading": "additional-features",
+          "chunk_id": "advanced/index.md#additional-features:0",
+          "score": 0.6914050660803628
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.612999999604654,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0052",
+      "retrieved": [
+        {
+          "doc": "advanced/stream-data.md",
+          "heading": "a-streamingresponse-with-yield",
+          "chunk_id": "advanced/stream-data.md#a-streamingresponse-with-yield:0",
+          "score": 0.7271604590261865
+        }
+      ],
+      "answer": "",
+      "latency_ms": 29.927699997642776,
+      "metrics": {
+        "hit@1": 0.0,
+        "recall@1": 0.0,
+        "mrr@1": 0.0,
+        "ndcg@1": 0.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0057",
+      "retrieved": [
+        {
+          "doc": "help-fastapi.md",
+          "heading": "dont-use-the-chat-for-questions",
+          "chunk_id": "help-fastapi.md#dont-use-the-chat-for-questions:0",
+          "score": 0.6445313661877039
+        }
+      ],
+      "answer": "",
+      "latency_ms": 34.01470000244444,
+      "metrics": {
+        "hit@1": 1.0,
+        "recall@1": 1.0,
+        "mrr@1": 1.0,
+        "ndcg@1": 1.0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0001",
+      "retrieved": [
+        {
+          "doc": "editor-support.md",
+          "heading": "ai-coding-agents",
+          "chunk_id": "editor-support.md#ai-coding-agents:0",
+          "score": 0.7362639528332864
+        }
+      ],
+      "answer": "",
+      "latency_ms": 35.23470000072848,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0011",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:6",
+          "score": 0.657367060892728
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.78570000131731,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0013",
+      "retrieved": [
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-that-need-more-than-one-resource",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
+          "score": 0.7239382830228751
+        }
+      ],
+      "answer": "",
+      "latency_ms": 38.9097999977821,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0016",
+      "retrieved": [
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-dev",
+          "chunk_id": "fastapi-cli.md#fastapi-dev:0",
+          "score": 0.7248900357742635
+        }
+      ],
+      "answer": "",
+      "latency_ms": 38.66130000096746,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0020",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:5",
+          "score": 0.6250696673728355
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.990100000664825,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0022",
+      "retrieved": [
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:0",
+          "score": 0.6690436577987848
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.928199998423224,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0024",
+      "retrieved": [
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:0",
+          "score": 0.6186375943586666
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.65970000211382,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0026",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:6",
+          "score": 0.6313378468679647
+        }
+      ],
+      "answer": "",
+      "latency_ms": 38.790300000982825,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0027",
+      "retrieved": [
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6586000485480139
+        }
+      ],
+      "answer": "",
+      "latency_ms": 43.680300001142314,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0031",
+      "retrieved": [
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6193830704588429
+        }
+      ],
+      "answer": "",
+      "latency_ms": 40.44900000008056,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0032",
+      "retrieved": [
+        {
+          "doc": "deployment/fastapicloud.md",
+          "heading": "about-fastapi-cloud",
+          "chunk_id": "deployment/fastapicloud.md#about-fastapi-cloud:0",
+          "score": 0.6657661064656829
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.1066999976174,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0033",
+      "retrieved": [
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6637007198093147
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.73909999997704,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0037",
+      "retrieved": [
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6917849981964953
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.475500000145985,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0042",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:1",
+          "score": 0.6144888790624243
+        }
+      ],
+      "answer": "",
+      "latency_ms": 36.87069999796222,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0043",
+      "retrieved": [
+        {
+          "doc": "editor-support.md",
+          "heading": "ai-coding-agents",
+          "chunk_id": "editor-support.md#ai-coding-agents:0",
+          "score": 0.6884838600656219
+        }
+      ],
+      "answer": "",
+      "latency_ms": 38.8091999993776,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0049",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "create-it",
+          "chunk_id": "index.md#create-it:0",
+          "score": 0.6558974979505269
+        }
+      ],
+      "answer": "",
+      "latency_ms": 38.2065000012517,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0050",
+      "retrieved": [
+        {
+          "doc": "how-to/graphql.md",
+          "heading": "graphql",
+          "chunk_id": "how-to/graphql.md#graphql:0",
+          "score": 0.6792944659134132
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.53849999984959,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0051",
+      "retrieved": [
+        {
+          "doc": "advanced/response-directly.md",
+          "heading": "return-a-response-directly",
+          "chunk_id": "advanced/response-directly.md#return-a-response-directly:0",
+          "score": 0.6357585422365067
+        }
+      ],
+      "answer": "",
+      "latency_ms": 31.558399998175446,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0054",
+      "retrieved": [
+        {
+          "doc": "project-generation.md",
+          "heading": "full-stack-fastapi-template-technology-stack-and-features",
+          "chunk_id": "project-generation.md#full-stack-fastapi-template-technology-stack-and-features:0",
+          "score": 0.6702758174760275
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.576900001004105,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0057",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "create-it",
+          "chunk_id": "index.md#create-it:0",
+          "score": 0.6135018492723907
+        }
+      ],
+      "answer": "",
+      "latency_ms": 32.35770000173943,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0059",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "interactive-api-docs",
+          "chunk_id": "index.md#interactive-api-docs:0",
+          "score": 0.6762190511313649
+        }
+      ],
+      "answer": "",
+      "latency_ms": 33.232699999643955,
+      "metrics": {
+        "hit@1": null,
+        "recall@1": null,
+        "mrr@1": null,
+        "ndcg@1": null
+      },
+      "judge_reasons": {}
+    }
+  ],
+  "aggregates": {
+    "all": {
+      "hit@1": 0.42016806722689076,
+      "recall@1": 0.37815126050420167,
+      "mrr@1": 0.42016806722689076,
+      "ndcg@1": 0.42016806722689076
+    },
+    "factual": {
+      "hit@1": 0.42857142857142855,
+      "recall@1": 0.42857142857142855,
+      "mrr@1": 0.42857142857142855,
+      "ndcg@1": 0.42857142857142855
+    },
+    "multi_hop": {
+      "hit@1": 0.47619047619047616,
+      "recall@1": 0.23809523809523808,
+      "mrr@1": 0.47619047619047616,
+      "ndcg@1": 0.47619047619047616
+    },
+    "cross_lingual": {
+      "hit@1": 0.35714285714285715,
+      "recall@1": 0.35714285714285715,
+      "mrr@1": 0.35714285714285715,
+      "ndcg@1": 0.35714285714285715
+    },
+    "unanswerable": {
+      "hit@1": null,
+      "recall@1": null,
+      "mrr@1": null,
+      "ndcg@1": null
+    }
+  }
+}

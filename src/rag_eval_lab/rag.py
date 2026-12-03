@@ -30,17 +30,20 @@ REFUSAL = {
     "pt": "Não sei: a documentação fornecida não responde a isso.",
 }
 
+_ANSWER_RULES = (
+    "- Answer in the language of the question (English or Portuguese).\n"
+    "- If the excerpts do not answer the question, reply with exactly this sentence and nothing else:\n"
+    f'  English question: "{REFUSAL["en"]}"\n'
+    f'  Portuguese question: "{REFUSAL["pt"]}"\n'
+    "- Be concise. Include a short code example when the excerpts support one."
+)
 PROMPTS = {
     "v1": (
         "You answer questions about FastAPI using only the documentation excerpts given below.\n"
         "Rules:\n"
-        "- Use only the excerpts. Do not use outside knowledge.\n"
-        "- Answer in the language of the question (English or Portuguese).\n"
-        "- If the excerpts do not answer the question, reply with exactly this sentence and nothing else:\n"
-        f'  English question: "{REFUSAL["en"]}"\n'
-        f'  Portuguese question: "{REFUSAL["pt"]}"\n'
-        "- Be concise. Include a short code example when the excerpts support one."
+        "- Use only the excerpts. Do not use outside knowledge.\n" + _ANSWER_RULES
     ),
+    "no-grounding": "You answer questions about FastAPI.\nRules:\n" + _ANSWER_RULES,
 }
 
 
