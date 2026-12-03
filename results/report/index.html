@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG evaluation report · rag-eval-lab</title>
+  <script src="https://cdn.plot.ly/plotly-4.1.1.min.js" charset="utf-8"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f2f5f4; color: #162e3c; font: 16px/1.5 system-ui, sans-serif; }
+    main { width: min(70rem, calc(100% - 2rem)); margin: 2.5rem auto 4rem; }
+    header { border-top: 4px solid #087a6c; padding: 1.25rem 0 .25rem; }
+    header p:first-child { color: #087065; font-weight: 750; }
+    h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -.035em;
+          max-width: 20ch; margin: .25em 0 .4em; }
+    h2 { font-size: 1.25rem; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+    p { margin: .5rem 0 1rem; color: #425763; }
+    small { color: #425763; font-weight: 500; margin-left: .75rem; }
+    .panel { background: #fff; border: 1px solid #d7e1df; border-radius: .75rem;
+              margin: 0 0 1rem; padding: clamp(.9rem, 3vw, 1.6rem); }
+    dl { margin: 0; display: grid; gap: .75rem; }
+    dt { font-size: .875rem; color: #425763; }
+    dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .headline { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+    .headline div { border-left: 4px solid #087a6c; background: #eff7f5; padding: .75rem 1rem; }
+    .headline div + div { border-color: #5159a7; background: #f2f2fa; }
+    .headline dd { font-size: 2.35rem; line-height: 1.15; }
+    .stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+              margin-top: 1.15rem; }
+    .stats dd { font-size: 1.25rem; }
+    .breakdown { margin-top: 1.6rem; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; min-width: 33rem; width: 100%; font-size: .9rem; }
+    caption { text-align: left; font-size: 1rem; font-weight: 700; padding-bottom: .75rem; }
+    th, td { padding: .45rem .6rem; border-bottom: 1px solid #d7e1df; text-align: right; }
+    th:first-child { text-align: left; }
+    td { font-variant-numeric: tabular-nums; }
+    .group th { background: #eff7f5; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>rag-eval-lab</p>
+      <h1>Your RAG accuracy is two numbers, not one.</h1>
+      <p>Hit@k tracks whether retrieval found a relevant section among the top k results.
+        Mean correctness tracks how well scored answers match the expected answer.</p>
+    </header>
+    
+    <article class="panel summary">
+      <h2><code>20261203T065921Z-21beb7875a2d-590abc</code> <small>140 cases</small></h2>
+      <dl class="headline"><div><dt>Retrieval quality · Hit@5</dt><dd>68.1%</dd></div><div><dt>Generation quality · Mean correctness</dt><dd>80.4%</dd></div></dl>
+      <dl class="stats"><div><dt>Retrieval failures</dt><dd>16</dd></div><div><dt>Generation failures</dt><dd>1</dd></div><div><dt>Correct refusal rate</dt><dd>100.0%</dd></div><div><dt>False refusal rate</dt><dd>6.7%</dd></div><div><dt>Judge failure rate</dt><dd>0.0%</dd></div></dl>
+    </article>
+    <p>Answers below 0.5 correctness count as retrieval failures when recall@k is
+      below 1, and as generation failures when recall@k is 1.</p>
+    <p>Correct refusals are measured on unanswerable cases and false refusals on answerable cases.
+      The judge failure rate uses six attempted metric slots per answerable case.</p>
+    
+    
+    <section class="panel">
+      <h2>Golden dataset funnel</h2>
+      <p>A stratified sample checked the deduplicated pool before Golden v1 was selected.</p>
+      <div style="height:265px; width:100%;">                            <div id="golden-funnel" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("golden-funnel")) {                    Plotly.newPlot(                        "golden-funnel",                        [{"hoverinfo":"skip","marker":{"color":["#087a6c","#087a6c","#087a6c","#243b4a"]},"orientation":"h","textposition":"outside","texttemplate":"%{x}","x":[490,453,402,140],"y":["Generated","Past filter","After dedup","Golden v1"],"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"margin":{"l":95,"r":12,"t":5,"b":40},"xaxis":{"visible":false,"range":[0,563.5]},"yaxis":{"autorange":"reversed"},"height":265,"annotations":[{"showarrow":false,"text":"40 sampled, 40 accepted, 100%","x":0,"xanchor":"left","xref":"paper","y":0,"yanchor":"top","yref":"paper","yshift":-8}],"font":{"family":"system-ui, sans-serif","color":"#243b4a"},"paper_bgcolor":"#fff","plot_bgcolor":"rgba(0,0,0,0)"},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+    </section>
+    <section class="breakdown">
+      <h2>Metrics by question type</h2>
+      <p>— indicates a missing or inapplicable score.</p>
+      
+    <div class="panel table-wrap">
+      <table>
+        <caption><code>20261203T065921Z-21beb7875a2d-590abc</code></caption>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Factual</th><th scope="col">Multi-hop</th><th scope="col">Cross-lingual</th><th scope="col">Unanswerable</th></tr></thead>
+        <tbody><tr class="group"><th scope="rowgroup" colspan="5">Retrieval</th></tr><tr><th scope="row">Hit@5</th><td>74.3%</td><td>61.9%</td><td>57.1%</td><td>—</td></tr><tr><th scope="row">Recall@5</th><td>74.3%</td><td>52.4%</td><td>57.1%</td><td>—</td></tr><tr><th scope="row">MRR@5</th><td>55.8%</td><td>53.2%</td><td>44.9%</td><td>—</td></tr><tr><th scope="row">nDCG@5</th><td>60.5%</td><td>48.4%</td><td>48.1%</td><td>—</td></tr><tr><th scope="row">Contextual precision</th><td>84.1%</td><td>79.5%</td><td>56.5%</td><td>—</td></tr><tr><th scope="row">Contextual recall</th><td>86.9%</td><td>77.6%</td><td>67.9%</td><td>—</td></tr><tr><th scope="row">Contextual relevancy</th><td>61.9%</td><td>58.3%</td><td>51.3%</td><td>—</td></tr></tbody><tbody><tr class="group"><th scope="rowgroup" colspan="5">Generation</th></tr><tr><th scope="row">Faithfulness</th><td>93.1%</td><td>92.8%</td><td>93.2%</td><td>—</td></tr><tr><th scope="row">Answer relevancy</th><td>93.6%</td><td>87.4%</td><td>83.6%</td><td>—</td></tr><tr><th scope="row">Correctness</th><td>85.7%</td><td>82.4%</td><td>65.7%</td><td>—</td></tr></tbody><tbody><tr class="group"><th scope="rowgroup" colspan="5">Refusals and judge coverage</th></tr><tr><th scope="row">Refused</th><td>2.9%</td><td>9.5%</td><td>14.3%</td><td>100.0%</td></tr><tr><th scope="row">Correct refusal rate</th><td>—</td><td>—</td><td>—</td><td>100.0%</td></tr><tr><th scope="row">False refusal rate</th><td>2.9%</td><td>9.5%</td><td>14.3%</td><td>—</td></tr><tr><th scope="row">Judge failure rate</th><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>—</td></tr></tbody>
+      </table>
+    </div>
+    </section>
+  </main>
+</body>
+</html>
