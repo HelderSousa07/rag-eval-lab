@@ -22,3 +22,6 @@ Thumbs.db
 
 # Maestri floors
 .maestri/
+
+# Labeling sheet (corpus text, rebuilt by `python -m rag_eval_lab.labels sheet`)
+data/human_labels/sheet.html
