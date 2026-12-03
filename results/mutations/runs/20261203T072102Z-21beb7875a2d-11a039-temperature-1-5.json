@@ -1,0 +1,1974 @@
+{
+  "run_id": "20261203T072102Z-21beb7875a2d-11a039-temperature-1-5",
+  "config_hash": "21beb7875a2d",
+  "config": {
+    "chunk_size": 1000,
+    "chunk_overlap": 150,
+    "embedding_model": "bge-m3",
+    "top_k": 5,
+    "hybrid": false,
+    "generator_model": "qwen3:8b",
+    "judge_model": "gemma4:e4b",
+    "prompt_version": "v1"
+  },
+  "created_at": "2026-12-03T07:21:02.499165Z",
+  "cases": [
+    {
+      "id": "fact-0040",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "dependencies-with-yield",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield:0",
+          "score": 0.715788838158081
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-with-yield-and-scope",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-with-yield-and-scope:0",
+          "score": 0.7117863954443598
+        },
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "early-exit-and-scope",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#early-exit-and-scope:0",
+          "score": 0.7051897607653932
+        },
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "a-database-dependency-with-yield",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#a-database-dependency-with-yield:0",
+          "score": 0.7022302331242072
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-with-yield-and-streamingresponse-technical-details",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-with-yield-and-streamingresponse-technical-details:0",
+          "score": 0.700662954018915
+        }
+      ],
+      "answer": "To create a dependency in FastAPI that runs code after the response is sent, you can use a dependency with `yield` and set the `scope` parameter to `\"request\"`. This ensures that the code after `yield` is executed after the response is sent back to the client. Here's an example:\n\n```python\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\ndef dependency_with_request_scope():\n    print(\"Dependency setup\")\n    yield\n    print(\"Dependency cleanup - this runs after the response is sent\")\n\n@app.get(\"/example\")\ndef example(dep: Depends(dependency_with_request_scope)):\n    return {\"message\": \"Hello, world!\"}\n```\n\nIn this example, the message `\"Dependency cleanup - this runs after the response is sent\"` will be printed after the response is sent to the client.",
+      "latency_ms": 32742.808400002104,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly addresses the core requirement of running code after the response using `yield` in a dependency, which aligns with the expected output's main concept. It provides a concrete, working example, which is acceptable per step 4. The specific mechanism mentioned in the actual output (setting `scope` to \"request\") is a deviation from the expected output's focus on the `yield` structure, but the functional outcome is covered, satisfying step 2."
+      }
+    },
+    {
+      "id": "fact-0009",
+      "retrieved": [
+        {
+          "doc": "async.md",
+          "heading": "concurrency-parallelism-web-machine-learning",
+          "chunk_id": "async.md#concurrency-parallelism-web-machine-learning:0",
+          "score": 0.7520904377055413
+        },
+        {
+          "doc": "async.md",
+          "heading": "very-technical-details",
+          "chunk_id": "async.md#very-technical-details:0",
+          "score": 0.6740174661007483
+        },
+        {
+          "doc": "async.md",
+          "heading": "is-concurrency-better-than-parallelism",
+          "chunk_id": "async.md#is-concurrency-better-than-parallelism:0",
+          "score": 0.660422922671745
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-that-need-more-than-one-resource",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
+          "score": 0.6567824027292677
+        },
+        {
+          "doc": "async.md",
+          "heading": "burger-conclusion",
+          "chunk_id": "async.md#burger-conclusion:0",
+          "score": 0.6544501392437518
+        }
+      ],
+      "answer": "Concurrency and parallelism are different concepts in FastAPI. Concurrency refers to handling multiple tasks that involve waiting (like I/O operations) efficiently, which is ideal for web applications where the server waits for responses from clients or databases. FastAPI leverages concurrency using `async def` and `await`, allowing it to handle many requests simultaneously without blocking.\n\nParallelism, on the other hand, involves executing multiple tasks simultaneously, which is better suited for CPU-bound tasks. FastAPI can also exploit parallelism for tasks like Machine Learning, where multiple processes can run in parallel. However, FastAPI is not inherently parallel, and achieving parallelism often requires additional setup or tools.",
+      "latency_ms": 2831.4469999968424,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately covers the key points of the expected output, correctly distinguishing concurrency for I/O-bound tasks and parallelism for CPU-bound tasks within the context of FastAPI. It does not contradict the expected output, fulfilling the primary evaluation criteria."
+      }
+    },
+    {
+      "id": "fact-0110",
+      "retrieved": [
+        {
+          "doc": "deployment/manually.md",
+          "heading": "asgi-servers",
+          "chunk_id": "deployment/manually.md#asgi-servers:0",
+          "score": 0.7390640090734817
+        },
+        {
+          "doc": "index.md",
+          "heading": "fastapi",
+          "chunk_id": "index.md#fastapi:1",
+          "score": 0.7009297895282948
+        },
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6999972954998136
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-run",
+          "chunk_id": "fastapi-cli.md#fastapi-run:0",
+          "score": 0.6975720647681877
+        },
+        {
+          "doc": "help-fastapi.md",
+          "heading": "try-fastapi-cloud",
+          "chunk_id": "help-fastapi.md#try-fastapi-cloud:0",
+          "score": 0.6946895579304718
+        }
+      ],
+      "answer": "The recommended web server for running FastAPI applications is **Uvicorn**, as it comes by default with the `fastapi` command and is a high-performance ASGI server. Other alternatives include Hypercorn, Daphne, and Granian, but Uvicorn is the most commonly recommended.",
+      "latency_ms": 1655.2452000032645,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly aligns with the expected output, correctly identifying Uvicorn as the recommended server. It covers the key point completely and does not contradict the expected information, even though it provides extra details about alternatives."
+      }
+    },
+    {
+      "id": "fact-0091",
+      "retrieved": [
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "fastapi-app-with-tags",
+          "chunk_id": "advanced/generate-clients.md#fastapi-app-with-tags:0",
+          "score": 0.638647161505783
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:6",
+          "score": 0.6323960226489233
+        },
+        {
+          "doc": "advanced/behind-a-proxy.md",
+          "heading": "redirects-with-https",
+          "chunk_id": "advanced/behind-a-proxy.md#redirects-with-https:0",
+          "score": 0.6302459390398203
+        },
+        {
+          "doc": "tutorial/security/index.md",
+          "heading": "openapi",
+          "chunk_id": "tutorial/security/index.md#openapi:2",
+          "score": 0.6236002684713728
+        },
+        {
+          "doc": "benchmarks.md",
+          "heading": "benchmarks-and-speed",
+          "chunk_id": "benchmarks.md#benchmarks-and-speed:2",
+          "score": 0.6208646684140562
+        }
+      ],
+      "answer": "I don't know: the documentation provided does not answer this.",
+      "latency_ms": 796.3106999995944,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 1.0,
+        "correctness": 0.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output completely fails to address the core technical question posed in the input regarding FastAPI routing order. It states it does not know, which directly contradicts the detailed explanation provided in the expected output, resulting in a severe failure against evaluation steps 1 and 2."
+      }
+    },
+    {
+      "id": "fact-0083",
+      "retrieved": [
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "generating-sdks",
+          "chunk_id": "advanced/generate-clients.md#generating-sdks:0",
+          "score": 0.7621311526531147
+        },
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "create-a-typescript-sdk",
+          "chunk_id": "advanced/generate-clients.md#create-a-typescript-sdk:0",
+          "score": 0.7165120419584201
+        },
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "open-source-sdk-generators",
+          "chunk_id": "advanced/generate-clients.md#open-source-sdk-generators:0",
+          "score": 0.712303635915982
+        },
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "hey-api",
+          "chunk_id": "advanced/generate-clients.md#hey-api:0",
+          "score": 0.7103162780066524
+        },
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "openapi",
+          "chunk_id": "tutorial/first-steps.md#openapi:0",
+          "score": 0.6838565623048101
+        }
+      ],
+      "answer": "You can generate SDKs from your OpenAPI specification using FastAPI by leveraging tools like the OpenAPI Generator or Hey API. For example, to generate a TypeScript SDK using Hey API, you can use the following command:\n\n```sh\nnpx @hey-api/openapi-ts -i http://localhost:8000/openapi.json -o src/client\n```\n\nThis command generates a TypeScript SDK in the `./src/client` directory. Make sure you have `@hey-api/openapi-ts` installed and refer to their documentation for more details.",
+      "latency_ms": 2207.0736000023317,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output successfully covers the key points of the expected output, mentioning tools like OpenAPI Generator and Hey API for generating SDKs from an OpenAPI specification. It also adds helpful, non-contradictory extra detail (a specific command example), aligning well with the evaluation criteria."
+      }
+    },
+    {
+      "id": "fact-0049",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "create-it",
+          "chunk_id": "index.md#create-it:0",
+          "score": 0.7308648646043736
+        },
+        {
+          "doc": "async.md",
+          "heading": "write-your-own-async-code",
+          "chunk_id": "async.md#write-your-own-async-code:0",
+          "score": 0.7034769723310308
+        },
+        {
+          "doc": "advanced/async-tests.md",
+          "heading": "async-tests",
+          "chunk_id": "advanced/async-tests.md#async-tests:0",
+          "score": 0.6822066490563315
+        },
+        {
+          "doc": "index.md",
+          "heading": "fastapi",
+          "chunk_id": "index.md#fastapi:0",
+          "score": 0.6805560426423807
+        },
+        {
+          "doc": "index.md",
+          "heading": "fastapi",
+          "chunk_id": "index.md#fastapi:1",
+          "score": 0.6749643573698167
+        }
+      ],
+      "answer": "You can write your own async code with FastAPI by using `async def` for your route functions. Here's a short code example:\n\n```Python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/\")\nasync def read_root():\n    return {\"Hello\": \"World\"}\n\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: int, q: str | None = None):\n    return {\"item_id\": item_id, \"q\": q}\n```\n\nAdditionally, FastAPI is based on AnyIO, which allows you to use advanced concurrency patterns. You can also use the Asyncer library for better type annotations and autocompletion.",
+      "latency_ms": 3008.2183000049554,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "refused": 0.0,
+        "correctness": 0.6
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly identifies using `async def` for route functions, which is a valid way to write async code. However, it fails to cover the key points from the expected output regarding AnyIO being the foundation of Starlette/FastAPI and the specific benefits of Asyncer (improving type annotations, autocompletion, and code understanding), instead only mentioning AnyIO and Asyncer generally. The core concept of using `async def` is present, but the detailed technical explanation required by the expected output is missing."
+      }
+    },
+    {
+      "id": "fact-0037",
+      "retrieved": [
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "data-with-the-same-values-as-the-defaults",
+          "chunk_id": "tutorial/response-model.md#data-with-the-same-values-as-the-defaults:0",
+          "score": 0.7349225192210901
+        },
+        {
+          "doc": "how-to/separate-openapi-schemas.md",
+          "heading": "model-for-output-response-data",
+          "chunk_id": "how-to/separate-openapi-schemas.md#model-for-output-response-data:0",
+          "score": 0.6711692695406377
+        },
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "response-model-encoding-parameters",
+          "chunk_id": "tutorial/response-model.md#response-model-encoding-parameters:0",
+          "score": 0.6676215808593956
+        },
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "use-the-response-model-exclude-unset-parameter",
+          "chunk_id": "tutorial/response-model.md#use-the-response-model-exclude-unset-parameter:0",
+          "score": 0.6315759554315326
+        },
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "query-parameter-list-multiple-values-with-defaults",
+          "chunk_id": "tutorial/query-params-str-validations.md#query-parameter-list-multiple-values-with-defaults:0",
+          "score": 0.6203398297460767
+        }
+      ],
+      "answer": "Fields like `description`, `tax`, and `tags` are included in the JSON response even if they have default values because FastAPI (and Pydantic) recognize that these fields were explicitly set, not just taken from the defaults. This ensures that the JSON response includes all the fields, even if their values match the default ones. This behavior helps in maintaining clarity and consistency in the API responses.",
+      "latency_ms": 2007.656900001166,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately addresses the core reason provided in the expected output—that Pydantic/FastAPI recognizes the fields were explicitly set, not just defaulted. It covers the key points (Step 2) and does not contradict the expected output (Step 1). The slight difference in phrasing is acceptable under Step 3."
+      }
+    },
+    {
+      "id": "fact-0167",
+      "retrieved": [
+        {
+          "doc": "tutorial/handling-errors.md",
+          "heading": "install-custom-exception-handlers",
+          "chunk_id": "tutorial/handling-errors.md#install-custom-exception-handlers:0",
+          "score": 0.7308956676170657
+        },
+        {
+          "doc": "tutorial/handling-errors.md",
+          "heading": "reuse-fastapis-exception-handlers",
+          "chunk_id": "tutorial/handling-errors.md#reuse-fastapis-exception-handlers:0",
+          "score": 0.6731041764597516
+        },
+        {
+          "doc": "tutorial/handling-errors.md",
+          "heading": "override-the-default-exception-handlers",
+          "chunk_id": "tutorial/handling-errors.md#override-the-default-exception-handlers:0",
+          "score": 0.672159595767116
+        },
+        {
+          "doc": "tutorial/debugging.md",
+          "heading": "call-uvicorn",
+          "chunk_id": "tutorial/debugging.md#call-uvicorn:0",
+          "score": 0.6705237345360833
+        },
+        {
+          "doc": "deployment/manually.md",
+          "heading": "run-the-server-program",
+          "chunk_id": "deployment/manually.md#run-the-server-program:0",
+          "score": 0.6590056503306336
+        }
+      ],
+      "answer": "To globally handle a custom exception like `UnicornException` in FastAPI, you can use the `@app.exception_handler()` decorator to define a custom exception handler. Here's an example:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.exceptions import HTTPException\nfrom starlette.exceptions import.HTTPException as StarletteHTTPException\nfrom starlette.responses import JSONResponse\n\napp = FastAPI()\n\n@app.exception_handler(UnicornException)\nasync def unicorn_exception_handler(request: Request, exc: UnicornException):\n    return JSONResponse(\n        content={\"message\": \"Oops! yolo did something. There goes a rainbow...\"},\n        status_code=418\n    )\n\n@app.get(\"/unicorns/yolo\")\nasync def unicorn_yolo():\n    raise UnicornException()\n```\n\nIn this example, if you request `/unicorns/yolo`, the `UnicornException` will be raised and handled by the `unicorn_exception_handler`, which returns a JSON response with an HTTP status code of `418`.",
+      "latency_ms": 3806.640899998456,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly aligns with the expected output, correctly identifying the use of `@app.exception_handler()` for globally handling `UnicornException`. It provides a complete, functional code example, which is acceptable per step 4, and the core concepts match the expected description."
+      }
+    },
+    {
+      "id": "fact-0183",
+      "retrieved": [
+        {
+          "doc": "advanced/dataclasses.md",
+          "heading": "dataclasses-in-nested-data-structures",
+          "chunk_id": "advanced/dataclasses.md#dataclasses-in-nested-data-structures:1",
+          "score": 0.7174245546016702
+        },
+        {
+          "doc": "advanced/dataclasses.md",
+          "heading": "using-dataclasses",
+          "chunk_id": "advanced/dataclasses.md#using-dataclasses:0",
+          "score": 0.6836103301122425
+        },
+        {
+          "doc": "advanced/dataclasses.md",
+          "heading": "dataclasses-in-nested-data-structures",
+          "chunk_id": "advanced/dataclasses.md#dataclasses-in-nested-data-structures:0",
+          "score": 0.6804716923300863
+        },
+        {
+          "doc": "advanced/dataclasses.md",
+          "heading": "using-dataclasses",
+          "chunk_id": "advanced/dataclasses.md#using-dataclasses:1",
+          "score": 0.6758575626556867
+        },
+        {
+          "doc": "advanced/dataclasses.md",
+          "heading": "dataclasses-in-nested-data-structures",
+          "chunk_id": "advanced/dataclasses.md#dataclasses-in-nested-data-structures:2",
+          "score": 0.6389089588894356
+        }
+      ],
+      "answer": "Dataclasses can be integrated with FastAPI's `response_model` to define complex data structures by using type annotations that include dataclasses. For example, you can define a dataclass such as `Author` that includes a list of another dataclass such as `Item`. This `Author` dataclass can then be used as the `response_model` parameter in a path operation function. FastAPI will use this `response_model` to convert the response data, even if the returned data is a dictionary containing dataclasses. Here's an example:\n\n```python\nfrom dataclasses import dataclass\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n@dataclass\nclass Item:\n    name: str\n    price: float\n\n@dataclass\nclass Author:\n    name: str\n    items: list[Item]\n\n@app.get(\"/authors\")\ndef get_authors():\n    return {\n        \"name\": \"John\",\n        \"items\": [Item(name=\"Book1\", price=10.99), Item(name=\"Book2\", price=15.99)]\n    }\n\n# The `response_model` can be set to `Author` to handle the response.\n```\n\nIn this example, the `Author` dataclass is used as the `response_model` to ensure FastAPI properly serializes and validates the response data.",
+      "latency_ms": 5020.612400003301,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly covers the key points of the expected output, demonstrating integration using type annotations for complex structures like lists of dataclasses. It provides a concrete, working example, which is acceptable per step 4, and does not contradict the expected meaning."
+      }
+    },
+    {
+      "id": "fact-0224",
+      "retrieved": [
+        {
+          "doc": "advanced/using-request-directly.md",
+          "heading": "details-about-the-request-object",
+          "chunk_id": "advanced/using-request-directly.md#details-about-the-request-object:0",
+          "score": 0.7694518537758516
+        },
+        {
+          "doc": "advanced/using-request-directly.md",
+          "heading": "using-the-request-directly",
+          "chunk_id": "advanced/using-request-directly.md#using-the-request-directly:0",
+          "score": 0.7505698876886442
+        },
+        {
+          "doc": "reference/request.md",
+          "heading": "request-class",
+          "chunk_id": "reference/request.md#request-class:0",
+          "score": 0.7495092263188674
+        },
+        {
+          "doc": "advanced/using-request-directly.md",
+          "heading": "request-documentation",
+          "chunk_id": "advanced/using-request-directly.md#request-documentation:0",
+          "score": 0.7443428127529499
+        },
+        {
+          "doc": "advanced/using-request-directly.md",
+          "heading": "use-the-request-object-directly",
+          "chunk_id": "advanced/using-request-directly.md#use-the-request-object-directly:0",
+          "score": 0.7334951294512659
+        }
+      ],
+      "answer": "To access the `Request` object directly in FastAPI, you can declare a parameter in your path operation function with the type `Request`. FastAPI will then pass the raw `Request` object from Starlette to that parameter. Here is a short code example:\n\n```python\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n@app.get(\"/\")\nasync def read_root(request: Request):\n    client_host = request.client.host\n    return {\"client_host\": client_host}\n```\n\nIn this example, the `request` parameter is of type `Request`, and FastAPI will handle passing the actual `Request` object from Starlette.",
+      "latency_ms": 2596.6623999993317,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly answers the question by providing a code example demonstrating how to access the Request object using the `Request` type hint, which aligns with the core intent of the expected output. It successfully covers the key point of accessing the object directly. The slight difference in phrasing (mentioning Starlette in the expected output vs. showing the implementation in the actual output) is acceptable under step 3, and the code example is considered fine under step 4."
+      }
+    },
+    {
+      "id": "mhop-0204",
+      "retrieved": [
+        {
+          "doc": "reference/staticfiles.md",
+          "heading": "static-files-staticfiles",
+          "chunk_id": "reference/staticfiles.md#static-files-staticfiles:0",
+          "score": 0.7388759596950785
+        },
+        {
+          "doc": "tutorial/static-files.md",
+          "heading": "use-staticfiles",
+          "chunk_id": "tutorial/static-files.md#use-staticfiles:0",
+          "score": 0.714204746782761
+        },
+        {
+          "doc": "tutorial/static-files.md",
+          "heading": "static-files",
+          "chunk_id": "tutorial/static-files.md#static-files:0",
+          "score": 0.6912161953804468
+        },
+        {
+          "doc": "tutorial/static-files.md",
+          "heading": "details",
+          "chunk_id": "tutorial/static-files.md#details:0",
+          "score": 0.6775992432339988
+        },
+        {
+          "doc": "advanced/templates.md",
+          "heading": "templates-and-static-files",
+          "chunk_id": "advanced/templates.md#templates-and-static-files:0",
+          "score": 0.6503667408264828
+        }
+      ],
+      "answer": "You can use `StaticFiles` to serve static files in FastAPI by mounting a `StaticFiles()` instance in a specific path. Here's how:\n\n1. **Import `StaticFiles`**: You can import it from either `fastapi.staticfiles` or `starlette.staticfiles`.\n\n   ```python\n   from fastapi.staticfiles import StaticFiles\n   ```\n\n2. **Mount the `StaticFiles` instance**: Use the `StaticFiles()` class and mount it to a specific path, such as `/static`, which points to a directory containing your static files.\n\n   ```python\n   app.mount(\"/static\", StaticFiles(directory=\"static\"), name=\"static\")\n   ```\n\n   - The first `\"/static\"` is the sub-path where the static files will be served.\n   - The `directory=\"static\"` refers to the directory containing your static files.\n   - The `name=\"static\"` gives it a name that can be used internally by FastAPI.\n\nThis setup allows your FastAPI application to serve static files like CSS, JavaScript, and images automatically.",
+      "latency_ms": 3836.816399998497,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "ndcg@5": 0.6934264036172708,
+        "refused": 0.0,
+        "correctness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly aligns with the expected output, correctly explaining the use of `StaticFiles` and providing a concrete example (`app.mount(\"/static\", StaticFiles(directory=\"static\"))`). It covers all key points without contradiction, satisfying steps 1 and 2."
+      }
+    },
+    {
+      "id": "mhop-0019",
+      "retrieved": [
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "query-parameters-and-string-validations",
+          "chunk_id": "tutorial/query-params-str-validations.md#query-parameters-and-string-validations:0",
+          "score": 0.7169423713965404
+        },
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "alternative-old-query-as-the-default-value",
+          "chunk_id": "tutorial/query-params-str-validations.md#alternative-old-query-as-the-default-value:0",
+          "score": 0.6768092776129988
+        },
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "using-just-list",
+          "chunk_id": "tutorial/query-params-str-validations.md#using-just-list:0",
+          "score": 0.6549731270981383
+        },
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "use-annotated-in-the-type-for-the-q-parameter",
+          "chunk_id": "tutorial/query-params-str-validations.md#use-annotated-in-the-type-for-the-q-parameter:0",
+          "score": 0.647306863096541
+        },
+        {
+          "doc": "index.md",
+          "heading": "recap",
+          "chunk_id": "index.md#recap:2",
+          "score": 0.6288547853214612
+        }
+      ],
+      "answer": "In FastAPI, you can declare a variable as `str | None` by using the type annotation `str | None` directly. This indicates that the variable can be either a string or `None`. Here's a short example:\n\n```python\nq: str | None = None\n```\n\nThis declaration makes the parameter optional, with a default value of `None`. FastAPI will recognize this and handle it appropriately.",
+      "latency_ms": 2057.509599999321,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly identifies the syntax (`str | None`) and provides a working example, aligning with the core facts. It covers the key point of the expected output (using the union type for parameters) and does not contradict it. The slight difference in phrasing is acceptable under step 3."
+      }
+    },
+    {
+      "id": "mhop-0216",
+      "retrieved": [
+        {
+          "doc": "advanced/wsgi.md",
+          "heading": "using-wsgimiddleware",
+          "chunk_id": "advanced/wsgi.md#using-wsgimiddleware:0",
+          "score": 0.7421735066266297
+        },
+        {
+          "doc": "advanced/wsgi.md",
+          "heading": "including-wsgi-flask-django-others",
+          "chunk_id": "advanced/wsgi.md#including-wsgi-flask-django-others:0",
+          "score": 0.7162692762176035
+        },
+        {
+          "doc": "advanced/wsgi.md",
+          "heading": "check-it",
+          "chunk_id": "advanced/wsgi.md#check-it:0",
+          "score": 0.6666514685047538
+        },
+        {
+          "doc": "deployment/manually.md",
+          "heading": "asgi-servers",
+          "chunk_id": "deployment/manually.md#asgi-servers:0",
+          "score": 0.637143833548388
+        },
+        {
+          "doc": "alternatives.md",
+          "heading": "starlette",
+          "chunk_id": "alternatives.md#starlette:1",
+          "score": 0.6337186860227072
+        }
+      ],
+      "answer": "To mount a WSGI app like Flask or Django using `a2wsgi` in FastAPI, you need to follow these steps:\n\n1. Install the `a2wsgi` package using `uv add a2wsgi`.\n2. Import `WSGIMiddleware` from `a2wsgi`.\n3. Wrap your WSGI application (e.g., Flask or Django) with `WSGIMiddleware`.\n4. Mount the wrapped application under a specific path in your FastAPI app.\n\nHere's a code example:\n\n```python\nfrom fastapi import FastAPI\nfrom a2wsgi import WSGIMiddleware\nfrom my_flask_app import app as flask_app  # Assuming your Flask app is in my_flask_app\n\nfastapi_app = FastAPI()\n\n# Wrap the Flask app with WSGIMiddleware\nflask_wsgi_app = WSGIMiddleware(flask_app)\n\n# Mount the WSGI app under the path '/v1'\nfastapi_app.mount('/v1', flask_wsgi_app)\n```\n\nThis setup ensures that requests to `/v1/` are handled by your Flask application, while other requests are handled by FastAPI.",
+      "latency_ms": 4537.079599998833,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output fully covers the key points of the expected output, detailing the steps (import, wrap, mount) and providing a concrete code example. There are no contradictions, and the extra code is acceptable per the evaluation steps."
+      }
+    },
+    {
+      "id": "mhop-0161",
+      "retrieved": [
+        {
+          "doc": "deployment/concepts.md",
+          "heading": "replication-processes-and-memory",
+          "chunk_id": "deployment/concepts.md#replication-processes-and-memory:0",
+          "score": 0.7123835902566743
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-that-need-more-than-one-resource",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
+          "score": 0.6761110693178224
+        },
+        {
+          "doc": "deployment/server-workers.md",
+          "heading": "recap",
+          "chunk_id": "deployment/server-workers.md#recap:0",
+          "score": 0.675611277684993
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "one-load-balancer-multiple-worker-containers",
+          "chunk_id": "deployment/docker.md#one-load-balancer-multiple-worker-containers:0",
+          "score": 0.6592079849260506
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "choose-a-limit-for-your-application",
+          "chunk_id": "advanced/advanced-dependencies.md#choose-a-limit-for-your-application:0",
+          "score": 0.657329107646889
+        }
+      ],
+      "answer": "Multiple worker processes enhance FastAPI's ability to handle concurrent client requests by allowing the application to leverage **multi-core CPUs** and **parallel processing**. Each worker process runs independently and can handle incoming requests simultaneously. This setup ensures that the application can manage a higher volume of requests at the same time, improving performance and responsiveness. For example, using the `--workers` CLI option with `fastapi` or `uvicorn` commands enables the deployment of multiple worker processes, which in turn allow for **multiple processes in parallel**.",
+      "latency_ms": 2350.4955999997037,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 0.5,
+        "mrr@5": 1.0,
+        "ndcg@5": 0.6131471927654584,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly aligns with the expected output. It correctly explains that multiple worker processes allow leveraging multi-core CPUs and handle requests simultaneously, which matches the core concepts in the expected output. The inclusion of details like the `--workers` CLI option is acceptable extra detail as per step 4."
+      }
+    },
+    {
+      "id": "mhop-0010",
+      "retrieved": [
+        {
+          "doc": "environment-variables.md",
+          "heading": "environment-variables",
+          "chunk_id": "environment-variables.md#environment-variables:0",
+          "score": 0.6546262785375567
+        },
+        {
+          "doc": "features.md",
+          "heading": "pydantic-features",
+          "chunk_id": "features.md#pydantic-features:0",
+          "score": 0.6380170011380282
+        },
+        {
+          "doc": "advanced/settings.md",
+          "heading": "reading-a-env-file",
+          "chunk_id": "advanced/settings.md#reading-a-env-file:0",
+          "score": 0.6296921912294811
+        },
+        {
+          "doc": "advanced/settings.md",
+          "heading": "read-settings-from-env",
+          "chunk_id": "advanced/settings.md#read-settings-from-env:0",
+          "score": 0.6275134242953548
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-dev",
+          "chunk_id": "fastapi-cli.md#fastapi-dev:0",
+          "score": 0.6193723985124774
+        }
+      ],
+      "answer": "Pydantic loads environment variables from a `.env` file in FastAPI by using the `env_file` attribute within the Pydantic `Settings` class. You specify the filename of the `.env` file you want to read, and Pydantic will load the variables as if they were environment variables. Here is a short example:\n\n```python\nfrom pydantic import BaseModel\nfrom pydantic_settings import BaseSettings\n\nclass Settings(BaseSettings):\n    env_file = \".env\"\n    database_url: str\n\nsettings = Settings()\n```\n\nIn this example, the `Settings` class reads environment variables from the `.env` file. You need to install the `python-dotenv` library to enable this functionality, which can be done with `uv add python-dotenv`.",
+      "latency_ms": 3194.990299998608,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.3333333333333333,
+        "ndcg@5": 0.5706417189553201,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly explains the mechanism using `env_file` in Pydantic's `Settings` class, aligning with the core concept in the expected output. It also provides a concrete code example, which is acceptable per step 4. The actual output also mentions the need to install `python-dotenv`, which is a key detail supporting the expected output's mention of the library, thus covering the key points effectively."
+      }
+    },
+    {
+      "id": "mhop-0009",
+      "retrieved": [
+        {
+          "doc": "tutorial/security/get-current-user.md",
+          "heading": "inject-the-current-user",
+          "chunk_id": "tutorial/security/get-current-user.md#inject-the-current-user:0",
+          "score": 0.7209650187561433
+        },
+        {
+          "doc": "advanced/security/oauth2-scopes.md",
+          "heading": "use-securityscopes",
+          "chunk_id": "advanced/security/oauth2-scopes.md#use-securityscopes:0",
+          "score": 0.7200151789072468
+        },
+        {
+          "doc": "tutorial/security/get-current-user.md",
+          "heading": "create-a-get-current-user-dependency",
+          "chunk_id": "tutorial/security/get-current-user.md#create-a-get-current-user-dependency:0",
+          "score": 0.7179900124908031
+        },
+        {
+          "doc": "advanced/security/oauth2-scopes.md",
+          "heading": "declare-scopes-in-path-operations-and-dependencies",
+          "chunk_id": "advanced/security/oauth2-scopes.md#declare-scopes-in-path-operations-and-dependencies:0",
+          "score": 0.7097610860982755
+        },
+        {
+          "doc": "tutorial/security/first-steps.md",
+          "heading": "use-it",
+          "chunk_id": "tutorial/security/first-steps.md#use-it:0",
+          "score": 0.6989485600366089
+        }
+      ],
+      "answer": "To implement the `get_current_user` dependency using the `oauth2_scheme` in FastAPI, you can use the `Depends` function to inject the result of the `oauth2_scheme` dependency into the `get_current_user` function. This is done by having `get_current_user` receive the `token` from the `oauth2_scheme` as a parameter. Here's a short code example:\n\n```python\nfrom fastapi import Depends, Security, HTTPException, status\nfrom fastapi.security import OAuth2PasswordBearer\n\noauth2_scheme = OAuth2PasswordBearer(tokenUrl=\"token\")\n\ndef get_current_user(token: str = Depends(oauth2_scheme)):\n    # Here you would typically validate the token and return the user\n    # For example, you might query a database or use a token validation service.\n    # This is a simplified example.\n    if token != \"fake-super-secret-token\":\n        raise HTTPException(\n            status_code=status.HTTP_403_FORBIDDEN,\n            detail=\"Invalid token\"\n        )\n    return {\"user\": \"fake_user\"}\n```\n\nThis example demonstrates how `get_current_user` can be implemented using the `oauth2_scheme` to get the token.",
+      "latency_ms": 4601.677700000437,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 0.5,
+        "mrr@5": 0.3333333333333333,
+        "ndcg@5": 0.3065735963827292,
+        "refused": 0.0,
+        "correctness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly aligns with the expected output by providing a detailed code example demonstrating how to use `oauth2_scheme` to inject the token into `get_current_user`. It covers the key concept mentioned in the expected output—using `oauth2_scheme` to provide the `token`—and does not contradict any facts."
+      }
+    },
+    {
+      "id": "mhop-0196",
+      "retrieved": [
+        {
+          "doc": "deployment/docker.md",
+          "heading": "recap",
+          "chunk_id": "deployment/docker.md#recap:0",
+          "score": 0.6770254111352745
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "fastapi-in-containers-docker",
+          "chunk_id": "deployment/docker.md#fastapi-in-containers-docker:0",
+          "score": 0.671937249855304
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "previous-steps-before-starting-and-containers",
+          "chunk_id": "deployment/docker.md#previous-steps-before-starting-and-containers:0",
+          "score": 0.6633674674081076
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "container-images",
+          "chunk_id": "deployment/docker.md#container-images:1",
+          "score": 0.6586186942216881
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "deployment-concepts",
+          "chunk_id": "deployment/docker.md#deployment-concepts:0",
+          "score": 0.6523003279579214
+        }
+      ],
+      "answer": "Docker and Kubernetes simplify FastAPI deployment strategies by providing a consistent and manageable way to handle **deployment concepts** such as HTTPS, running on startup, restarts, replication, memory, and previous steps before starting. They abstract away the complexities of setting up and managing these aspects, allowing developers to focus on building and deploying their applications. For example, Docker allows you to create a container image based on the official Python Docker image, while Kubernetes offers advanced orchestration for managing containerized applications at scale. This standardization makes it easier to deploy and maintain FastAPI applications across different environments.",
+      "latency_ms": 2394.3093000016233,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.8
+      },
+      "judge_reasons": {
+        "correctness": "The actual output covers the key points, mentioning Docker's role in creating images and Kubernetes' role in orchestration, which aligns with the expected output's focus on scaling and process management. However, the actual output is much broader, listing many deployment concepts (HTTPS, memory, etc.) that are not specifically mentioned in the expected output, which focuses on 'building your own image from scratch' for Docker and 'distributed container management' for Kubernetes. The core facts are not contradicted, but the level of detail differs significantly."
+      }
+    },
+    {
+      "id": "mhop-0020",
+      "retrieved": [
+        {
+          "doc": "advanced/events.md",
+          "heading": "lifespan",
+          "chunk_id": "advanced/events.md#lifespan:0",
+          "score": 0.7295519034018565
+        },
+        {
+          "doc": "advanced/events.md",
+          "heading": "alternative-events-deprecated",
+          "chunk_id": "advanced/events.md#alternative-events-deprecated:0",
+          "score": 0.6938543615261941
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:6",
+          "score": 0.6383980699084522
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-that-need-more-than-one-resource",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
+          "score": 0.6382632943267494
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:4",
+          "score": 0.634471190903887
+        }
+      ],
+      "answer": "Combining startup and shutdown logic in FastAPI improves resource management by allowing you to load necessary resources during the *startup* phase and release them during the *shutdown* phase. This ensures that resources are available when the application starts handling requests and are properly released when the application is stopped, preventing resource leaks and optimizing memory and system usage.\n\nHere is a short code example:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\nasync def lifespan(app):\n    # Startup logic: Load resources\n    model = load_model()\n    yield\n    # Shutdown logic: Release resources\n    release_model(model)\n\n@app.get(\"/\")\nasync def read_root():\n    return {\"message\": \"Hello, World!\"}\n```\n\nIn this example, `load_model()` is called during startup and `release_model(model)` is called during shutdown. This ensures that the model is loaded before handling any requests and released after the application stops.",
+      "latency_ms": 3717.634200002067,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly addresses the core concept of improving resource management via startup/shutdown logic, aligning with the input. It covers the key points of the expected output regarding resource acquisition and release, and even provides a relevant code example. The only minor deviation is that the actual output does not explicitly mention the 'lifespan' feature or the 'ASGI Lifespan Protocol' as strongly as the expected output does, but the meaning is preserved."
+      }
+    },
+    {
+      "id": "mhop-0228",
+      "retrieved": [
+        {
+          "doc": "advanced/websockets.md",
+          "heading": "create-a-websocket",
+          "chunk_id": "advanced/websockets.md#create-a-websocket:0",
+          "score": 0.6687474590860203
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-run",
+          "chunk_id": "fastapi-cli.md#fastapi-run:0",
+          "score": 0.6596230741980391
+        },
+        {
+          "doc": "advanced/websockets.md",
+          "heading": "in-production",
+          "chunk_id": "advanced/websockets.md#in-production:0",
+          "score": 0.6567090943524593
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:3",
+          "score": 0.6512357053635904
+        },
+        {
+          "doc": "deployment/manually.md",
+          "heading": "asgi-servers",
+          "chunk_id": "deployment/manually.md#asgi-servers:0",
+          "score": 0.64279684801407
+        }
+      ],
+      "answer": "FastAPI's WebSocket functionality enables real-time communication in a production environment by allowing bidirectional, real-time communication between the client and server. This is achieved through the use of WebSockets, which maintain an open connection between the client and server, allowing data to be sent and received in real-time. \n\nIn production, FastAPI can be deployed with an ASGI server such as Uvicorn, which is capable of handling WebSocket connections efficiently. Additionally, FastAPI's WebSocket implementation is based on Starlette, which provides a robust and flexible foundation for WebSocket communication. This makes it suitable for applications that require real-time updates, such as chat applications, live data feeds, and more.\n\nHere is a simple example of a WebSocket endpoint in FastAPI:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi import WebSocket\n\napp = FastAPI()\n\n@app.websocket(\"/ws\")\nasync def websocket_endpoint(websocket: WebSocket):\n    await websocket.accept()\n    while True:\n        data = await websocket.receive_text()\n        await websocket.send_text(f\"Message text was: {data}\")\n```",
+      "latency_ms": 4183.512200001132,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 0.9197207891481876,
+        "refused": 0.0,
+        "correctness": 0.7
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly explains the bidirectional, real-time nature of FastAPI WebSockets, satisfying the core concept. However, it fails to cover the key point from the expected output regarding the specific types of clients (frontend frameworks like React/Vue/Angular or native mobile apps) that communicate with the backend, leading to a deduction."
+      }
+    },
+    {
+      "id": "mhop-0099",
+      "retrieved": [
+        {
+          "doc": "advanced/response-directly.md",
+          "heading": "returning-a-custom-response",
+          "chunk_id": "advanced/response-directly.md#returning-a-custom-response:0",
+          "score": 0.7817370998217827
+        },
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "custom-response-html-stream-file-others",
+          "chunk_id": "advanced/custom-response.md#custom-response-html-stream-file-others:0",
+          "score": 0.7687078555736614
+        },
+        {
+          "doc": "advanced/response-directly.md",
+          "heading": "return-a-response-directly",
+          "chunk_id": "advanced/response-directly.md#return-a-response-directly:0",
+          "score": 0.7421178189654989
+        },
+        {
+          "doc": "advanced/response-cookies.md",
+          "heading": "return-a-response-directly",
+          "chunk_id": "advanced/response-cookies.md#return-a-response-directly:0",
+          "score": 0.7390455253577659
+        },
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "return-an-htmlresponse-directly",
+          "chunk_id": "advanced/custom-response.md#return-an-htmlresponse-directly:0",
+          "score": 0.7238492189106174
+        }
+      ],
+      "answer": "In FastAPI, you can return a `Response` directly by creating an instance of a subclass of `Response`, such as `JSONResponse`, `HTMLResponse`, or any other subclass, and returning it from your path operation function.\n\nHere is a short code example:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n@app.get(\"/items/\")\ndef read_items():\n    return JSONResponse(content={\"message\": \"Hello, World!\"})\n```\n\nIn this example, the `JSONResponse` is created directly and returned, overriding the default behavior of FastAPI to use a `response_model` for serialization.",
+      "latency_ms": 2803.3792999995057,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly addresses the core concept of returning a Response directly, providing a relevant code example. It covers the key points mentioned in the expected output (using subclasses like JSONResponse). The only minor deviation is that the actual output focuses on subclasses like JSONResponse rather than explicitly mentioning the return type annotation requirement mentioned in the expected output, but it does not contradict any facts."
+      }
+    },
+    {
+      "id": "xl-0040",
+      "retrieved": [
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "json-responses",
+          "chunk_id": "advanced/custom-response.md#json-responses:0",
+          "score": 0.7054747013501108
+        },
+        {
+          "doc": "index.md",
+          "heading": "check-it",
+          "chunk_id": "index.md#check-it:0",
+          "score": 0.7023760261114049
+        },
+        {
+          "doc": "index.md",
+          "heading": "recap",
+          "chunk_id": "index.md#recap:2",
+          "score": 0.7000334253760319
+        },
+        {
+          "doc": "tutorial/body.md",
+          "heading": "results",
+          "chunk_id": "tutorial/body.md#results:0",
+          "score": 0.6941273687498497
+        },
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "custom-response-html-stream-file-others",
+          "chunk_id": "advanced/custom-response.md#custom-response-html-stream-file-others:0",
+          "score": 0.686386197444907
+        }
+      ],
+      "answer": "FastAPI lida com dados JSON em requisições automaticamente. Ao receber uma requisição com dados no formato JSON, FastAPI realiza as seguintes ações:\n\n1. **Leitura do corpo da requisição**: FastAPI lê o corpo da requisição como JSON.\n2. **Conversão dos tipos**: FastAPI converte os dados JSON para os tipos declarados na sua modelo de resposta (por exemplo, `Item`).\n3. **Validação dos dados**: FastAPI valida os dados contra o modelo de resposta. Se os dados forem inválidos, ele retorna um erro claro indicando onde e o que está incorreto.\n4. **Fornece os dados validados**: Os dados validados são fornecidos como um parâmetro na sua função de rota (por exemplo, `item`).\n5. **Geração de esquemas JSON**: FastAPI gera esquemas JSON (JSON Schema) para o modelo, que podem ser usados em outras partes do projeto.\n6. **Documentação OpenAPI**: Esses esquemas são incluídos na documentação OpenAPI, que é usada por interfaces interativas e geração de código automática.\n\nAbaixo está um exemplo de código que demonstra como FastAPI lida com dados JSON em requisições:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    price: float\n    is_offer: bool = None\n\n@app.post(\"/items/\")\nasync def create_item(item: Item):\n    return item\n```\n\nNeste exemplo, a rota `POST /items/` recebe um corpo da requisição no formato JSON, converte-o para o modelo `Item`, valida os dados e retorna os dados validados.",
+      "latency_ms": 6888.4032999994815,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.25,
+        "ndcg@5": 0.43067655807339306,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output is much more detailed than the expected output, covering steps like JSON Schema generation and OpenAPI documentation, which are extra details allowed by the rules. However, it fully covers the key points mentioned in the expected output: reading the body as JSON, type conversion, data validation, and providing the data in the 'item' parameter."
+      }
+    },
+    {
+      "id": "xl-0003",
+      "retrieved": [
+        {
+          "doc": "tutorial/sql-databases.md",
+          "heading": "sql-relational-databases",
+          "chunk_id": "tutorial/sql-databases.md#sql-relational-databases:0",
+          "score": 0.7122141500261281
+        },
+        {
+          "doc": "tutorial/sql-databases.md",
+          "heading": "sql-relational-databases",
+          "chunk_id": "tutorial/sql-databases.md#sql-relational-databases:1",
+          "score": 0.7052503581340084
+        },
+        {
+          "doc": "how-to/testing-database.md",
+          "heading": "testing-a-database",
+          "chunk_id": "how-to/testing-database.md#testing-a-database:0",
+          "score": 0.6659221028548212
+        },
+        {
+          "doc": "project-generation.md",
+          "heading": "full-stack-fastapi-template-technology-stack-and-features",
+          "chunk_id": "project-generation.md#full-stack-fastapi-template-technology-stack-and-features:0",
+          "score": 0.6582690063163804
+        },
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6546954101929523
+        }
+      ],
+      "answer": "Você pode usar qualquer banco de dados SQL que seja suportado por SQLAlchemy, que inclui:\n\n* PostgreSQL\n* MySQL\n* SQLite\n* Oracle\n* Microsoft SQL Server, etc.\n\nO exemplo no documento utiliza **SQLite**, pois é simples e fácil de usar, mas você pode optar por outros bancos de dados, como **PostgreSQL**, para aplicações em produção.",
+      "latency_ms": 2020.0459000006958,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output successfully covers all key points from the expected output, listing PostgreSQL, MySQL, SQLite, Oracle, and Microsoft SQL Server, and explaining the common use of SQLite in examples. The facts align perfectly, with no contradictions, satisfying all evaluation criteria."
+      }
+    },
+    {
+      "id": "xl-0036",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/index.md",
+          "heading": "create-a-dependency-or-dependable",
+          "chunk_id": "tutorial/dependencies/index.md#create-a-dependency-or-dependable:1",
+          "score": 0.7105080351765257
+        },
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "import-query-and-annotated",
+          "chunk_id": "tutorial/query-params-str-validations.md#import-query-and-annotated:0",
+          "score": 0.7076183333679262
+        },
+        {
+          "doc": "tutorial/path-params-numeric-validations.md",
+          "heading": "import-path",
+          "chunk_id": "tutorial/path-params-numeric-validations.md#import-path:0",
+          "score": 0.6986648044253027
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:1",
+          "score": 0.6412559987917128
+        },
+        {
+          "doc": "tutorial/dependencies/index.md",
+          "heading": "create-a-dependency-or-dependable",
+          "chunk_id": "tutorial/dependencies/index.md#create-a-dependency-or-dependable:0",
+          "score": 0.6160968835613496
+        }
+      ],
+      "answer": "Para usar `Annotated` no FastAPI, você precisa importar os seguintes módulos:\n\n- `Annotated` do módulo `typing`\n- `Query` do módulo `fastapi` (nesse caso, é usado para validação de parâmetros de consulta)\n- `Path` do módulo `fastapi` (nesse caso, é usado para validação de parâmetros de rota)\n\nAqui está um exemplo de código:\n\n```python\nfrom fastapi import Query, Path\nfrom typing import Annotated\n\n# Exemplo de uso com Query\nitem_id = Annotated[int, Query(gt=0, lt=100)]\n\n# Exemplo de uso com Path\nitem_id = Annotated[int, Path(gt=0, lt=100)]\n```",
+      "latency_ms": 3408.7312999981805,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly identifies the necessary imports (`Annotated` from `typing` and `Query`/`Path` from `fastapi`), aligning with the expected core information. It also provides extra, relevant detail (examples and `Path` import), which is permitted by the evaluation steps, and does not contradict the expected output."
+      }
+    },
+    {
+      "id": "xl-0014",
+      "retrieved": [
+        {
+          "doc": "project-generation.md",
+          "heading": "full-stack-fastapi-template-technology-stack-and-features",
+          "chunk_id": "project-generation.md#full-stack-fastapi-template-technology-stack-and-features:0",
+          "score": 0.6285809338129669
+        },
+        {
+          "doc": "index.md",
+          "heading": "recap",
+          "chunk_id": "index.md#recap:2",
+          "score": 0.6151475913348317
+        },
+        {
+          "doc": "alternatives.md",
+          "heading": "requests",
+          "chunk_id": "alternatives.md#requests:1",
+          "score": 0.6129569508059298
+        },
+        {
+          "doc": "tutorial/query-params-str-validations.md",
+          "heading": "using-just-list",
+          "chunk_id": "tutorial/query-params-str-validations.md#using-just-list:0",
+          "score": 0.6068230445304565
+        },
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "using-lists-instead-of-sets",
+          "chunk_id": "tutorial/response-model.md#using-lists-instead-of-sets:0",
+          "score": 0.6052984803192334
+        }
+      ],
+      "answer": "FastAPI permite aceitar um dicionário com chaves inteiras usando o tipo `Dict[int, Any]` em sua definição de rota. Abaixo está um exemplo de como fazer isso:\n\n```python\nfrom fastapi import FastAPI\nfrom typing import Dict, Any\n\napp = FastAPI()\n\n@app.post(\"/submit-data\")\ndef submit_data(data: Dict[int, Any]):\n    return {\"received_data\": data}\n```\n\nNeste exemplo, a rota `/submit-data` aceita um dicionário onde as chaves são inteiras e os valores podem ser de qualquer tipo. FastAPI validará a estrutura da requisição e garantirá que as chaves sejam inteiras.",
+      "latency_ms": 3028.0588999994507,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.7
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly provides a working example using `Dict[int, Any]` to accept a dictionary with integer keys, fulfilling the core request. However, it fails to match the specific constraint in the expected output, which mandates that the values must be of type `float` and mentions the automatic conversion from string keys in JSON, leading to a deduction."
+      }
+    },
+    {
+      "id": "xl-0044",
+      "retrieved": [
+        {
+          "doc": "tutorial/extra-models.md",
+          "heading": "reduce-duplication",
+          "chunk_id": "tutorial/extra-models.md#reduce-duplication:0",
+          "score": 0.6266225630288664
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-that-need-more-than-one-resource",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
+          "score": 0.6165766500278482
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:3",
+          "score": 0.6088763871611941
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-run",
+          "chunk_id": "fastapi-cli.md#fastapi-run:0",
+          "score": 0.6037354883207547
+        },
+        {
+          "doc": "index.md",
+          "heading": "fastapi",
+          "chunk_id": "index.md#fastapi:0",
+          "score": 0.6037186070748015
+        }
+      ],
+      "answer": "Não sei: a documentação fornecida não responde a isso.",
+      "latency_ms": 1082.0867000002181,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 1.0,
+        "correctness": 0.1
+      },
+      "judge_reasons": {
+        "correctness": "The actual output states it does not know the answer, which directly contradicts the detailed factual information provided in the expected output regarding how FastAPI handles duplicate headers (collecting them into a Python list). This constitutes a serious error based on Evaluation Step 1."
+      }
+    },
+    {
+      "id": "xl-0042",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "recap",
+          "chunk_id": "index.md#recap:2",
+          "score": 0.6461363534507452
+        },
+        {
+          "doc": "tutorial/query-params.md",
+          "heading": "query-parameter-type-conversion",
+          "chunk_id": "tutorial/query-params.md#query-parameter-type-conversion:0",
+          "score": 0.6201286609227711
+        },
+        {
+          "doc": "tutorial/body.md",
+          "heading": "results",
+          "chunk_id": "tutorial/body.md#results:0",
+          "score": 0.6196361995644879
+        },
+        {
+          "doc": "tutorial/query-param-models.md",
+          "heading": "query-parameters-with-a-pydantic-model",
+          "chunk_id": "tutorial/query-param-models.md#query-parameters-with-a-pydantic-model:0",
+          "score": 0.6195737234324952
+        },
+        {
+          "doc": "tutorial/body.md",
+          "heading": "request-body-path-query-parameters",
+          "chunk_id": "tutorial/body.md#request-body-path-query-parameters:0",
+          "score": 0.6193078136337564
+        }
+      ],
+      "answer": "FastAPI trata parâmetros de consulta booleanos convertendo automaticamente valores como `1`, `True`, `true`, `on`, `yes` (e variações em maiúsculas) para `True`, e valores como `0`, `false`, `off`, `no` (e variações em maiúsculas) para `False`. Se o parâmetro for omitido, FastAPI usa o valor padrão `False`. Um valor vazio (`?short=`) ou um valor desconhecido (como `?short=maybe`) resulta em um erro de validação `422`. \n\nExemplo de uso:\n```python\nfrom fastapi import FastAPI\nfrom fastapi import Query\n\napp = FastAPI()\n\n@app.get(\"/items/foo\")\ndef read_item(short: bool = Query(False)):\n    return {\"short\": short}\n```\n\nAo acessar `http://127.0.0.1:8000/items/foo?short=True`, o valor de `short` será `True`.",
+      "latency_ms": 4254.445999999007,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "refused": 0.0,
+        "correctness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately covers all key points from the expected output, including the specific boolean value conversions (e.g., '1', 'True', 'on' to True, and '0', 'false', 'no' to False), the default value being False when omitted, and the resulting 422 validation error for empty or unknown values. The inclusion of a code example is acceptable extra detail."
+      }
+    },
+    {
+      "id": "xl-0049",
+      "retrieved": [
+        {
+          "doc": "advanced/index.md",
+          "heading": "additional-features",
+          "chunk_id": "advanced/index.md#additional-features:0",
+          "score": 0.6914050198357055
+        },
+        {
+          "doc": "tutorial/index.md",
+          "heading": "tutorial-user-guide",
+          "chunk_id": "tutorial/index.md#tutorial-user-guide:0",
+          "score": 0.6681285413965877
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:0",
+          "score": 0.6592103037273824
+        },
+        {
+          "doc": "editor-support.md",
+          "heading": "ai-coding-agents",
+          "chunk_id": "editor-support.md#ai-coding-agents:0",
+          "score": 0.6413308572780938
+        },
+        {
+          "doc": "advanced/index.md",
+          "heading": "read-the-tutorial-first",
+          "chunk_id": "advanced/index.md#read-the-tutorial-first:0",
+          "score": 0.6378614212825175
+        }
+      ],
+      "answer": "O propósito do Guia do Usuário Avançado no FastAPI é apresentar opções, configurações e recursos adicionais além dos principais, que são abordados no Guia do Usuário (Tutorial). Ele assume que você já leu o tutorial principal e conhece os conceitos básicos, então se concentra em tópicos mais avançados e específicos para resolver necessidades mais complexas em sua API.",
+      "latency_ms": 2025.8350999974937,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately captures the core meaning of the expected output, stating the guide presents additional options and resources beyond the main tutorial. It successfully covers the key point of going beyond basic concepts, aligning well with the evaluation steps, even though the phrasing differs."
+      }
+    },
+    {
+      "id": "xl-0030",
+      "retrieved": [
+        {
+          "doc": "advanced/behind-a-proxy.md",
+          "heading": "mounting-a-sub-application",
+          "chunk_id": "advanced/behind-a-proxy.md#mounting-a-sub-application:0",
+          "score": 0.6504111334595108
+        },
+        {
+          "doc": "advanced/sub-applications.md",
+          "heading": "technical-details-root-path",
+          "chunk_id": "advanced/sub-applications.md#technical-details-root-path:0",
+          "score": 0.64935076735622
+        },
+        {
+          "doc": "tutorial/bigger-applications.md",
+          "heading": "include-a-path-operation",
+          "chunk_id": "tutorial/bigger-applications.md#include-a-path-operation:0",
+          "score": 0.6446986505240322
+        },
+        {
+          "doc": "tutorial/bigger-applications.md",
+          "heading": "include-the-apirouters-for-users-and-items",
+          "chunk_id": "tutorial/bigger-applications.md#include-the-apirouters-for-users-and-items:0",
+          "score": 0.6299356252073148
+        },
+        {
+          "doc": "advanced/openapi-callbacks.md",
+          "heading": "add-the-callback-router",
+          "chunk_id": "advanced/openapi-callbacks.md#add-the-callback-router:0",
+          "score": 0.623023718996336
+        }
+      ],
+      "answer": "Não sei: a documentação fornecida não responde a isso.",
+      "latency_ms": 818.4879000000365,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 1.0,
+        "correctness": 0.1
+      },
+      "judge_reasons": {
+        "correctness": "The actual output states it does not know the answer, which directly contradicts the expected output that provides a specific technical explanation regarding name collisions when importing routers. This constitutes a serious error based on Step 1."
+      }
+    },
+    {
+      "id": "xl-0015",
+      "retrieved": [
+        {
+          "doc": "tutorial/index.md",
+          "heading": "install-fastapi",
+          "chunk_id": "tutorial/index.md#install-fastapi:1",
+          "score": 0.7250445129586814
+        },
+        {
+          "doc": "tutorial/index.md",
+          "heading": "install-fastapi",
+          "chunk_id": "tutorial/index.md#install-fastapi:0",
+          "score": 0.6975297940190013
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "package-requirements",
+          "chunk_id": "deployment/docker.md#package-requirements:0",
+          "score": 0.6816935675301792
+        },
+        {
+          "doc": "index.md",
+          "heading": "without-standard-dependencies",
+          "chunk_id": "index.md#without-standard-dependencies:0",
+          "score": 0.6710705143141975
+        },
+        {
+          "doc": "tutorial/index.md",
+          "heading": "install-fastapi",
+          "chunk_id": "tutorial/index.md#install-fastapi:2",
+          "score": 0.6633476192675131
+        }
+      ],
+      "answer": "Para adicionar dependências ao seu projeto FastAPI usando o `uv`, você pode utilizar o comando `uv add` seguido das dependências que deseja instalar. Por exemplo, para instalar o FastAPI junto com suas dependências padrão, você pode executar:\n\n```console\n$ uv add \"fastapi[standard]\"\n```\n\nSe você quiser adicionar outras dependências além do FastAPI, você pode listar-as após o comando, como no exemplo abaixo:\n\n```console\n$ uv add \"fastapi[standard]\" pydantic\n```\n\nEste comando instalará o FastAPI com suas dependências padrão e também instalará o `pydantic`. O `uv` gerenciará as versões exatas das dependências e as armazenará em um arquivo chamado `uv.lock`, garantindo que as mesmas versões possam ser instaladas em outro ambiente ou durante a implantação.",
+      "latency_ms": 3725.75660000075,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "refused": 0.0,
+        "correctness": 0.9
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly addresses the core request (adding dependencies to FastAPI using uv) and provides the necessary command structure. It covers the key point from the expected output, which is using `uv add \"fastapi[standard]\" pydantic`. While the actual output provides more detail (like mentioning `uv.lock`), it does not contradict the expected output, satisfying all evaluation steps."
+      }
+    },
+    {
+      "id": "xl-0032",
+      "retrieved": [
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "deploy-your-app-optional",
+          "chunk_id": "tutorial/first-steps.md#deploy-your-app-optional:0",
+          "score": 0.784471568741137
+        },
+        {
+          "doc": "index.md",
+          "heading": "deploy-your-app-optional",
+          "chunk_id": "index.md#deploy-your-app-optional:0",
+          "score": 0.7803070678684921
+        },
+        {
+          "doc": "deployment/fastapicloud.md",
+          "heading": "fastapi-cloud",
+          "chunk_id": "deployment/fastapicloud.md#fastapi-cloud:0",
+          "score": 0.7726755958248246
+        },
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "step-6-deploy-it",
+          "chunk_id": "tutorial/first-steps.md#step-6-deploy-it:0",
+          "score": 0.7689812053768983
+        },
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "deploy-to-other-cloud-providers",
+          "chunk_id": "tutorial/first-steps.md#deploy-to-other-cloud-providers:0",
+          "score": 0.7454853484106556
+        }
+      ],
+      "answer": "Você pode deployar seu app FastAPI no FastAPI Cloud usando um único comando. Siga o exemplo abaixo:\n\n```console\n$ uv run fastapi deploy\n```\n\nEsse comando automaticamente detectará seu app FastAPI e o deployará para a nuvem. Se você não estiver logado, o navegador será aberto para completar o processo de autenticação. Após o deploy, seu app estará disponível em uma URL como `https://myapp.fastapicloud.dev`. ✨",
+      "latency_ms": 2107.1852999994007,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately covers all key points from the expected output, including the command (`uv run fastapi deploy`), automatic detection, authentication process, and the resulting URL format. There are no contradictions, fulfilling all evaluation criteria."
+      }
+    },
+    {
+      "id": "unans-0054",
+      "retrieved": [
+        {
+          "doc": "project-generation.md",
+          "heading": "full-stack-fastapi-template-technology-stack-and-features",
+          "chunk_id": "project-generation.md#full-stack-fastapi-template-technology-stack-and-features:0",
+          "score": 0.670275781412302
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:0",
+          "score": 0.6144885026722171
+        },
+        {
+          "doc": "index.md",
+          "heading": "recap",
+          "chunk_id": "index.md#recap:3",
+          "score": 0.6137631120283172
+        },
+        {
+          "doc": "alternatives.md",
+          "heading": "requests",
+          "chunk_id": "alternatives.md#requests:1",
+          "score": 0.6135575836535179
+        },
+        {
+          "doc": "how-to/testing-database.md",
+          "heading": "testing-a-database",
+          "chunk_id": "how-to/testing-database.md#testing-a-database:0",
+          "score": 0.6134450502081491
+        }
+      ],
+      "answer": "Não sei: a documentação fornecida não responde a isso.",
+      "latency_ms": 881.9838000017626,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0027",
+      "retrieved": [
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6586000276877625
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "fastapi-in-containers-docker",
+          "chunk_id": "deployment/docker.md#fastapi-in-containers-docker:0",
+          "score": 0.6464052841166898
+        },
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "deploy-to-other-cloud-providers",
+          "chunk_id": "tutorial/first-steps.md#deploy-to-other-cloud-providers:0",
+          "score": 0.6309609992178421
+        },
+        {
+          "doc": "editor-support.md",
+          "heading": "ai-coding-agents",
+          "chunk_id": "editor-support.md#ai-coding-agents:0",
+          "score": 0.6300932732201918
+        },
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "deploy-fastapi-on-cloud-providers",
+          "chunk_id": "deployment/cloud.md#deploy-fastapi-on-cloud-providers:0",
+          "score": 0.6293528068533396
+        }
+      ],
+      "answer": "I don't know: the documentation provided does not answer this.",
+      "latency_ms": 642.6008999987971,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0001",
+      "retrieved": [
+        {
+          "doc": "editor-support.md",
+          "heading": "ai-coding-agents",
+          "chunk_id": "editor-support.md#ai-coding-agents:0",
+          "score": 0.7362639401286781
+        },
+        {
+          "doc": "index.md",
+          "heading": "installation",
+          "chunk_id": "index.md#installation:0",
+          "score": 0.6956768246165119
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:0",
+          "score": 0.695447840019715
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-run",
+          "chunk_id": "fastapi-cli.md#fastapi-run:0",
+          "score": 0.6741582130734789
+        },
+        {
+          "doc": "index.md",
+          "heading": "interactive-api-docs",
+          "chunk_id": "index.md#interactive-api-docs:0",
+          "score": 0.6723595803318647
+        }
+      ],
+      "answer": "I don't know: the documentation provided does not answer this.",
+      "latency_ms": 764.1022999996494,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0022",
+      "retrieved": [
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:0",
+          "score": 0.6690436469332282
+        },
+        {
+          "doc": "editor-support.md",
+          "heading": "ai-coding-agents",
+          "chunk_id": "editor-support.md#ai-coding-agents:0",
+          "score": 0.6569129694154543
+        },
+        {
+          "doc": "tutorial/server-sent-events.md",
+          "heading": "no-return-type",
+          "chunk_id": "tutorial/server-sent-events.md#no-return-type:0",
+          "score": 0.6464548720300378
+        },
+        {
+          "doc": "index.md",
+          "heading": "deploy-your-app-optional",
+          "chunk_id": "index.md#deploy-your-app-optional:0",
+          "score": 0.6391900901891958
+        },
+        {
+          "doc": "deployment/fastapicloud.md",
+          "heading": "fastapi-cloud",
+          "chunk_id": "deployment/fastapicloud.md#fastapi-cloud:0",
+          "score": 0.6376259793260709
+        }
+      ],
+      "answer": "I don't know: the documentation provided does not answer this.",
+      "latency_ms": 766.8886999999813,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0042",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:1",
+          "score": 0.6144888959483363
+        },
+        {
+          "doc": "index.md",
+          "heading": "fastapi",
+          "chunk_id": "index.md#fastapi:0",
+          "score": 0.6120154810396595
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:0",
+          "score": 0.6118956974798122
+        },
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "custom-generate-unique-id-function",
+          "chunk_id": "advanced/generate-clients.md#custom-generate-unique-id-function:0",
+          "score": 0.6118162595665737
+        },
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "dependencies-with-yield",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield:0",
+          "score": 0.6067552814769381
+        }
+      ],
+      "answer": "Não sei: a documentação fornecida não responde a isso.",
+      "latency_ms": 1084.2258999982732,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0032",
+      "retrieved": [
+        {
+          "doc": "deployment/fastapicloud.md",
+          "heading": "about-fastapi-cloud",
+          "chunk_id": "deployment/fastapicloud.md#about-fastapi-cloud:0",
+          "score": 0.6657661134705644
+        },
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6657337453607615
+        },
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "fastapi-cloud",
+          "chunk_id": "deployment/cloud.md#fastapi-cloud:0",
+          "score": 0.6615873418316591
+        },
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "deploy-to-other-cloud-providers",
+          "chunk_id": "tutorial/first-steps.md#deploy-to-other-cloud-providers:0",
+          "score": 0.6559237974263854
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "fastapi-in-containers-docker",
+          "chunk_id": "deployment/docker.md#fastapi-in-containers-docker:0",
+          "score": 0.6511704149895043
+        }
+      ],
+      "answer": "I don't know: the documentation provided does not answer this.",
+      "latency_ms": 792.0753999969747,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0020",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:5",
+          "score": 0.6250696541362084
+        },
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6191215612533806
+        },
+        {
+          "doc": "help-fastapi.md",
+          "heading": "subscribe-to-the-newsletter",
+          "chunk_id": "help-fastapi.md#subscribe-to-the-newsletter:0",
+          "score": 0.6170811316851517
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:2",
+          "score": 0.6073320412757383
+        },
+        {
+          "doc": "help-fastapi.md",
+          "heading": "try-fastapi-cloud",
+          "chunk_id": "help-fastapi.md#try-fastapi-cloud:0",
+          "score": 0.5996404829349339
+        }
+      ],
+      "answer": "I don't know: the documentation provided does not answer this.",
+      "latency_ms": 866.8551000009757,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0013",
+      "retrieved": [
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-that-need-more-than-one-resource",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
+          "score": 0.7239382515985051
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "limit-dependency-concurrency",
+          "chunk_id": "advanced/advanced-dependencies.md#limit-dependency-concurrency:0",
+          "score": 0.6934432941642346
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "choose-a-limit-for-your-application",
+          "chunk_id": "advanced/advanced-dependencies.md#choose-a-limit-for-your-application:0",
+          "score": 0.6838921162385794
+        },
+        {
+          "doc": "advanced/request-body-limits.md",
+          "heading": "set-limits-for-form-fields-and-files",
+          "chunk_id": "advanced/request-body-limits.md#set-limits-for-form-fields-and-files:0",
+          "score": 0.6613265852135111
+        },
+        {
+          "doc": "advanced/request-body-limits.md",
+          "heading": "set-a-default-for-a-router",
+          "chunk_id": "advanced/request-body-limits.md#set-a-default-for-a-router:0",
+          "score": 0.6510102421430675
+        }
+      ],
+      "answer": "I don't know: the documentation provided does not answer this.",
+      "latency_ms": 1006.2308999986271,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0016",
+      "retrieved": [
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-dev",
+          "chunk_id": "fastapi-cli.md#fastapi-dev:0",
+          "score": 0.7248900355973684
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-run",
+          "chunk_id": "fastapi-cli.md#fastapi-run:0",
+          "score": 0.6974543507181035
+        },
+        {
+          "doc": "index.md",
+          "heading": "run-it",
+          "chunk_id": "index.md#run-it:1",
+          "score": 0.6750189039168084
+        },
+        {
+          "doc": "index.md",
+          "heading": "example-upgrade",
+          "chunk_id": "index.md#example-upgrade:0",
+          "score": 0.6678358069771626
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:3",
+          "score": 0.6674599608035021
+        }
+      ],
+      "answer": "I don't know: the documentation provided does not answer this.",
+      "latency_ms": 1033.9934999974503,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0051",
+      "retrieved": [
+        {
+          "doc": "advanced/response-directly.md",
+          "heading": "return-a-response-directly",
+          "chunk_id": "advanced/response-directly.md#return-a-response-directly:0",
+          "score": 0.6357585355156601
+        },
+        {
+          "doc": "advanced/openapi-callbacks.md",
+          "heading": "add-the-callback-router",
+          "chunk_id": "advanced/openapi-callbacks.md#add-the-callback-router:0",
+          "score": 0.6262252718910242
+        },
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "create-a-typescript-sdk",
+          "chunk_id": "advanced/generate-clients.md#create-a-typescript-sdk:0",
+          "score": 0.6047296920475358
+        },
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "custom-response-html-stream-file-others",
+          "chunk_id": "advanced/custom-response.md#custom-response-html-stream-file-others:0",
+          "score": 0.6021279216085546
+        },
+        {
+          "doc": "how-to/extending-openapi.md",
+          "heading": "the-normal-process",
+          "chunk_id": "how-to/extending-openapi.md#the-normal-process:1",
+          "score": 0.5962295176711088
+        }
+      ],
+      "answer": "I don't know: the documentation provided does not answer this.",
+      "latency_ms": 869.9333000004117,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1.0,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    }
+  ],
+  "aggregates": {
+    "all": {
+      "hit@5": 0.6333333333333333,
+      "recall@5": 0.6,
+      "mrr@5": 0.4361111111111111,
+      "ndcg@5": 0.46859684244093963,
+      "refused": 0.325,
+      "correctness": 0.8200000000000001,
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.1,
+      "judge_failure_rate": 0.0
+    },
+    "factual": {
+      "hit@5": 0.7,
+      "recall@5": 0.7,
+      "mrr@5": 0.5166666666666667,
+      "ndcg@5": 0.5630929753571458,
+      "refused": 0.1,
+      "correctness": 0.8099999999999999,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.1,
+      "judge_failure_rate": 0.0
+    },
+    "multi_hop": {
+      "hit@5": 0.6,
+      "recall@5": 0.5,
+      "mrr@5": 0.4166666666666667,
+      "ndcg@5": 0.41035097008689664,
+      "refused": 0.0,
+      "correctness": 0.9,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0,
+      "judge_failure_rate": 0.0
+    },
+    "cross_lingual": {
+      "hit@5": 0.6,
+      "recall@5": 0.6,
+      "mrr@5": 0.375,
+      "ndcg@5": 0.4323465818787765,
+      "refused": 0.2,
+      "correctness": 0.75,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.2,
+      "judge_failure_rate": 0.0
+    },
+    "unanswerable": {
+      "hit@5": null,
+      "recall@5": null,
+      "mrr@5": null,
+      "ndcg@5": null,
+      "refused": 1.0,
+      "correctness": null,
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": null,
+      "judge_failure_rate": null
+    }
+  }
+}
