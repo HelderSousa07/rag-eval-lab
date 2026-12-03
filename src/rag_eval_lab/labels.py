@@ -1,10 +1,11 @@
 """Human labels for the judge calibration (PLANO section 7): `python -m rag_eval_lab.labels sample|sheet`.
 
 `sample` draws 60 judged answers at random from the run that results/baseline.json pins, splits them
-30 dev / 30 test and writes data/human_labels/labels.csv with the labels empty. `sheet` writes the
-labeling sheet: one offline HTML page, in the CSV's order, with what the generator saw and answered
-and no judge score or reason, so the labels stay blind to the judge. The sheet holds corpus text and is
-rebuilt from the CSV, the run and the local corpus, so it is gitignored.
+30 dev / 30 test, keeps the first 20 of each split in draw order (the owner cut the labeling to 40) and
+writes data/human_labels/labels.csv. Refusals are filled by the rubric's rule; every other label is empty.
+`sheet` writes the labeling sheet: one offline HTML page, in the CSV's order, with what the generator
+saw and answered and no judge score or reason, so the labels stay blind to the judge. The sheet holds
+corpus text and is rebuilt from the CSV, the run and the local corpus, so it is gitignored.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ LABELS = ROOT / "data" / "human_labels" / "labels.csv"
 SHEET = ROOT / "data" / "human_labels" / "sheet.html"
 SEED = 20261203
 SIZE = 60  # half dev, half test
+PER_SPLIT = 20  # labeled per split: a random cut, since the draw order is random
+REFUSAL_RULE = "refusal: filled by the rubric rule"
 
 
 def pinned_run() -> Run:
@@ -43,10 +46,19 @@ def draw(run: Run, seed: int = SEED, size: int = SIZE) -> list[Label]:
     rng = random.Random(seed)
     ids = rng.sample(judged, size)
     dev = set(rng.sample(ids, size // 2))
+    kept = set([i for i in ids if i in dev][:PER_SPLIT] + [i for i in ids if i not in dev][:PER_SPLIT])
     return [
         Label(id=i, run_id=run.run_id, split="dev" if i in dev else "test", correct=None, faithful=None)
         for i in ids
+        if i in kept
     ]
+
+
+def fill_refusals(labels: list[Label], run: Run) -> list[Label]:
+    """The rubric's rule: these questions have answers, so a refusal is correct = fail, faithful = pass."""
+    refused = {c.id for c in run.cases if c.metrics.get("refused")}
+    update = {"correct": "fail", "faithful": "pass", "notes": REFUSAL_RULE}
+    return [lb.model_copy(update=update) if lb.id in refused else lb for lb in labels]
 
 
 def write_labels(labels: list[Label], path: Path = LABELS) -> None:
@@ -54,7 +66,7 @@ def write_labels(labels: list[Label], path: Path = LABELS) -> None:
     with path.open("x", encoding="utf-8", newline="") as f:  # never overwrite labels the owner filled in
         writer = csv.DictWriter(f, LABEL_COLUMNS, lineterminator="\n")
         writer.writeheader()
-        writer.writerows(lb.model_dump(mode="json") | {"correct": "", "faithful": ""} for lb in labels)
+        writer.writerows(lb.model_dump(mode="json") for lb in labels)
 
 
 def chunk_texts(run: Run) -> dict[str, str]:
@@ -128,7 +140,7 @@ def main() -> None:
     command = parser.parse_args().command
     if command == "sample":
         run = pinned_run()
-        labels = draw(run)
+        labels = fill_refusals(draw(run), run)
     else:
         labels = load_labels(LABELS)
         (run_id,) = {lb.run_id for lb in labels}
