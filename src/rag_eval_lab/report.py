@@ -1,0 +1,255 @@
+"""Render a static HTML report from saved evaluation runs."""
+
+import argparse
+import csv
+import json
+from html import escape
+from pathlib import Path
+
+import plotly.graph_objects as go
+from plotly.offline import get_plotlyjs_version
+
+from rag_eval_lab.contracts import QUESTION_TYPES, Run, load_golden, load_run
+
+GOLDEN = Path(__file__).resolve().parents[2] / "data" / "golden"
+# The midpoint of the 0–1 correctness scale marks a low-scoring answer for this report.
+CORRECTNESS_THRESHOLD = 0.5
+HEADLINE_METRICS = (
+    ("hit@5", "Retrieval quality · Hit@5"),
+    ("correctness", "Generation quality · Mean correctness"),
+)
+RATE_METRICS = (
+    ("correct_refusal_rate", "Correct refusal rate"),
+    ("false_refusal_rate", "False refusal rate"),
+    ("judge_failure_rate", "Judge failure rate"),
+)
+METRIC_GROUPS = {
+    "Retrieval": (
+        ("hit@5", "Hit@5"),
+        ("recall@5", "Recall@5"),
+        ("mrr@5", "MRR@5"),
+        ("ndcg@5", "nDCG@5"),
+        ("contextual_precision", "Contextual precision"),
+        ("contextual_recall", "Contextual recall"),
+        ("contextual_relevancy", "Contextual relevancy"),
+    ),
+    "Generation": (
+        ("faithfulness", "Faithfulness"),
+        ("answer_relevancy", "Answer relevancy"),
+        ("correctness", "Correctness"),
+    ),
+    "Refusals and judge coverage": (("refused", "Refused"), *RATE_METRICS),
+}
+TYPE_LABELS = ("Factual", "Multi-hop", "Cross-lingual", "Unanswerable")
+
+
+def _percent(value: float | None) -> str:
+    return "—" if value is None else f"{value:.1%}"
+
+
+def _run_summary(run: Run) -> str:
+    missed = wrong = unscored = 0
+    for case in run.cases:
+        hit = case.metrics.get("hit@5")
+        correctness = case.metrics.get("correctness")
+        if hit == 0:
+            missed += 1
+        if hit == 1:
+            if correctness is None:
+                unscored += 1
+            elif correctness < CORRECTNESS_THRESHOLD:
+                wrong += 1
+
+    overall = run.aggregates.get("all", {})
+    headline = "".join(
+        f"<div><dt>{label}</dt><dd>{_percent(overall.get(key))}</dd></div>" for key, label in HEADLINE_METRICS
+    )
+    failures = (
+        ("Retrieval missed", missed),
+        ("Retrieved but answered wrong", wrong),
+        ("Retrieved without a correctness score", unscored),
+    )
+    stats = (*failures, *((label, _percent(overall.get(key))) for key, label in RATE_METRICS))
+    details = "".join(f"<div><dt>{label}</dt><dd>{value}</dd></div>" for label, value in stats)
+    return f"""
+    <article class="panel summary">
+      <h2><code>{escape(run.run_id)}</code> <small>{len(run.cases)} cases</small></h2>
+      <dl class="headline">{headline}</dl>
+      <dl class="stats">{details}</dl>
+    </article>"""
+
+
+def _metric_table(run: Run) -> str:
+    headers = "".join(f'<th scope="col">{label}</th>' for label in TYPE_LABELS)
+    groups = []
+    for group, metrics in METRIC_GROUPS.items():
+        rows = [f'<tr class="group"><th scope="rowgroup" colspan="5">{group}</th></tr>']
+        for key, label in metrics:
+            values = "".join(
+                f"<td>{_percent(run.aggregates.get(kind, {}).get(key))}</td>" for kind in QUESTION_TYPES
+            )
+            rows.append(f'<tr><th scope="row">{label}</th>{values}</tr>')
+        groups.append(f"<tbody>{''.join(rows)}</tbody>")
+    return f"""
+    <div class="panel table-wrap">
+      <table>
+        <caption><code>{escape(run.run_id)}</code></caption>
+        <thead><tr><th scope="col">Metric</th>{headers}</tr></thead>
+        {"".join(groups)}
+      </table>
+    </div>"""
+
+
+def _chart(figure: go.Figure, chart_id: str) -> str:
+    figure.update_layout(
+        template="plotly_white",
+        font=dict(family="system-ui, sans-serif", color="#243b4a"),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
+    return figure.to_html(
+        full_html=False,
+        include_plotlyjs=False,
+        config={"displayModeBar": False, "responsive": True},
+        div_id=chart_id,
+    )
+
+
+def _comparison(runs: list[Run]) -> str:
+    fig = go.Figure()
+    for run in runs:
+        overall = run.aggregates.get("all", {})
+        fig.add_bar(
+            name=escape(run.run_id),
+            x=["Retrieval<br>Hit@5", "Generation<br>Mean correctness"],
+            y=[overall.get(key) for key, _ in HEADLINE_METRICS],
+            hovertemplate="%{y:.1%}",
+        )
+    fig.update_layout(
+        barmode="group",
+        height=320,
+        colorway=["#087a6c", "#5159a7", "#ad572f", "#3473a4", "#894d73"],
+        legend=dict(orientation="h", y=-0.28),
+        margin=dict(l=42, r=12, t=12, b=80),
+        yaxis=dict(range=[0, 1], tickformat=".0%"),
+    )
+    return f'<section class="panel"><h2>Run comparison</h2>{_chart(fig, "run-comparison")}</section>'
+
+
+def _golden_funnel() -> str:
+    stages = json.loads((GOLDEN / "funnel_v1.json").read_text(encoding="utf-8"))["stages"]
+    with (GOLDEN / "review" / "sample_v1.csv").open(encoding="utf-8", newline="") as f:
+        decisions = [row["decision"].strip() for row in csv.DictReader(f)]
+    reviewed = sum(decision in {"accept", "reject"} for decision in decisions)
+    accepted = decisions.count("accept")
+    golden_count = len(load_golden(GOLDEN / "golden_v1.jsonl"))
+    counts = [stages[key]["total"] for key in ("generated", "passed_filter", "after_dedup")]
+    counts.extend((reviewed, accepted, golden_count))
+
+    fig = go.Figure(
+        go.Bar(
+            y=["Generated", "Past filter", "After dedup", "Reviewed", "Accepted", "Golden v1"],
+            x=counts,
+            orientation="h",
+            marker_color=["#087a6c"] * 3 + ["#5159a7"] * 2 + ["#243b4a"],
+            texttemplate="%{x}",
+            textposition="outside",
+            hoverinfo="skip",
+        )
+    )
+    fig.update_layout(
+        height=265,
+        margin=dict(l=95, r=12, t=5, b=10),
+        xaxis=dict(visible=False, range=[0, max(counts) * 1.15]),
+        yaxis=dict(autorange="reversed"),
+    )
+    acceptance = _percent(accepted / reviewed if reviewed else None)
+    return f"""
+    <section class="panel">
+      <h2>Golden dataset funnel</h2>
+      <p><strong>{acceptance} accepted</strong> in the stratified review sample.
+        Golden v1 was drawn from the approved pool.</p>
+      {_chart(fig, "golden-funnel")}
+    </section>"""
+
+
+def _render(runs: list[Run]) -> str:
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG evaluation report · rag-eval-lab</title>
+  <script src="https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js" charset="utf-8"></script>
+  <style>
+    * {{ box-sizing: border-box; }}
+    body {{ margin: 0; background: #f2f5f4; color: #162e3c; font: 16px/1.5 system-ui, sans-serif; }}
+    main {{ width: min(70rem, calc(100% - 2rem)); margin: 2.5rem auto 4rem; }}
+    header {{ border-top: 4px solid #087a6c; padding: 1.25rem 0 .25rem; }}
+    header p:first-child {{ color: #087065; font-weight: 750; }}
+    h1 {{ font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -.035em;
+          max-width: 20ch; margin: .25em 0 .4em; }}
+    h2 {{ font-size: 1.25rem; margin: 0 0 .5rem; overflow-wrap: anywhere; }}
+    p {{ margin: .5rem 0 1rem; color: #425763; }}
+    small {{ color: #425763; font-weight: 500; margin-left: .75rem; }}
+    .panel {{ background: #fff; border: 1px solid #d7e1df; border-radius: .75rem;
+              margin: 0 0 1rem; padding: clamp(.9rem, 3vw, 1.6rem); }}
+    dl {{ margin: 0; display: grid; gap: .75rem; }}
+    dt {{ font-size: .875rem; color: #425763; }}
+    dd {{ margin: 0; font-variant-numeric: tabular-nums; font-weight: 700; }}
+    .headline {{ grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }}
+    .headline div {{ border-left: 4px solid #087a6c; background: #eff7f5; padding: .75rem 1rem; }}
+    .headline div + div {{ border-color: #5159a7; background: #f2f2fa; }}
+    .headline dd {{ font-size: 2.35rem; line-height: 1.15; }}
+    .stats {{ grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+              margin-top: 1.15rem; }}
+    .stats dd {{ font-size: 1.25rem; }}
+    .breakdown {{ margin-top: 1.6rem; }}
+    .table-wrap {{ overflow-x: auto; }}
+    table {{ border-collapse: collapse; min-width: 33rem; width: 100%; font-size: .9rem; }}
+    caption {{ text-align: left; font-size: 1rem; font-weight: 700; padding-bottom: .75rem; }}
+    th, td {{ padding: .45rem .6rem; border-bottom: 1px solid #d7e1df; text-align: right; }}
+    th:first-child {{ text-align: left; }}
+    td {{ font-variant-numeric: tabular-nums; }}
+    .group th {{ background: #eff7f5; }}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>rag-eval-lab</p>
+      <h1>Your RAG accuracy is two numbers, not one.</h1>
+      <p>Hit@5 tracks whether retrieval found a relevant section.
+        Mean correctness tracks how well scored answers match the expected answer.</p>
+    </header>
+    {"".join(map(_run_summary, runs))}
+    <p>Retrieved answers below {CORRECTNESS_THRESHOLD:g} correctness count as wrong.
+      Correct refusals are measured on unanswerable cases and false refusals on answerable cases.</p>
+    {_comparison(runs) if len(runs) > 1 else ""}
+    {_golden_funnel()}
+    <section class="breakdown">
+      <h2>Metrics by question type</h2>
+      <p>— indicates a missing or inapplicable score.</p>
+      {"".join(map(_metric_table, runs))}
+    </section>
+  </main>
+</body>
+</html>
+"""
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runs", type=Path, nargs="+", metavar="RUN_JSON")
+    parser.add_argument("--out", type=Path, default=Path("results/report"), help="output directory")
+    args = parser.parse_args()
+
+    html = _render([load_run(path) for path in args.runs])
+    args.out.mkdir(parents=True, exist_ok=True)
+    output = args.out / "index.html"
+    output.write_text(html, encoding="utf-8")
+    print(output)
+
+
+if __name__ == "__main__":
+    main()
