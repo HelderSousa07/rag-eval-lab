@@ -1,0 +1,309 @@
+"""Eval runner: `python -m rag_eval_lab.run configs/baseline.yaml [--limit N]`.
+
+Runs a config over the golden set in three separate steps (retrieve, generate, judge) and writes
+results/runs/<run_id>.json as a contract `Run`. The generator and the judge do not fit in the GPU
+together, so every answer is generated before any is judged. Generations and judgments are cached under
+.cache/, keyed by a hash of what produced them, so a rerun resumes where the last one stopped: run a long
+set in chunks by raising --limit. A failed judgment is never cached.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import time
+import uuid
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+from statistics import fmean
+
+os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "YES")  # before deepeval is imported
+
+import deepeval
+from deepeval.test_case import LLMTestCase
+
+from rag_eval_lab.contracts import (
+    CaseResult,
+    GoldenCase,
+    RagConfig,
+    RetrievedChunk,
+    Run,
+    config_hash,
+    load_config,
+    load_golden,
+    load_run,
+)
+from rag_eval_lab.rag import REFUSAL, build_messages, close_clients, generate, retrieve
+from rag_eval_lab.retrieval_metrics import retrieval_metrics
+
+ROOT = Path(__file__).resolve().parents[2]
+GOLDEN = ROOT / "data" / "golden" / "golden_v1.jsonl"
+RUNS_DIR = ROOT / "results" / "runs"
+CACHE_DIR = ROOT / ".cache"
+
+JUDGE_METRICS = (
+    "contextual_precision",
+    "contextual_recall",
+    "contextual_relevancy",
+    "faithfulness",
+    "answer_relevancy",
+    "correctness",
+)
+JUDGE_TRIES = 3
+# Fixed steps: GEval would otherwise ask the judge to write its own steps, which may differ between runs.
+CORRECTNESS_STEPS = [
+    "Compare the facts in the actual output with the expected output; contradicting it is a serious error.",
+    "Check the actual output covers the key points of the expected output; missing ones lower the score.",
+    "The two may be in different languages (English or Portuguese): judge the meaning, not the language "
+    "or the wording.",
+    "Extra detail or code is fine unless it contradicts the expected output.",
+]
+
+Contexts = list[tuple[RetrievedChunk, str]]
+# (metric name, test case) -> (score in 0..1, reason); raises when the judge fails
+Judge = Callable[[str, LLMTestCase], tuple[float, str]]
+
+
+def is_refusal(text: str) -> bool:
+    return any(sentence in text for sentence in REFUSAL.values())
+
+
+def _cached(kind: str, key: list, compute: Callable[[], dict]) -> dict:
+    digest = hashlib.sha256(json.dumps(key, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    path = CACHE_DIR / kind / f"{digest}.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    value = compute()  # raises on failure, so a failure is never written
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)  # an interrupted write never leaves a half-written entry
+    return value
+
+
+def retrieve_all(
+    cases: list[GoldenCase], config: RagConfig, retrieve_fn: Callable[[str, RagConfig], Contexts] = retrieve
+) -> dict[str, tuple[Contexts, float]]:
+    """Case id -> (chunks with their text, retrieval ms). Not cached: it is fast and deterministic."""
+    out = {}
+    for c in cases:
+        start = time.perf_counter()
+        out[c.id] = (retrieve_fn(c.question, config), (time.perf_counter() - start) * 1000)
+    return out
+
+
+def generate_all(
+    cases: list[GoldenCase],
+    retrieved: dict[str, tuple[Contexts, float]],
+    config: RagConfig,
+    generate_fn: Callable[[str, Contexts, RagConfig], str] = generate,
+) -> dict[str, dict]:
+    """Case id -> {"answer", "ms"}."""
+    out = {}
+    for n, c in enumerate(cases, 1):
+        contexts = retrieved[c.id][0]
+
+        def compute(c=c, contexts=contexts) -> dict:
+            start = time.perf_counter()
+            text = generate_fn(c.question, contexts, config)
+            return {"answer": text, "ms": (time.perf_counter() - start) * 1000}
+
+        # shortcut: the key ignores generate_fn's own settings (temperature 0 in rag.generate);
+        # a generator that changes them must add them to the key
+        key = [config.generator_model, build_messages(c.question, contexts, config.prompt_version)]
+        out[c.id] = _cached("generations", key, compute)
+        print(f"generated {n}/{len(cases)}", file=sys.stderr)
+    return out
+
+
+def judge_all(
+    cases: list[GoldenCase],
+    retrieved: dict[str, tuple[Contexts, float]],
+    generations: dict[str, dict],
+    config: RagConfig,
+    judge_fn: Judge,
+) -> dict[str, tuple[dict[str, float | None], dict[str, str]]]:
+    """Case id -> (judge metrics, judge reasons). Unanswerable cases are scored by `refused` only."""
+    out = {}
+    for n, c in enumerate(cases, 1):
+        scores: dict[str, float | None] = dict.fromkeys(JUDGE_METRICS)
+        reasons: dict[str, str] = {}
+        if c.type != "unanswerable":
+            test_case = LLMTestCase(
+                input=c.question,
+                actual_output=generations[c.id]["answer"],
+                expected_output=c.expected_answer,
+                retrieval_context=[text for _, text in retrieved[c.id][0]],
+            )
+            for name in JUDGE_METRICS:
+                steps = CORRECTNESS_STEPS if name == "correctness" else None
+                key = [
+                    deepeval.__version__,
+                    config.judge_model,
+                    name,
+                    steps,
+                    test_case.input,
+                    test_case.actual_output,
+                ]
+                key += [test_case.expected_output, test_case.retrieval_context]
+
+                def compute(name=name, test_case=test_case) -> dict:
+                    score, reason = judge_fn(name, test_case)
+                    if score is None or not 0 <= score <= 1:
+                        raise ValueError(f"score out of range: {score}")
+                    return {"score": score, "reason": reason or ""}
+
+                for attempt in range(1, JUDGE_TRIES + 1):
+                    try:
+                        result = _cached("judgments", key, compute)
+                    except Exception as e:  # a judge failure stays None and is counted
+                        print(f"judge {name} on {c.id} failed (try {attempt}): {e!r}", file=sys.stderr)
+                    else:
+                        scores[name], reasons[name] = result["score"], result["reason"]
+                        break
+        out[c.id] = (scores, reasons)
+        print(f"judged {n}/{len(cases)}", file=sys.stderr)
+    return out
+
+
+def deepeval_judge(config: RagConfig) -> Judge:
+    from deepeval.metrics import (
+        AnswerRelevancyMetric,
+        ContextualPrecisionMetric,
+        ContextualRecallMetric,
+        ContextualRelevancyMetric,
+        FaithfulnessMetric,
+        GEval,
+    )
+    from deepeval.models import OllamaModel
+    from deepeval.test_case import SingleTurnParams
+
+    # OllamaModel sends the metric's pydantic schema as Ollama's `format`, so replies are constrained JSON
+    model = OllamaModel(model=config.judge_model, temperature=0)
+    common = dict(model=model, async_mode=False)
+    metrics = {
+        "contextual_precision": ContextualPrecisionMetric(**common),
+        "contextual_recall": ContextualRecallMetric(**common),
+        "contextual_relevancy": ContextualRelevancyMetric(**common),
+        "faithfulness": FaithfulnessMetric(**common),
+        "answer_relevancy": AnswerRelevancyMetric(**common),
+        "correctness": GEval(
+            name="Correctness",
+            evaluation_steps=CORRECTNESS_STEPS,
+            evaluation_params=[
+                SingleTurnParams.INPUT,
+                SingleTurnParams.ACTUAL_OUTPUT,
+                SingleTurnParams.EXPECTED_OUTPUT,
+            ],
+            **common,
+        ),
+    }
+
+    def judge(name: str, test_case: LLMTestCase) -> tuple[float, str]:
+        metric = metrics[name]
+        metric.measure(test_case, _show_indicator=False)
+        return metric.score, metric.reason
+
+    return judge
+
+
+def _mean(values: list[float | None]) -> float | None:
+    values = [v for v in values if v is not None]
+    return fmean(values) if values else None
+
+
+def aggregate(cases: list[GoldenCase], results: list[CaseResult]) -> dict[str, dict[str, float | None]]:
+    """Per question type and "all": the mean of every metric over the cases where it is not None."""
+    types = {c.id: c.type for c in cases}
+    groups: dict[str, list[CaseResult]] = {"all": results}
+    for r in results:
+        groups.setdefault(types[r.id], []).append(r)
+    out = {}
+    for group, rows in groups.items():
+        metrics = dict.fromkeys(k for r in rows for k in r.metrics)
+        agg = {k: _mean([r.metrics.get(k) for r in rows]) for k in metrics}
+        answerable = [r for r in rows if types[r.id] != "unanswerable"]
+        unanswerable = [r for r in rows if types[r.id] == "unanswerable"]
+        agg["correct_refusal_rate"] = _mean([r.metrics["refused"] for r in unanswerable])
+        agg["false_refusal_rate"] = _mean([r.metrics["refused"] for r in answerable])
+        agg["judge_failure_rate"] = _mean(
+            [float(r.metrics[k] is None) for r in answerable for k in JUDGE_METRICS]
+        )
+        out[group] = agg
+    return out
+
+
+def build_run(
+    config: RagConfig,
+    cases: list[GoldenCase],
+    retrieved: dict[str, tuple[Contexts, float]],
+    generations: dict[str, dict],
+    judged: dict[str, tuple[dict[str, float | None], dict[str, str]]],
+) -> Run:
+    results = []
+    for c in cases:
+        contexts, retrieval_ms = retrieved[c.id]
+        generation = generations[c.id]
+        scores, reasons = judged[c.id]
+        metrics = retrieval_metrics([chunk for chunk, _ in contexts], c.relevant_sections, config.top_k)
+        metrics["refused"] = float(is_refusal(generation["answer"]))
+        results.append(
+            CaseResult(
+                id=c.id,
+                retrieved=[chunk for chunk, _ in contexts],
+                answer=generation["answer"],
+                latency_ms=retrieval_ms + generation["ms"],
+                metrics=metrics | scores,
+                judge_reasons=reasons,
+            )
+        )
+    created = datetime.now(UTC)
+    digest = config_hash(config)
+    return Run(
+        run_id=f"{created:%Y%m%dT%H%M%SZ}-{digest}-{uuid.uuid4().hex[:6]}",
+        config_hash=digest,
+        config=config,
+        created_at=created,
+        cases=results,
+        aggregates=aggregate(cases, results),
+    )
+
+
+def write_run(run: Run) -> Path:
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    path = RUNS_DIR / f"{run.run_id}.json"
+    path.write_text(run.model_dump_json(indent=2), encoding="utf-8")
+    load_run(path)  # what was written must load back as a contract Run
+    return path
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="python -m rag_eval_lab.run")
+    parser.add_argument("config")
+    parser.add_argument("--limit", type=int, help="only the first N golden cases")
+    args = parser.parse_args()
+    config = load_config(args.config)
+    cases = load_golden(GOLDEN)[: args.limit]
+
+    try:
+        retrieved = retrieve_all(cases, config)
+    finally:
+        close_clients()
+    start = time.perf_counter()
+    generations = generate_all(cases, retrieved, config)
+    generate_s = time.perf_counter() - start
+    start = time.perf_counter()
+    judged = judge_all(cases, retrieved, generations, config, deepeval_judge(config))
+    judge_s = time.perf_counter() - start
+
+    run = build_run(config, cases, retrieved, generations, judged)
+    print(f"{write_run(run)}: {len(cases)} cases, generate {generate_s:.0f}s, judge {judge_s:.0f}s")
+    print(json.dumps(run.aggregates["all"], indent=2))
+
+
+if __name__ == "__main__":
+    main()
