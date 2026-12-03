@@ -3,7 +3,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+from kaleido.errors import ChromeNotFoundError
+
 from rag_eval_lab.contracts import load_run
+from rag_eval_lab.report import main
 
 EXAMPLE = Path(__file__).parent / "fixtures" / "run_example.json"
 
@@ -48,3 +52,26 @@ def test_report_compares_runs_and_loads_plotly_once(tmp_path):
     assert html.count('src="https://cdn.plot.ly/') == 1
     assert '"x":[490,453,402,40,40,140]' in html
     assert "100.0% accepted" in html
+
+
+def test_report_exports_plotly_pngs(tmp_path, monkeypatch):
+    second = tmp_path / "second.json"
+    run = load_run(EXAMPLE)
+    run.run_id = "example-alternative"
+    second.write_text(run.model_dump_json(), encoding="utf-8")
+    html_dir = tmp_path / "report"
+    png_dir = tmp_path / "img"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["rag_eval_lab.report", str(EXAMPLE), str(second), "--out", str(html_dir), "--png", str(png_dir)],
+    )
+
+    try:
+        main()
+    except ChromeNotFoundError:
+        pytest.skip("Kaleido could not find Chrome or Chromium for PNG export")
+
+    assert (html_dir / "index.html").exists()
+    for name in ("golden-funnel", "run-comparison"):
+        assert (png_dir / f"{name}.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")

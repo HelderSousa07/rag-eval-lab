@@ -100,13 +100,22 @@ def _metric_table(run: Run) -> str:
     </div>"""
 
 
-def _chart(figure: go.Figure, chart_id: str) -> str:
+def _chart(figure: go.Figure, chart_id: str, png_dir: Path | None) -> str:
     figure.update_layout(
         template="plotly_white",
         font=dict(family="system-ui, sans-serif", color="#243b4a"),
-        paper_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="#fff",
         plot_bgcolor="rgba(0,0,0,0)",
     )
+    if png_dir is not None:
+        import kaleido
+
+        kaleido.write_fig_sync(
+            figure,
+            path=png_dir / f"{chart_id}.png",
+            opts={"scale": 2},
+            kopts={"enable_gpu": False},
+        )
     return figure.to_html(
         full_html=False,
         include_plotlyjs=False,
@@ -115,7 +124,7 @@ def _chart(figure: go.Figure, chart_id: str) -> str:
     )
 
 
-def _comparison(runs: list[Run]) -> str:
+def _comparison(runs: list[Run], png_dir: Path | None) -> str:
     fig = go.Figure()
     for run in runs:
         overall = run.aggregates.get("all", {})
@@ -133,10 +142,11 @@ def _comparison(runs: list[Run]) -> str:
         margin=dict(l=42, r=12, t=12, b=80),
         yaxis=dict(range=[0, 1], tickformat=".0%"),
     )
-    return f'<section class="panel"><h2>Run comparison</h2>{_chart(fig, "run-comparison")}</section>'
+    chart = _chart(fig, "run-comparison", png_dir)
+    return f'<section class="panel"><h2>Run comparison</h2>{chart}</section>'
 
 
-def _golden_funnel() -> str:
+def _golden_funnel(png_dir: Path | None) -> str:
     stages = json.loads((GOLDEN / "funnel_v1.json").read_text(encoding="utf-8"))["stages"]
     with (GOLDEN / "review" / "sample_v1.csv").open(encoding="utf-8", newline="") as f:
         decisions = [row["decision"].strip() for row in csv.DictReader(f)]
@@ -169,11 +179,11 @@ def _golden_funnel() -> str:
       <h2>Golden dataset funnel</h2>
       <p><strong>{acceptance} accepted</strong> in the stratified review sample.
         Golden v1 was drawn from the approved pool.</p>
-      {_chart(fig, "golden-funnel")}
+      {_chart(fig, "golden-funnel", png_dir)}
     </section>"""
 
 
-def _render(runs: list[Run]) -> str:
+def _render(runs: list[Run], png_dir: Path | None) -> str:
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -225,8 +235,8 @@ def _render(runs: list[Run]) -> str:
     {"".join(map(_run_summary, runs))}
     <p>Retrieved answers below {CORRECTNESS_THRESHOLD:g} correctness count as wrong.
       Correct refusals are measured on unanswerable cases and false refusals on answerable cases.</p>
-    {_comparison(runs) if len(runs) > 1 else ""}
-    {_golden_funnel()}
+    {_comparison(runs, png_dir) if len(runs) > 1 else ""}
+    {_golden_funnel(png_dir)}
     <section class="breakdown">
       <h2>Metrics by question type</h2>
       <p>— indicates a missing or inapplicable score.</p>
@@ -242,9 +252,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", type=Path, nargs="+", metavar="RUN_JSON")
     parser.add_argument("--out", type=Path, default=Path("results/report"), help="output directory")
+    parser.add_argument(
+        "--png", type=Path, metavar="DIR", help="also export the charts as PNGs (requires Chrome)"
+    )
     args = parser.parse_args()
 
-    html = _render([load_run(path) for path in args.runs])
+    runs = [load_run(path) for path in args.runs]
+    if args.png is not None:
+        args.png.mkdir(parents=True, exist_ok=True)
+    html = _render(runs, args.png)
     args.out.mkdir(parents=True, exist_ok=True)
     output = args.out / "index.html"
     output.write_text(html, encoding="utf-8")
