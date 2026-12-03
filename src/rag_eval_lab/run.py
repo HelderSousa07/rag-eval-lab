@@ -136,6 +136,8 @@ def judge_all(
     config: RagConfig,
     judge_fn: Judge,
     judge_identity: dict[str, dict],
+    *,
+    metrics: tuple[str, ...] = JUDGE_METRICS,
 ) -> dict[str, tuple[dict[str, float | None], dict[str, str]]]:
     """Case id -> (judge metrics, judge reasons). Unanswerable cases are scored by `refused` only.
 
@@ -144,7 +146,7 @@ def judge_all(
     """
     out = {}
     for n, c in enumerate(cases, 1):
-        scores: dict[str, float | None] = dict.fromkeys(JUDGE_METRICS)
+        scores: dict[str, float | None] = dict.fromkeys(metrics)
         reasons: dict[str, str] = {}
         if c.type != "unanswerable":
             test_case = LLMTestCase(
@@ -153,7 +155,7 @@ def judge_all(
                 expected_output=c.expected_answer,
                 retrieval_context=[text for _, text in retrieved[c.id][0]],
             )
-            for name in JUDGE_METRICS:
+            for name in metrics:
                 key = [
                     name,
                     judge_identity[name],
@@ -267,12 +269,14 @@ def aggregate(cases: list[GoldenCase], results: list[CaseResult]) -> dict[str, d
         agg = {k: _mean([r.metrics.get(k) for r in rows]) for k in metrics}
         answerable = [r for r in rows if types[r.id] != "unanswerable"]
         unanswerable = [r for r in rows if types[r.id] == "unanswerable"]
-        agg["correct_refusal_rate"] = _mean([r.metrics["refused"] for r in unanswerable])
-        agg["false_refusal_rate"] = _mean([r.metrics["refused"] for r in answerable])
-        # failed judge metric slots / (6 x answerable cases); None when the group has no answerable case
-        agg["judge_failure_rate"] = _mean(
-            [float(r.metrics[k] is None) for r in answerable for k in JUDGE_METRICS]
-        )
+        if "refused" in metrics:
+            agg["correct_refusal_rate"] = _mean([r.metrics.get("refused") for r in unanswerable])
+            agg["false_refusal_rate"] = _mean([r.metrics.get("refused") for r in answerable])
+        if metrics.keys() & JUDGE_METRICS:
+            # Only requested judge slots count (six per answerable case in a full evaluation).
+            agg["judge_failure_rate"] = _mean(
+                [float(r.metrics[k] is None) for r in answerable for k in JUDGE_METRICS if k in r.metrics]
+            )
         out[group] = agg
     return out
 
@@ -281,22 +285,26 @@ def build_run(
     config: RagConfig,
     cases: list[GoldenCase],
     retrieved: dict[str, tuple[Contexts, float]],
-    generations: dict[str, dict],
-    judged: dict[str, tuple[dict[str, float | None], dict[str, str]]],
+    generations: dict[str, dict] | None = None,
+    judged: dict[str, tuple[dict[str, float | None], dict[str, str]]] | None = None,
 ) -> Run:
     results = []
     for c in cases:
         contexts, retrieval_ms = retrieved[c.id]
-        generation = generations[c.id]
-        scores, reasons = judged[c.id]
+        scores, reasons = judged[c.id] if judged is not None else ({}, {})
         metrics = retrieval_metrics([chunk for chunk, _ in contexts], c.relevant_sections, config.top_k)
-        metrics["refused"] = float(is_refusal(generation["answer"]))
+        answer, latency_ms = "", retrieval_ms
+        if generations is not None:
+            generation = generations[c.id]
+            answer = generation["answer"]
+            latency_ms += generation["ms"]
+            metrics["refused"] = float(is_refusal(answer))
         results.append(
             CaseResult(
                 id=c.id,
                 retrieved=[chunk for chunk, _ in contexts],
-                answer=generation["answer"],
-                latency_ms=retrieval_ms + generation["ms"],
+                answer=answer,
+                latency_ms=latency_ms,
                 metrics=metrics | scores,
                 judge_reasons=reasons,
             )
