@@ -133,7 +133,7 @@ def test_rerun_resumes_from_cache_but_retries_failed_judgments():
 
 
 @pytest.mark.llm
-def test_smoke_on_five_cases(capsys):
+def test_smoke_on_five_cases():
     golden = load_golden(runner.GOLDEN)
     by_type = {}
     for c in golden:
@@ -154,7 +154,8 @@ def test_smoke_on_five_cases(capsys):
     load_run(runner.write_run(run))
 
     answerable = sum(c.type != "unanswerable" for c in cases)
-    with capsys.disabled():
-        print(f"\ngenerate {generate_s / len(cases):.1f} s/case, judge {judge_s / answerable:.1f} s/case")
-        print(run.aggregates["all"])
+    print(f"\ngenerate {generate_s / len(cases):.1f} s/case, judge {judge_s / answerable:.1f} s/case")  # -s
+    for r in run.cases:
+        print(r.id, r.metrics)
+    print(run.aggregates["all"])
     assert run.aggregates["all"]["judge_failure_rate"] < 0.5

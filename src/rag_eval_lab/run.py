@@ -10,6 +10,7 @@ set in chunks by raising --limit. A failed judgment is never cached.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import os
@@ -182,8 +183,15 @@ def deepeval_judge(config: RagConfig) -> Judge:
     from deepeval.models import OllamaModel
     from deepeval.test_case import SingleTurnParams
 
+    class NoThinkOllama(OllamaModel):
+        # DeepEval never passes `think`, and gemma4 thinks by default: about 6x the tokens per call
+        def load_model(self, async_mode: bool = False):
+            client = super().load_model(async_mode)
+            client.chat = functools.partial(client.chat, think=False)
+            return client
+
     # OllamaModel sends the metric's pydantic schema as Ollama's `format`, so replies are constrained JSON
-    model = OllamaModel(model=config.judge_model, temperature=0)
+    model = NoThinkOllama(model=config.judge_model, temperature=0)
     common = dict(model=model, async_mode=False)
     metrics = {
         "contextual_precision": ContextualPrecisionMetric(**common),
