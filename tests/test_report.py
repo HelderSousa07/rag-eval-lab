@@ -33,7 +33,15 @@ def test_report_shows_quality_failure_split_and_refusal_rates(tmp_path):
     assert stats["Correct refusal rate"] == "50.0%"
     assert stats["False refusal rate"] == "16.7%"
     assert stats["Judge failure rate"] == "2.8%"
-    assert "Factual" in html and "Multi-hop" in html and "Cross-lingual" in html and "Unanswerable" in html
+    assert re.findall(r'<th scope="col">([^<]+)</th>', html) == [
+        "Metric",
+        "Factual",
+        "Multi-hop",
+        "Cross-lingual",
+        "Unanswerable",
+    ]
+    assert '<th scope="row">Recall@5</th><td>100.0%</td><td>25.0%</td><td>50.0%</td><td>—</td>' in html
+    assert '<th scope="row">Refused</th><td>0.0%</td><td>50.0%</td><td>0.0%</td><td>50.0%</td>' in html
 
 
 def test_report_compares_runs_and_loads_plotly_once(tmp_path):
