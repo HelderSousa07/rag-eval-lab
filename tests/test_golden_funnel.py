@@ -224,7 +224,8 @@ def test_review_sample_is_stratified_and_reproducible():
     assert len({c.id for c in sample}) == 40 and {c.id for c in sample} <= {c.id for c in cases}
     assert [c.id for c in gf.draw_sample(cases)] == [c.id for c in sample]
     rows = (gf.GOLDEN / "review" / "sample_v1.csv").read_text(encoding="utf-8").splitlines()
-    assert rows[1:] == [f"{c.id},{c.type},," for c in sample]  # the committed sample is this draw
+    # the committed sample is this draw; decision and notes are the owner's
+    assert [r.split(",")[:2] for r in rows[1:]] == [[c.id, c.type] for c in sample]
 
 
 def test_fenced_text_keeps_its_own_code_fences_inside():
