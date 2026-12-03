@@ -1,8 +1,9 @@
-"""CI gate (PLANO section 9), on CPU: the newest committed run in results/runs/ is the baseline run.
+"""CI gate (PLANO section 9), on CPU.
 
-It must come from the current configs/baseline.yaml, its stored retrieval metrics must match a
-recomputation against golden_v1, and no retrieval or judge aggregate may drop more than 3 p.p. below
-results/baseline.json.
+CI checks the run that results/baseline.json pins by run_id. `gate_failures` takes any candidate run, so a
+new run can be checked against the same reference: it must come from the current configs/baseline.yaml,
+its stored retrieval metrics and aggregates must match a recomputation against golden_v1, and no
+recomputed retrieval or judge aggregate may drop more than 3 p.p. below results/baseline.json.
 """
 
 import json
@@ -10,7 +11,7 @@ from pathlib import Path
 
 from rag_eval_lab.contracts import config_hash, load_config, load_golden, load_run
 from rag_eval_lab.retrieval_metrics import retrieval_metrics
-from rag_eval_lab.run import GOLDEN, JUDGE_METRICS
+from rag_eval_lab.run import GOLDEN, JUDGE_METRICS, aggregate
 
 ROOT = Path(__file__).parents[1]
 CONFIG = ROOT / "configs" / "baseline.yaml"
@@ -22,51 +23,73 @@ MAX_DROP = 0.03
 def gate_failures(run, baseline, config, golden) -> list[str]:
     if run.config_hash != config_hash(config):
         return ["results are stale: rerun the baseline"]
-    failures = []
     by_id = {c.id: c for c in golden}
     if sorted(c.id for c in run.cases) != sorted(by_id):
-        failures.append("the run's cases differ from golden_v1: rerun the baseline")
-    else:
-        for c in run.cases:
-            expected = retrieval_metrics(c.retrieved, by_id[c.id].relevant_sections, run.config.top_k)
-            if any(c.metrics.get(k) != v for k, v in expected.items()):
-                failures.append(f"{c.id}: stored retrieval metrics differ from a recomputation")
+        return ["the run's cases differ from golden_v1: rerun the baseline"]
+    failures = []
+    for c in run.cases:
+        expected = retrieval_metrics(c.retrieved, by_id[c.id].relevant_sections, run.config.top_k)
+        if any(c.metrics.get(k) != v for k, v in expected.items()):
+            failures.append(f"{c.id}: stored retrieval metrics differ from a recomputation")
+    computed = aggregate([by_id[c.id] for c in run.cases], run.cases)
+    if computed != run.aggregates:
+        failures.append("stored aggregates differ from a recomputation over the cases")
     for group, reference in baseline["aggregates"].items():
         for key, before in reference.items():
             if before is None or not ("@" in key or key in JUDGE_METRICS):
                 continue
-            after = run.aggregates.get(group, {}).get(key)
+            after = computed.get(group, {}).get(key)
             if after is None or before - after > MAX_DROP + 1e-9:  # tolerance: exactly 3 p.p. passes
                 failures.append(f"{group} {key}: {before:.4f} -> {after} (drop over 3 p.p.)")
     return failures
 
 
-def newest_run():
-    return max((load_run(p) for p in (ROOT / "results" / "runs").glob("*.json")), key=lambda r: r.created_at)
-
-
-def test_committed_baseline_run_passes_the_gate():
+def load_baseline():
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
-    assert gate_failures(newest_run(), baseline, load_config(CONFIG), load_golden(GOLDEN)) == []
+    return baseline, load_run(ROOT / "results" / "runs" / f"{baseline['run_id']}.json")
 
 
-def test_gate_fails_on_a_doctored_run():
-    baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+def test_pinned_baseline_run_passes_the_gate():
+    baseline, run = load_baseline()
+    assert (run.config_hash, run.aggregates) == (baseline["config_hash"], baseline["aggregates"])
+    assert gate_failures(run, baseline, load_config(CONFIG), load_golden(GOLDEN)) == []
+
+
+def test_gate_fails_on_doctored_runs():
+    baseline, run = load_baseline()
     config, golden = load_config(CONFIG), load_golden(GOLDEN)
-    run = newest_run()
+    by_id = {c.id: c for c in golden}
 
-    dropped = run.model_copy(deep=True)
-    dropped.aggregates["all"]["correctness"] -= 0.04
-    dropped.aggregates["factual"]["hit@5"] -= 0.04
-    dropped.aggregates["multi_hop"]["recall@5"] -= 0.03  # exactly 3 p.p. is allowed
-    failures = gate_failures(dropped, baseline, config, golden)
+    raised = json.loads(json.dumps(baseline))  # a 4 p.p. drop is the reference sitting 4 p.p. higher
+    raised["aggregates"]["all"]["correctness"] += 0.04
+    raised["aggregates"]["factual"]["hit@5"] += 0.04
+    raised["aggregates"]["multi_hop"]["recall@5"] += 0.03  # exactly 3 p.p. is allowed
+    failures = gate_failures(run, raised, config, golden)
     assert [f.split(":")[0] for f in failures] == ["all correctness", "factual hit@5"]
 
     doctored = run.model_copy(deep=True)
     doctored.cases[0].metrics["hit@5"] = 1 - doctored.cases[0].metrics["hit@5"]
-    assert gate_failures(doctored, baseline, config, golden) == [
-        f"{run.cases[0].id}: stored retrieval metrics differ from a recomputation"
-    ]
+    assert f"{run.cases[0].id}: stored retrieval metrics differ from a recomputation" in gate_failures(
+        doctored, baseline, config, golden
+    )
+
+    stale_aggregates = run.model_copy(deep=True)
+    stale_aggregates.cases[0].metrics["correctness"] = 0.0  # scores changed, old aggregates kept
+    assert "stored aggregates differ from a recomputation over the cases" in gate_failures(
+        stale_aggregates, baseline, config, golden
+    )
+
+    declined = run.model_copy(deep=True)  # coherent: retrieval found nothing, every answer scored 0
+    for c in declined.cases:
+        c.retrieved = []
+        c.metrics |= retrieval_metrics([], by_id[c.id].relevant_sections, config.top_k)
+        if c.metrics["correctness"] is not None:
+            c.metrics["correctness"] = 0.0
+    declined.aggregates = aggregate([by_id[c.id] for c in declined.cases], declined.cases)
+    failures = gate_failures(declined, baseline, config, golden)
+    assert "all hit@5" in [f.split(":")[0] for f in failures]
+    assert "all correctness" in [f.split(":")[0] for f in failures]
+    assert not any("recomputation" in f for f in failures)
 
     changed = config.model_copy(update={"chunk_size": config.chunk_size + 1})
     assert gate_failures(run, baseline, changed, golden) == ["results are stale: rerun the baseline"]
