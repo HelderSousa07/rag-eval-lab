@@ -1,0 +1,118 @@
+"""Human labels for the judge calibration (PLANO section 7): `python -m rag_eval_lab.labels sample|sheet`.
+
+`sample` draws 60 judged answers at random from the run that results/baseline.json pins, splits them
+30 dev / 30 test and writes data/human_labels/labels.csv with the labels empty. `sheet` writes the
+labeling sheet: one offline HTML page, in the CSV's order, with what the generator saw and answered
+and no judge score or reason, so the labels stay blind to the judge. The sheet holds corpus text and is
+rebuilt from the CSV, the run and the local corpus, so it is gitignored.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import html
+import json
+import random
+from pathlib import Path
+
+from rag_eval_lab.contracts import LABEL_COLUMNS, GoldenCase, Label, Run, load_golden, load_labels, load_run
+from rag_eval_lab.rag import chunk_sections
+from rag_eval_lab.run import GOLDEN, ROOT, RUNS_DIR
+from rag_eval_lab.sections import load_sections
+
+BASELINE = ROOT / "results" / "baseline.json"
+LABELS = ROOT / "data" / "human_labels" / "labels.csv"
+SHEET = ROOT / "data" / "human_labels" / "sheet.html"
+SEED = 20261203
+SIZE = 60  # half dev, half test
+
+
+def pinned_run() -> Run:
+    run_id = json.loads(BASELINE.read_text(encoding="utf-8"))["run_id"]
+    return load_run(RUNS_DIR / f"{run_id}.json")
+
+
+def draw(run: Run, seed: int = SEED, size: int = SIZE) -> list[Label]:
+    """A random sample of the cases the judge scored on both correctness and faithfulness, in draw order."""
+    judged = [
+        c.id
+        for c in run.cases
+        if c.metrics.get("correctness") is not None and c.metrics.get("faithfulness") is not None
+    ]
+    rng = random.Random(seed)
+    ids = rng.sample(judged, size)
+    dev = set(rng.sample(ids, size // 2))
+    return [
+        Label(id=i, run_id=run.run_id, split="dev" if i in dev else "test", correct=None, faithful=None)
+        for i in ids
+    ]
+
+
+def write_labels(labels: list[Label], path: Path = LABELS) -> None:
+    if path.exists():  # never overwrite labels the owner may have filled in
+        raise FileExistsError(f"{path} exists; delete it first to draw a new sample")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, LABEL_COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(lb.model_dump(mode="json") | {"correct": "", "faithful": ""} for lb in labels)
+
+
+def chunk_texts(run: Run) -> dict[str, str]:
+    """chunk_id -> the text the generator saw, rebuilt by chunking the local corpus with the run's config."""
+    return {
+        c["chunk_id"]: c["text"]
+        for c in chunk_sections(load_sections(), run.config.chunk_size, run.config.chunk_overlap)
+    }
+
+
+def sheet_html(labels: list[Label], run: Run, golden: list[GoldenCase], texts: dict[str, str]) -> str:
+    cases, results = {c.id: c for c in golden}, {c.id: c for c in run.cases}
+    e = html.escape
+    parts = []
+    for n, lb in enumerate(labels, 1):
+        case, result = cases[lb.id], results[lb.id]
+        excerpts = "".join(
+            f"<h4>[{i}] {e(ch.doc)}#{e(ch.heading)}</h4><pre>{e(texts[ch.chunk_id])}</pre>"
+            for i, ch in enumerate(result.retrieved, 1)
+        )
+        parts.append(
+            f'<section id="{e(lb.id)}"><h2>{n}. {e(lb.id)} &middot; {lb.split} &middot; {e(case.type)}</h2>'
+            f"<h3>Question</h3><p class=q>{e(case.question)}</p>"
+            f"<h3>Expected answer</h3><pre>{e(case.expected_answer)}</pre>"
+            f"<details open><summary>Excerpts the generator saw ({len(result.retrieved)})</summary>{excerpts}"
+            f"</details><h3>Answer</h3><pre class=a>{e(result.answer)}</pre></section>"
+        )
+    return (
+        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Labeling sheet</title><style>'
+        "body{font-family:system-ui,sans-serif;max-width:60rem;margin:auto;padding:1rem;line-height:1.4}"
+        "section{border-top:2px solid #888;margin-top:2rem}pre{white-space:pre-wrap;background:#f4f4f4;"
+        "padding:.5rem}pre.a{background:#eef4ff}.q{font-size:1.15em;font-weight:600}</style></head><body>"
+        f"<h1>Labeling sheet: {len(labels)} answers from run {e(run.run_id)}</h1>"
+        "<p>For each answer, fill <code>correct</code> and <code>faithful</code> with <code>pass</code> or "
+        "<code>fail</code> in <code>data/human_labels/labels.csv</code> (same order as this page). "
+        "<b>correct</b>: the answer agrees with the expected answer on its key points. <b>faithful</b>: "
+        "every claim in the answer is backed by the excerpts. Judge scores are left out on purpose.</p>"
+        + "".join(parts)
+        + "</body></html>"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="python -m rag_eval_lab.labels")
+    parser.add_argument("command", choices=["sample", "sheet"])
+    command = parser.parse_args().command
+    if command == "sample":
+        labels = draw(pinned_run())
+        write_labels(labels)
+        print(f"{LABELS}: {len(labels)} rows")
+    labels = load_labels(LABELS)
+    (run_id,) = {lb.run_id for lb in labels}
+    run = load_run(RUNS_DIR / f"{run_id}.json")
+    SHEET.write_text(sheet_html(labels, run, load_golden(GOLDEN), chunk_texts(run)), encoding="utf-8")
+    print(f"{SHEET}: {len(labels)} answers")
+
+
+if __name__ == "__main__":
+    main()
