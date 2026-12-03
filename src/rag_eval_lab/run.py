@@ -269,6 +269,7 @@ def aggregate(cases: list[GoldenCase], results: list[CaseResult]) -> dict[str, d
         unanswerable = [r for r in rows if types[r.id] == "unanswerable"]
         agg["correct_refusal_rate"] = _mean([r.metrics["refused"] for r in unanswerable])
         agg["false_refusal_rate"] = _mean([r.metrics["refused"] for r in answerable])
+        # failed judge metric slots / (6 x answerable cases); None when the group has no answerable case
         agg["judge_failure_rate"] = _mean(
             [float(r.metrics[k] is None) for r in answerable for k in JUDGE_METRICS]
         )
