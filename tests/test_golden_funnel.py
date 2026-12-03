@@ -228,6 +228,22 @@ def test_review_sample_is_stratified_and_reproducible():
     assert [r.split(",")[:2] for r in rows[1:]] == [[c.id, c.type] for c in sample]
 
 
+def test_golden_v1_keeps_the_review_and_the_mix():
+    cases = load_golden(gf.GOLDEN / "filtered_v1.jsonl")
+    decisions = gf.read_decisions(gf.GOLDEN / "review" / "sample_v1.csv")
+    golden = gf.build_golden(cases, decisions)
+    assert [c.model_dump() for c in load_golden(gf.GOLDEN / "golden_v1.jsonl")] == [
+        c.model_dump() for c in golden
+    ]  # the committed golden is this build
+    assert {t: sum(c.type == t for c in golden) for t in PLAN} == gf.GOLDEN_MIX
+    accepted = {i for i, r in decisions.items() if r["decision"] == "accept"}
+    assert {c.id for c in golden if c.review.reviewer == "owner"} == accepted
+    assert not {c.id for c in golden} & (set(gf.KNOWN_BAD) | set(decisions) - accepted)
+    rejected = {i: {**r, "decision": "reject"} if i.startswith("fact") else r for i, r in decisions.items()}
+    with pytest.raises(ValueError, match="batch rejected"):  # 0% factual weighs 234/402: 41.8% overall
+        gf.build_golden(cases, rejected)
+
+
 def test_fenced_text_keeps_its_own_code_fences_inside():
     block = gf.fenced("before\n```python\nx = 1\n```\nafter")
     assert block.startswith("````text\n") and block.endswith("\n````")

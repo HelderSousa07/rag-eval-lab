@@ -1,5 +1,5 @@
-"""Golden-dataset funnel, steps 1 to 3 (PLANO.md, section 6): generate candidates, filter, deduplicate,
-draw the human review sample.
+"""Golden-dataset funnel, steps 1 to 5 (PLANO.md, section 6): generate candidates, filter, deduplicate,
+draw the human review sample, decide the batch and build golden v1.
 
 Usage, one GPU phase at a time (each is resumable: work is cached in .cache/golden_funnel/):
     uv run python -m rag_eval_lab.golden_funnel generate   # generator_model (qwen3:8b)
@@ -7,6 +7,7 @@ Usage, one GPU phase at a time (each is resumable: work is cached in .cache/gold
     uv run python -m rag_eval_lab.golden_funnel judge      # judge_model (gemma4:e4b)
     uv run python -m rag_eval_lab.golden_funnel finalize   # CPU: cut, dedup, write data/golden/*_v1.*
     uv run python -m rag_eval_lab.golden_funnel sample     # CPU: data/golden/review/sample_v1.{md,csv}
+    uv run python -m rag_eval_lab.golden_funnel golden     # CPU: batch decision, data/golden/golden_v1.jsonl
 
 Every cached record carries a hash of what produced it (plan entry, text, judge prompt); a record whose
 hash no longer matches is redone, so a resumed run never mixes plans or shows stale evidence.
@@ -17,6 +18,7 @@ DeepEval templates are English-only, and one generation path keeps them comparab
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import random
@@ -29,7 +31,7 @@ import numpy as np
 import ollama
 from pydantic import BaseModel, ValidationError
 
-from rag_eval_lab.contracts import FilterScores, GoldenCase, load_config, load_golden
+from rag_eval_lab.contracts import FilterScores, GoldenCase, Review, load_config, load_golden
 from rag_eval_lab.corpus import FASTAPI_COMMIT
 from rag_eval_lab.sections import DocSection, load_sections
 
@@ -939,9 +941,75 @@ def write_sample(sections: list[DocSection]) -> list[GoldenCase]:
     review = GOLDEN / "review"
     review.mkdir(exist_ok=True)
     (review / "sample_v1.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    csv = "id,type,decision,notes\n" + "".join(f"{c.id},{c.type},,\n" for c in sample)
-    (review / "sample_v1.csv").write_text(csv, encoding="utf-8")
+    rows = "id,type,decision,notes\n" + "".join(f"{c.id},{c.type},,\n" for c in sample)
+    (review / "sample_v1.csv").write_text(rows, encoding="utf-8")
     return sample
+
+
+# --- steps 4 and 5: batch decision and golden v1 (CPU) ----------------------
+
+GOLDEN_MIX = {"factual": 70, "multi_hop": 21, "cross_lingual": 28, "unanswerable": 21}  # 140 at 50/15/20/15
+# Judge misses found by the cross-review of PR #4; the sample draw left them out, so they stay out unreviewed.
+KNOWN_BAD = {
+    "unans-0030": "the docs answer it",
+    "mhop-0119": "expected answer is wrong",
+    "mhop-0140": "expected answer is wrong",
+}
+
+
+def read_decisions(path: Path) -> dict[str, dict]:
+    """The owner's sample_v1.csv, keyed by id; every row must be decided."""
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = {r["id"]: {k: v.strip() for k, v in r.items()} for r in csv.DictReader(f)}
+    undecided = sorted(i for i, r in rows.items() if r["decision"] not in ("accept", "reject"))
+    if undecided:
+        raise ValueError(f"{path.name}: decision must be accept or reject: {undecided}")
+    return rows
+
+
+def acceptance(cases: list[GoldenCase], decisions: dict[str, dict]) -> tuple[dict[str, float], float]:
+    """PLANO section 6, step 4: accepted share per type, and overall weighted by each type's pool share."""
+    kind = {c.id: c.type for c in cases}
+    per_type = {}
+    for t in PLAN:
+        decided = [r["decision"] for i, r in decisions.items() if kind[i] == t]
+        per_type[t] = decided.count("accept") / len(decided)
+    overall = sum(per_type[t] * list(kind.values()).count(t) for t in PLAN) / len(cases)
+    return per_type, overall
+
+
+def build_golden(cases: list[GoldenCase], decisions: dict[str, dict], seed: int = SEED) -> list[GoldenCase]:
+    """PLANO section 6, step 5: the accepted sample cases plus a seeded draw of unreviewed ones, per type."""
+    _, overall = acceptance(cases, decisions)
+    if overall < ACCEPT_THRESHOLD:
+        raise ValueError(f"batch rejected ({overall:.1%} < {ACCEPT_THRESHOLD:.0%}): adjust the funnel, rerun")
+    batch = Review(status="accepted", notes="batch approved by the sample_v1 review; not reviewed one by one")
+    rng = random.Random(seed)
+    out = []
+    for t, n in GOLDEN_MIX.items():
+        pool = sorted((c for c in cases if c.type == t), key=lambda c: c.id)
+        picked = []
+        for c in pool:
+            r = decisions.get(c.id)
+            if r and r["decision"] == "accept":
+                review = Review(status="accepted", reviewer="owner", notes=r["notes"] or None)
+                picked.append(c.model_copy(update={"review": review}))
+        rest = [c for c in pool if c.id not in decisions and c.id not in KNOWN_BAD]
+        picked += [c.model_copy(update={"review": batch}) for c in rng.sample(rest, n - len(picked))]
+        out += sorted(picked, key=lambda c: c.id)
+    return out
+
+
+def write_golden() -> dict:
+    cases = load_golden(GOLDEN / "filtered_v1.jsonl")
+    decisions = read_decisions(GOLDEN / "review" / "sample_v1.csv")
+    per_type, overall = acceptance(cases, decisions)
+    golden = build_golden(cases, decisions)
+    write_jsonl(GOLDEN / "golden_v1.jsonl", golden)
+    return {
+        "acceptance": {**{t: round(a, 3) for t, a in per_type.items()}, "weighted": round(overall, 3)},
+        "golden_v1": {t: sum(c.type == t for c in golden) for t in GOLDEN_MIX} | {"total": len(golden)},
+    }
 
 
 if __name__ == "__main__":
@@ -957,5 +1025,7 @@ if __name__ == "__main__":
         print(json.dumps(finalize(secs)["stages"], indent=2))
     elif phase == "sample":
         print(" ".join(c.id for c in write_sample(secs)))
+    elif phase == "golden":
+        print(json.dumps(write_golden(), indent=2))
     else:
         sys.exit(__doc__)
