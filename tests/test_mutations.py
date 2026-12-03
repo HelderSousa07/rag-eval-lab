@@ -42,6 +42,7 @@ def test_mutations_change_the_actual_runner_inputs_and_write_runs(tmp_path, monk
     monkeypatch.setattr(rag, "QDRANT_DIR", tmp_path / "index")
     monkeypatch.setattr(run, "CACHE_DIR", tmp_path / "cache")
     monkeypatch.setattr(run, "RUNS_DIR", tmp_path / "runs")
+    monkeypatch.setattr(mutations, "OUTPUT_DIR", tmp_path / "mutations")
 
     def retrieve(question, config, *, path=None):
         case = by_question[question]
@@ -120,7 +121,7 @@ def test_mutations_change_the_actual_runner_inputs_and_write_runs(tmp_path, monk
     assert "Use only the excerpts" in rag.PROMPTS["v1"]
 
     for name, row in rows.items():
-        saved = load_run(run.RUNS_DIR / f"{row['run_id']}.json")
+        saved = load_run(mutations.OUTPUT_DIR / "runs" / f"{row['run_id']}.json")
         assert saved.run_id.endswith(f"-{name}")
         assert len(saved.cases) == (140 if name in {"top-k-1", "retrieval-off", "english-embedding"} else 40)
         if name in {"top-k-1", "retrieval-off", "english-embedding"}:
@@ -132,6 +133,7 @@ def test_mutations_change_the_actual_runner_inputs_and_write_runs(tmp_path, monk
             assert all(not case.retrieved for case in saved.cases)
         assert row["detected"]
 
-    mutations.write_summary(result, tmp_path / "mutations")
+    assert not run.RUNS_DIR.exists()
+    mutations.write_summary(result, mutations.OUTPUT_DIR)
     assert (tmp_path / "mutations/mutations_v1.json").is_file()
     assert "shuffled-context" in (tmp_path / "mutations/mutations_v1.md").read_text(encoding="utf-8")

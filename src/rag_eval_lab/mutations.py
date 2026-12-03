@@ -153,7 +153,7 @@ def evaluate(baseline: Run, cases: list[GoldenCase]) -> dict:
 
         mutated = run.build_run(config, selected, retrieved, generations, judged)
         mutated.run_id += f"-{mutation.name}"
-        print(run.write_run(mutated), flush=True)
+        print(run.write_run(mutated, output_dir=OUTPUT_DIR / "runs"), flush=True)
 
         baseline_key = mutation.metric if uses_judge else f"{mutation.metric}@{base.top_k}"
         mutated_key = mutation.metric if uses_judge else f"{mutation.metric}@{config.top_k}"

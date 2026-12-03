@@ -321,9 +321,10 @@ def build_run(
     )
 
 
-def write_run(run: Run) -> Path:
-    RUNS_DIR.mkdir(parents=True, exist_ok=True)
-    path = RUNS_DIR / f"{run.run_id}.json"
+def write_run(run: Run, *, output_dir: Path | None = None) -> Path:
+    output_dir = RUNS_DIR if output_dir is None else output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
+    path = output_dir / f"{run.run_id}.json"
     path.write_text(run.model_dump_json(indent=2), encoding="utf-8")
     load_run(path)  # what was written must load back as a contract Run
     return path
