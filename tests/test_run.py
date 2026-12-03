@@ -5,7 +5,7 @@ import pytest
 
 from rag_eval_lab import run as runner
 from rag_eval_lab.contracts import GoldenCase, RetrievedChunk, load_config, load_golden, load_run
-from rag_eval_lab.rag import REFUSAL, close_clients
+from rag_eval_lab.rag import GENERATION, REFUSAL, close_clients
 
 BASELINE = load_config(Path(__file__).parents[1] / "configs" / "baseline.yaml")
 REVIEW = {"status": "accepted"}
@@ -49,7 +49,7 @@ def fake_retrieve(question, config):
     ]
 
 
-def fake_generate(question, contexts, config):
+def fake_generate(question, contexts, config, settings):
     # the pt case is falsely refused with the English sentence inside a longer reply
     return f"Sorry. {REFUSAL['en']}" if question.startswith(("Como", "Does")) else "Default it to None."
 
@@ -60,10 +60,13 @@ def tmp_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "RUNS_DIR", tmp_path / "runs")
 
 
+IDENTITY = {name: {"judge": "fake"} for name in runner.JUDGE_METRICS}
+
+
 def run_with(judge, generate=fake_generate):
     retrieved = runner.retrieve_all(CASES, BASELINE, fake_retrieve)
     generations = runner.generate_all(CASES, retrieved, BASELINE, generate)
-    judged = runner.judge_all(CASES, retrieved, generations, BASELINE, judge)
+    judged = runner.judge_all(CASES, retrieved, generations, BASELINE, judge, IDENTITY)
     return runner.build_run(BASELINE, CASES, retrieved, generations, judged)
 
 
@@ -120,16 +123,55 @@ def test_rerun_resumes_from_cache_but_retries_failed_judgments():
         second_calls.append(name)
         return 1.0, "ok"
 
-    def no_generate(*args):
-        raise AssertionError("answers should come from the cache")
+    generated = []
 
-    first = run_with(failing_judge)
+    def generate(*args):
+        generated.append(args[0])
+        return fake_generate(*args)
+
+    first = run_with(failing_judge, generate)
     time.sleep(0.01)
-    second = run_with(judge, generate=no_generate)
+    second = run_with(judge, generate)
+    assert len(generated) == len(CASES)  # the second run took every answer from the cache
     assert second_calls == ["faithfulness", "faithfulness"]  # only what failed, for the 2 answerable cases
     assert second.aggregates["all"]["judge_failure_rate"] == 0.0
     assert first.run_id != second.run_id
     assert [c.answer for c in first.cases] == [c.answer for c in second.cases]
+
+
+def test_generation_cache_is_keyed_by_config_and_settings():
+    calls = []
+
+    def generate(question, contexts, config, settings):
+        calls.append((config.chunk_size, settings["options"]["temperature"]))
+        return "Default it to None."
+
+    retrieved = runner.retrieve_all(CASES[:1], BASELINE, fake_retrieve)
+    hot = {"think": False, "options": {"temperature": 1.5}}
+    bigger = BASELINE.model_copy(update={"chunk_size": 2000})
+    for config, settings in [
+        (BASELINE, GENERATION),
+        (BASELINE, GENERATION),
+        (BASELINE, hot),
+        (bigger, GENERATION),
+    ]:
+        runner.generate_all(CASES[:1], retrieved, config, generate, settings)
+    assert calls == [(1000, 0), (1000, 1.5), (2000, 0)]  # the repeat came from the cache
+
+
+def test_judge_cache_is_keyed_by_judge_identity():
+    calls = []
+
+    def judge(name, test_case):
+        calls.append(name)
+        return 1.0, "ok"
+
+    retrieved = runner.retrieve_all(CASES[:1], BASELINE, fake_retrieve)
+    generations = runner.generate_all(CASES[:1], retrieved, BASELINE, fake_generate)
+    thinking = IDENTITY | {"faithfulness": {"judge": "fake", "think": True}}
+    for identity in (IDENTITY, IDENTITY, thinking):
+        runner.judge_all(CASES[:1], retrieved, generations, BASELINE, judge, identity)
+    assert calls == [*runner.JUDGE_METRICS, "faithfulness"]
 
 
 @pytest.mark.llm
@@ -148,7 +190,7 @@ def test_smoke_on_five_cases():
     generations = runner.generate_all(cases, retrieved, BASELINE)
     generate_s = time.perf_counter() - start
     start = time.perf_counter()
-    judged = runner.judge_all(cases, retrieved, generations, BASELINE, runner.deepeval_judge(BASELINE))
+    judged = runner.judge_all(cases, retrieved, generations, BASELINE, *runner.deepeval_judge(BASELINE))
     judge_s = time.perf_counter() - start
     run = runner.build_run(BASELINE, cases, retrieved, generations, judged)
     load_run(runner.write_run(run))

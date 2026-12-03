@@ -186,12 +186,18 @@ def build_messages(
     ]
 
 
-def generate(question: str, contexts: list[tuple[RetrievedChunk, str]], config: RagConfig) -> str:
+# Generation settings that RagConfig does not hold; the eval runner keys its answer cache on them.
+# think=False: qwen3 would otherwise spend seconds on a hidden reasoning trace.
+GENERATION = {"think": False, "options": {"temperature": 0}}
+
+
+def generate(
+    question: str, contexts: list[tuple[RetrievedChunk, str]], config: RagConfig, settings: dict = GENERATION
+) -> str:
     reply = ollama.chat(
         model=config.generator_model,
         messages=build_messages(question, contexts, config.prompt_version),
-        think=False,  # qwen3 would otherwise spend seconds on a hidden reasoning trace
-        options={"temperature": 0},
+        **settings,
     )
     return reply.message.content.strip()
 

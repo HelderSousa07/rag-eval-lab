@@ -38,7 +38,7 @@ from rag_eval_lab.contracts import (
     load_golden,
     load_run,
 )
-from rag_eval_lab.rag import REFUSAL, build_messages, close_clients, generate, retrieve
+from rag_eval_lab.rag import GENERATION, REFUSAL, build_messages, close_clients, generate, retrieve
 from rag_eval_lab.retrieval_metrics import retrieval_metrics
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,6 +55,7 @@ JUDGE_METRICS = (
     "correctness",
 )
 JUDGE_TRIES = 3
+JUDGE_THINK = False  # gemma4 thinks by default; off is ~3x faster per case (owner to confirm)
 # Fixed steps: GEval would otherwise ask the judge to write its own steps, which may differ between runs.
 CORRECTNESS_STEPS = [
     "Compare the facts in the actual output with the expected output; contradicting it is a serious error.",
@@ -74,7 +75,9 @@ def is_refusal(text: str) -> bool:
 
 
 def _cached(kind: str, key: list, compute: Callable[[], dict]) -> dict:
-    digest = hashlib.sha256(json.dumps(key, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    digest = hashlib.sha256(
+        json.dumps(key, sort_keys=True, ensure_ascii=False, default=str).encode()
+    ).hexdigest()
     path = CACHE_DIR / kind / f"{digest}.json"
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
@@ -101,21 +104,26 @@ def generate_all(
     cases: list[GoldenCase],
     retrieved: dict[str, tuple[Contexts, float]],
     config: RagConfig,
-    generate_fn: Callable[[str, Contexts, RagConfig], str] = generate,
+    generate_fn: Callable[[str, Contexts, RagConfig, dict], str] = generate,
+    settings: dict = GENERATION,
 ) -> dict[str, dict]:
-    """Case id -> {"answer", "ms"}."""
+    """Case id -> {"answer", "ms"}. `settings`: generation options outside RagConfig (think, temperature)."""
     out = {}
     for n, c in enumerate(cases, 1):
         contexts = retrieved[c.id][0]
 
         def compute(c=c, contexts=contexts) -> dict:
             start = time.perf_counter()
-            text = generate_fn(c.question, contexts, config)
+            text = generate_fn(c.question, contexts, config, settings)
             return {"answer": text, "ms": (time.perf_counter() - start) * 1000}
 
-        # shortcut: the key ignores generate_fn's own settings (temperature 0 in rag.generate);
-        # a generator that changes them must add them to the key
-        key = [config.generator_model, build_messages(c.question, contexts, config.prompt_version)]
+        # the messages carry the prompt, the question and the retrieved texts
+        key = [
+            config_hash(config),
+            settings,
+            f"{generate_fn.__module__}.{generate_fn.__qualname__}",
+            build_messages(c.question, contexts, config.prompt_version),
+        ]
         out[c.id] = _cached("generations", key, compute)
         print(f"generated {n}/{len(cases)}", file=sys.stderr)
     return out
@@ -127,8 +135,13 @@ def judge_all(
     generations: dict[str, dict],
     config: RagConfig,
     judge_fn: Judge,
+    judge_identity: dict[str, dict],
 ) -> dict[str, tuple[dict[str, float | None], dict[str, str]]]:
-    """Case id -> (judge metrics, judge reasons). Unanswerable cases are scored by `refused` only."""
+    """Case id -> (judge metrics, judge reasons). Unanswerable cases are scored by `refused` only.
+
+    `judge_identity` maps each metric to everything that produced its scores (model, settings, metric
+    prompt and parameters); it keys the judgment cache together with the test case.
+    """
     out = {}
     for n, c in enumerate(cases, 1):
         scores: dict[str, float | None] = dict.fromkeys(JUDGE_METRICS)
@@ -141,16 +154,14 @@ def judge_all(
                 retrieval_context=[text for _, text in retrieved[c.id][0]],
             )
             for name in JUDGE_METRICS:
-                steps = CORRECTNESS_STEPS if name == "correctness" else None
                 key = [
-                    deepeval.__version__,
-                    config.judge_model,
                     name,
-                    steps,
+                    judge_identity[name],
                     test_case.input,
                     test_case.actual_output,
+                    test_case.expected_output,
+                    test_case.retrieval_context,
                 ]
-                key += [test_case.expected_output, test_case.retrieval_context]
 
                 def compute(name=name, test_case=test_case) -> dict:
                     score, reason = judge_fn(name, test_case)
@@ -171,7 +182,8 @@ def judge_all(
     return out
 
 
-def deepeval_judge(config: RagConfig) -> Judge:
+def deepeval_judge(config: RagConfig) -> tuple[Judge, dict[str, dict]]:
+    """The judge and its identity per metric (see judge_all)."""
     from deepeval.metrics import (
         AnswerRelevancyMetric,
         ContextualPrecisionMetric,
@@ -187,7 +199,7 @@ def deepeval_judge(config: RagConfig) -> Judge:
         # DeepEval never passes `think`, and gemma4 thinks by default: about 6x the tokens per call
         def load_model(self, async_mode: bool = False):
             client = super().load_model(async_mode)
-            client.chat = functools.partial(client.chat, think=False)
+            client.chat = functools.partial(client.chat, think=JUDGE_THINK)
             return client
 
     # OllamaModel sends the metric's pydantic schema as Ollama's `format`, so replies are constrained JSON
@@ -216,7 +228,26 @@ def deepeval_judge(config: RagConfig) -> Judge:
         metric.measure(test_case, _show_indicator=False)
         return metric.score, metric.reason
 
-    return judge
+    settings = {
+        "deepeval": deepeval.__version__,  # pins the metric prompt templates
+        "model": config.judge_model,
+        "think": JUDGE_THINK,
+        "temperature": model.temperature,
+        "generation_kwargs": model.generation_kwargs,
+    }
+    identity = {
+        name: settings
+        | {
+            "metric": type(m).__qualname__,
+            "template": m.evaluation_template.__qualname__,
+            # the metric's parameters, read before any measure() adds per-call state
+            "params": {
+                k: v for k, v in vars(m).items() if isinstance(v, str | int | float | bool | list | None)
+            },
+        }
+        for name, m in metrics.items()
+    }
+    return judge, identity
 
 
 def _mean(values: list[float | None]) -> float | None:
@@ -305,7 +336,7 @@ def main() -> None:
     generations = generate_all(cases, retrieved, config)
     generate_s = time.perf_counter() - start
     start = time.perf_counter()
-    judged = judge_all(cases, retrieved, generations, config, deepeval_judge(config))
+    judged = judge_all(cases, retrieved, generations, config, *deepeval_judge(config))
     judge_s = time.perf_counter() - start
 
     run = build_run(config, cases, retrieved, generations, judged)
