@@ -1,10 +1,12 @@
-"""Golden-dataset funnel, steps 1 and 2 (PLANO.md, section 6): generate candidates, filter, deduplicate.
+"""Golden-dataset funnel, steps 1 to 3 (PLANO.md, section 6): generate candidates, filter, deduplicate,
+draw the human review sample.
 
 Usage, one GPU phase at a time (each is resumable: work is cached in .cache/golden_funnel/):
     uv run python -m rag_eval_lab.golden_funnel generate   # generator_model (qwen3:8b)
     uv run python -m rag_eval_lab.golden_funnel embed      # embedding_model (bge-m3)
     uv run python -m rag_eval_lab.golden_funnel judge      # judge_model (gemma4:e4b)
     uv run python -m rag_eval_lab.golden_funnel finalize   # CPU: cut, dedup, write data/golden/*_v1.*
+    uv run python -m rag_eval_lab.golden_funnel sample     # CPU: data/golden/review/sample_v1.{md,csv}
 
 Every cached record carries a hash of what produced it (plan entry, text, judge prompt); a record whose
 hash no longer matches is redone, so a resumed run never mixes plans or shows stale evidence.
@@ -810,6 +812,138 @@ def finalize(sections: list[DocSection]) -> dict:
     return funnel
 
 
+# --- step 3: the human review sample (CPU) ----------------------------------
+
+SAMPLE_PER_TYPE = 10
+ACCEPT_THRESHOLD = 0.85
+
+
+def draw_sample(
+    cases: list[GoldenCase], per_type: int = SAMPLE_PER_TYPE, seed: int = SEED
+) -> list[GoldenCase]:
+    """PLANO section 6, step 3: per_type cases of each type, simple random within each stratum."""
+    rng = random.Random(seed)
+    out = []
+    for t in PLAN:
+        pool = sorted((c for c in cases if c.type == t), key=lambda c: c.id)
+        out += sorted(rng.sample(pool, per_type), key=lambda c: c.id)
+    return out
+
+
+def fenced(text: str) -> str:
+    """text in a code fence longer than any backtick run inside it, so its own fences and headings stay
+    inside the block."""
+    run = max((len(m) for m in re.findall(r"`+", text)), default=0)
+    fence = "`" * max(3, run + 1)
+    return f"{fence}text\n{text}\n{fence}"
+
+
+def write_sample(sections: list[DocSection]) -> list[GoldenCase]:
+    by_key = {section_key(s): s for s in sections}
+    cases = load_golden(GOLDEN / "filtered_v1.jsonl")
+    check = json.loads((GOLDEN / "unanswerable_check_v1.json").read_text(encoding="utf-8"))
+    borderline = set(
+        json.loads((GOLDEN / "funnel_v1.json").read_text(encoding="utf-8"))["unanswerable_borderline"]
+    )
+    pool = {t: sum(c.type == t for c in cases) for t in PLAN}
+    sample = draw_sample(cases)
+
+    def text(sec: dict) -> str:
+        return section_text(by_key[f"{sec['doc']}#{sec['heading']}"])
+
+    shares = " + ".join(f"{pool[t]}/{len(cases)} × acc({t})" for t in PLAN)
+    lines = [
+        "# Golden dataset v1: human review sample",
+        "",
+        f"PLANO section 6, step 3. {len(sample)} cases drawn from `data/golden/filtered_v1.jsonl` "
+        f"({len(cases)} cases), {SAMPLE_PER_TYPE} per type, simple random within each type with seed "
+        f"{SEED} (`uv run python -m rag_eval_lab.golden_funnel sample`). No case was picked by hand.",
+        "",
+        "| type | pool | sampled |",
+        "|---|---|---|",
+        *(f"| {t} | {pool[t]} | {SAMPLE_PER_TYPE} |" for t in PLAN),
+        f"| total | {len(cases)} | {len(sample)} |",
+        "",
+        "## How to review",
+        "",
+        "Record `accept` or `reject` for each case in `sample_v1.csv` (column `decision`; `notes` is "
+        "free text).",
+        "Accept a case only if all of these hold:",
+        "",
+        "- **Grounded:** the question can be answered from the listed sections alone (their full text is "
+        "shown below each case).",
+        "- **Self-contained:** the question makes sense without any other context.",
+        "- **Realistic:** a developer would ask it.",
+        "- **Expected answer:** correct and complete, and supported by the listed sections.",
+        "- **multi_hop:** the question needs every listed section; one section alone is not enough.",
+        "- **unanswerable:** the corpus does not answer it. The nearest sections the corpus check looked at "
+        "are shown, but the docs may answer it elsewhere; reject if you know they do.",
+        "",
+        "## Batch decision (PLANO section 6, step 4)",
+        "",
+        "- Acceptance per type: acc(type) = accepted / 10.",
+        f"- Overall acceptance, weighted by each type's share of the pool: {shares}.",
+        f"- The batch is approved if the overall acceptance is ≥ {ACCEPT_THRESHOLD:.0%}; the rejected sample "
+        "cases then leave the set. Below that, the generator or the filter is adjusted and the funnel "
+        "repeated.",
+        "",
+        "For unanswerable cases the filter score `grounded` is inverted: 5 means the blind judge found that "
+        "the docs do not answer the question.",
+        "",
+        "Borderline unanswerable cases (the blind corpus check scored them 3 of 5) are marked "
+        "**borderline**.",
+    ]
+    for c in sample:
+        s = c.filter_scores
+        lines += [
+            "",
+            "---",
+            "",
+            f"## {c.id}" + (" (borderline)" if c.id in borderline else ""),
+            "",
+            f"- **type:** {c.type}  ",
+            f"- **language:** {c.language}  ",
+            f"- **filter scores:** grounded {s.grounded}, self_contained {s.self_contained}, "
+            f"realistic {s.realistic}",
+            "",
+            f"**Question:** {c.question}",
+            "",
+            f"**Expected answer:** {c.expected_answer}",
+        ]
+        for sec in c.relevant_sections:
+            lines += [
+                "",
+                f"**Relevant section:** `{sec.doc}#{sec.heading}`",
+                "",
+                fenced(text(sec.model_dump())),
+            ]
+        if c.type == "unanswerable":
+            u = check[c.id]
+            lines += [
+                "",
+                f"**Corpus check:** blind judge score {u['docs_answer_score']} of 5 that the docs answer it "
+                f"(raw {u['docs_answer_score_raw']}); verdict: {u['verdict']}. "
+                f"Judge's reason: {u['judge_reason']}",
+                "",
+                "Nearest sections the check looked at (dense top 5, then lexical top 5; overlaps once):",
+            ]
+            for sec in u["nearest_sections"]:
+                lines += [
+                    "",
+                    f"<details><summary><code>{sec['doc']}#{sec['heading']}</code></summary>",
+                    "",
+                    fenced(text(sec)),
+                    "",
+                    "</details>",
+                ]
+    review = GOLDEN / "review"
+    review.mkdir(exist_ok=True)
+    (review / "sample_v1.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    csv = "id,type,decision,notes\n" + "".join(f"{c.id},{c.type},,\n" for c in sample)
+    (review / "sample_v1.csv").write_text(csv, encoding="utf-8")
+    return sample
+
+
 if __name__ == "__main__":
     phase = sys.argv[1] if len(sys.argv) > 1 else ""
     secs = load_sections()
@@ -821,5 +955,7 @@ if __name__ == "__main__":
         judge_phase(secs)
     elif phase == "finalize":
         print(json.dumps(finalize(secs)["stages"], indent=2))
+    elif phase == "sample":
+        print(" ".join(c.id for c in write_sample(secs)))
     else:
         sys.exit(__doc__)
