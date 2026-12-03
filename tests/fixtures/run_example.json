@@ -1,0 +1,287 @@
+{
+  "run_id": "example-baseline",
+  "config_hash": "21beb7875a2d",
+  "config": {
+    "chunk_size": 1000,
+    "chunk_overlap": 150,
+    "embedding_model": "bge-m3",
+    "top_k": 5,
+    "hybrid": false,
+    "generator_model": "qwen3:8b",
+    "judge_model": "gemma4:e4b",
+    "prompt_version": "v1"
+  },
+  "created_at": "2026-01-01T00:00:00Z",
+  "cases": [
+    {
+      "id": "fact-0002",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "check-it",
+          "chunk_id": "example-1",
+          "score": 0.9
+        }
+      ],
+      "answer": "Open the interactive docs to check the API.",
+      "latency_ms": 100,
+      "metrics": {
+        "hit@5": 1,
+        "recall@5": 1,
+        "mrr@5": 1,
+        "ndcg@5": 1,
+        "refused": 0,
+        "contextual_precision": 1,
+        "contextual_recall": 1,
+        "contextual_relevancy": 0.9,
+        "faithfulness": 0.9,
+        "answer_relevancy": 0.9,
+        "correctness": 0.9
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "fact-0007",
+      "retrieved": [
+        {
+          "doc": "deployment/concepts.md",
+          "heading": "examples-of-previous-steps-strategies",
+          "chunk_id": "example-2",
+          "score": 0.9
+        }
+      ],
+      "answer": "Run the previous steps in every worker.",
+      "latency_ms": 100,
+      "metrics": {
+        "hit@5": 1,
+        "recall@5": 1,
+        "mrr@5": 1,
+        "ndcg@5": 1,
+        "refused": 0,
+        "contextual_precision": 1,
+        "contextual_recall": 1,
+        "contextual_relevancy": 0.8,
+        "faithfulness": 0.2,
+        "answer_relevancy": 0.7,
+        "correctness": 0.4
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0009",
+      "retrieved": [],
+      "answer": "The context does not cover this.",
+      "latency_ms": 100,
+      "metrics": {
+        "hit@5": 0,
+        "recall@5": 0,
+        "mrr@5": 0,
+        "ndcg@5": 0,
+        "refused": 1,
+        "contextual_precision": 0,
+        "contextual_recall": 0,
+        "contextual_relevancy": 0,
+        "faithfulness": 0,
+        "answer_relevancy": 0.1,
+        "correctness": 0
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "mhop-0010",
+      "retrieved": [
+        {
+          "doc": "advanced/settings.md",
+          "heading": "reading-a-env-file",
+          "chunk_id": "example-4",
+          "score": 0.9
+        }
+      ],
+      "answer": "Read the settings from an env file.",
+      "latency_ms": 100,
+      "metrics": {
+        "hit@5": 1,
+        "recall@5": 0.5,
+        "mrr@5": 1,
+        "ndcg@5": 0.6131471927654584,
+        "refused": 0,
+        "contextual_precision": 1,
+        "contextual_recall": 0.5,
+        "contextual_relevancy": 0.8,
+        "faithfulness": 0.7,
+        "answer_relevancy": 0.8,
+        "correctness": 0.5
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0003",
+      "retrieved": [],
+      "answer": "Use qualquer banco sem configurar uma URL.",
+      "latency_ms": 100,
+      "metrics": {
+        "hit@5": 0,
+        "recall@5": 0,
+        "mrr@5": 0,
+        "ndcg@5": 0,
+        "refused": 0,
+        "contextual_precision": 0,
+        "contextual_recall": 0,
+        "contextual_relevancy": 0,
+        "faithfulness": 0.2,
+        "answer_relevancy": 0.6,
+        "correctness": 0.3
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "xl-0005",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "early-exit-and-scope",
+          "chunk_id": "example-6",
+          "score": 0.9
+        }
+      ],
+      "answer": "O escopo controla o momento da limpeza.",
+      "latency_ms": 100,
+      "metrics": {
+        "hit@5": 1,
+        "recall@5": 1,
+        "mrr@5": 1,
+        "ndcg@5": 1,
+        "refused": 0,
+        "contextual_precision": 1,
+        "contextual_recall": 1,
+        "contextual_relevancy": 0.9,
+        "faithfulness": 0.8,
+        "answer_relevancy": 0.9,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0001",
+      "retrieved": [],
+      "answer": "The FastAPI documentation does not cover this.",
+      "latency_ms": 100,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 1,
+        "contextual_precision": null,
+        "contextual_recall": null,
+        "contextual_relevancy": null,
+        "faithfulness": null,
+        "answer_relevancy": null,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    },
+    {
+      "id": "unans-0011",
+      "retrieved": [],
+      "answer": "FastAPI enables the feature automatically.",
+      "latency_ms": 100,
+      "metrics": {
+        "hit@5": null,
+        "recall@5": null,
+        "mrr@5": null,
+        "ndcg@5": null,
+        "refused": 0,
+        "contextual_precision": null,
+        "contextual_recall": null,
+        "contextual_relevancy": null,
+        "faithfulness": null,
+        "answer_relevancy": null,
+        "correctness": null
+      },
+      "judge_reasons": {}
+    }
+  ],
+  "aggregates": {
+    "all": {
+      "hit@5": 0.6666666666666666,
+      "recall@5": 0.5833333333333334,
+      "mrr@5": 0.6666666666666666,
+      "ndcg@5": 0.6021911987942431,
+      "refused": 0.25,
+      "contextual_precision": 0.6666666666666666,
+      "contextual_recall": 0.5833333333333334,
+      "contextual_relevancy": 0.5666666666666668,
+      "faithfulness": 0.4666666666666666,
+      "answer_relevancy": 0.6666666666666666,
+      "correctness": 0.42000000000000004,
+      "correct_refusal_rate": 0.5,
+      "false_refusal_rate": 0.16666666666666666,
+      "judge_failure_rate": 0.027777777777777776
+    },
+    "factual": {
+      "hit@5": 1.0,
+      "recall@5": 1.0,
+      "mrr@5": 1.0,
+      "ndcg@5": 1.0,
+      "refused": 0.0,
+      "contextual_precision": 1.0,
+      "contextual_recall": 1.0,
+      "contextual_relevancy": 0.8500000000000001,
+      "faithfulness": 0.55,
+      "answer_relevancy": 0.8,
+      "correctness": 0.65,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0,
+      "judge_failure_rate": 0.0
+    },
+    "multi_hop": {
+      "hit@5": 0.5,
+      "recall@5": 0.25,
+      "mrr@5": 0.5,
+      "ndcg@5": 0.3065735963827292,
+      "refused": 0.5,
+      "contextual_precision": 0.5,
+      "contextual_recall": 0.25,
+      "contextual_relevancy": 0.4,
+      "faithfulness": 0.35,
+      "answer_relevancy": 0.45,
+      "correctness": 0.25,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.5,
+      "judge_failure_rate": 0.0
+    },
+    "cross_lingual": {
+      "hit@5": 0.5,
+      "recall@5": 0.5,
+      "mrr@5": 0.5,
+      "ndcg@5": 0.5,
+      "refused": 0.0,
+      "contextual_precision": 0.5,
+      "contextual_recall": 0.5,
+      "contextual_relevancy": 0.45,
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.75,
+      "correctness": 0.3,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0,
+      "judge_failure_rate": 0.08333333333333333
+    },
+    "unanswerable": {
+      "hit@5": null,
+      "recall@5": null,
+      "mrr@5": null,
+      "ndcg@5": null,
+      "refused": 0.5,
+      "contextual_precision": null,
+      "contextual_recall": null,
+      "contextual_relevancy": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "correct_refusal_rate": 0.5,
+      "false_refusal_rate": null,
+      "judge_failure_rate": null
+    }
+  }
+}
