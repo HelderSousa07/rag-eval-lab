@@ -159,14 +159,14 @@ def _golden_funnel(png_dir: Path | None) -> str:
     accepted = decisions.count("accept")
     golden_count = len(load_golden(GOLDEN / "golden_v1.jsonl"))
     counts = [stages[key]["total"] for key in ("generated", "passed_filter", "after_dedup")]
-    counts.extend((reviewed, accepted, golden_count))
+    counts.append(golden_count)
 
     fig = go.Figure(
         go.Bar(
-            y=["Generated", "Past filter", "After dedup", "Reviewed", "Accepted", "Golden v1"],
+            y=["Generated", "Past filter", "After dedup", "Golden v1"],
             x=counts,
             orientation="h",
-            marker_color=["#087a6c"] * 3 + ["#5159a7"] * 2 + ["#243b4a"],
+            marker_color=["#087a6c"] * 3 + ["#243b4a"],
             texttemplate="%{x}",
             textposition="outside",
             hoverinfo="skip",
@@ -174,16 +174,26 @@ def _golden_funnel(png_dir: Path | None) -> str:
     )
     fig.update_layout(
         height=265,
-        margin=dict(l=95, r=12, t=5, b=10),
+        margin=dict(l=95, r=12, t=5, b=40),
         xaxis=dict(visible=False, range=[0, max(counts) * 1.15]),
         yaxis=dict(autorange="reversed"),
     )
-    acceptance = _percent(accepted / reviewed if reviewed else None)
+    acceptance = f"{accepted / reviewed:.0%}" if reviewed else "—"
+    fig.add_annotation(
+        text=f"{reviewed} sampled, {accepted} accepted, {acceptance}",
+        xref="paper",
+        yref="paper",
+        x=0,
+        y=0,
+        xanchor="left",
+        yanchor="top",
+        yshift=-8,
+        showarrow=False,
+    )
     return f"""
     <section class="panel">
       <h2>Golden dataset funnel</h2>
-      <p><strong>{acceptance} accepted</strong> in the stratified review sample.
-        Golden v1 was drawn from the approved pool.</p>
+      <p>A stratified sample checked the deduplicated pool before Golden v1 was selected.</p>
       {_chart(fig, "golden-funnel", png_dir)}
     </section>"""
 

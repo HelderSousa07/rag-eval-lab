@@ -57,8 +57,8 @@ def test_report_compares_runs_and_loads_plotly_once(tmp_path):
     assert '"barmode":"group"' in html
     assert '"y":[0.6666666666666666,null]' in html
     assert html.count('src="https://cdn.plot.ly/') == 1
-    assert '"x":[490,453,402,40,40,140]' in html
-    assert "100.0% accepted" in html
+    assert '"x":[490,453,402,140]' in html
+    assert "40 sampled, 40 accepted, 100%" in html
 
 
 def test_report_uses_each_runs_retrieval_cutoff(tmp_path):
