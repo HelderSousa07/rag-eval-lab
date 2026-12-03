@@ -45,17 +45,16 @@ def _percent(value: float | None) -> str:
 
 def _run_summary(run: Run) -> str:
     k = run.config.top_k
-    missed = wrong = unscored = 0
+    retrieval_failures = generation_failures = 0
     for case in run.cases:
-        hit = case.metrics.get(f"hit@{k}")
+        recall = case.metrics.get(f"recall@{k}")
         correctness = case.metrics.get("correctness")
-        if hit == 0:
-            missed += 1
-        if hit == 1:
-            if correctness is None:
-                unscored += 1
-            elif correctness < CORRECTNESS_THRESHOLD:
-                wrong += 1
+        if correctness is None or correctness >= CORRECTNESS_THRESHOLD or recall is None:
+            continue
+        if recall < 1:
+            retrieval_failures += 1
+        elif recall == 1:
+            generation_failures += 1
 
     overall = run.aggregates.get("all", {})
     headline_metrics = (
@@ -66,9 +65,8 @@ def _run_summary(run: Run) -> str:
         f"<div><dt>{label}</dt><dd>{_percent(overall.get(key))}</dd></div>" for key, label in headline_metrics
     )
     failures = (
-        ("Retrieval missed", missed),
-        ("Retrieved but answered wrong", wrong),
-        ("Retrieved without a correctness score", unscored),
+        ("Retrieval failures", retrieval_failures),
+        ("Generation failures", generation_failures),
     )
     stats = (*failures, *((label, _percent(overall.get(key))) for key, label in RATE_METRICS))
     details = "".join(f"<div><dt>{label}</dt><dd>{value}</dd></div>" for label, value in stats)
@@ -240,8 +238,9 @@ def _render(runs: list[Run], png_dir: Path | None) -> str:
         Mean correctness tracks how well scored answers match the expected answer.</p>
     </header>
     {"".join(map(_run_summary, runs))}
-    <p>Retrieved answers below {CORRECTNESS_THRESHOLD:g} correctness count as wrong.
-      Correct refusals are measured on unanswerable cases and false refusals on answerable cases.</p>
+    <p>Answers below {CORRECTNESS_THRESHOLD:g} correctness count as retrieval failures when recall@k is
+      below 1, and as generation failures when recall@k is 1.</p>
+    <p>Correct refusals are measured on unanswerable cases and false refusals on answerable cases.</p>
     {_comparison(runs, png_dir) if len(runs) > 1 else ""}
     {_golden_funnel(png_dir)}
     <section class="breakdown">

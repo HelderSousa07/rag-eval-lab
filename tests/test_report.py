@@ -28,9 +28,8 @@ def test_report_shows_quality_failure_split_and_refusal_rates(tmp_path):
 
     assert stats["Retrieval quality · Hit@5"] == "66.7%"
     assert stats["Generation quality · Mean correctness"] == "42.0%"
-    assert stats["Retrieval missed"] == "2"
-    assert stats["Retrieved but answered wrong"] == "1"
-    assert stats["Retrieved without a correctness score"] == "1"
+    assert stats["Retrieval failures"] == "2"
+    assert stats["Generation failures"] == "1"
     assert stats["Correct refusal rate"] == "50.0%"
     assert stats["False refusal rate"] == "16.7%"
     assert stats["Judge failure rate"] == "16.7%"
@@ -71,6 +70,21 @@ def test_report_uses_each_runs_retrieval_cutoff(tmp_path):
     assert '<th scope="row">Recall@1</th><td>100.0%</td><td>25.0%</td><td>50.0%</td><td>—</td>' in html
     assert '"customdata":["Hit@1","Mean correctness"]' in html
     assert html.count('"y":[0.6666666666666666,0.42000000000000004]') == 2
+
+
+def test_wrong_multi_hop_answer_with_partial_recall_is_a_retrieval_failure(tmp_path):
+    partial = tmp_path / "partial.json"
+    run = load_run(EXAMPLE)
+    cases = {case.id: case for case in run.cases}
+    cases["mhop-0010"].metrics["correctness"] = 0.4
+    cases["xl-0003"].metrics["correctness"] = 0.8
+    partial.write_text(run.model_dump_json(), encoding="utf-8")
+
+    html = build_report(tmp_path / "report", partial)
+    stats = dict(re.findall(r"<dt>([^<]+)</dt>\s*<dd>([^<]+)</dd>", html))
+
+    assert stats["Retrieval failures"] == "2"  # One miss and one partial retrieval among wrong answers.
+    assert stats["Generation failures"] == "1"
 
 
 def test_report_exports_plotly_pngs(tmp_path, monkeypatch):
