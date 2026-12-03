@@ -102,6 +102,7 @@
       "paired_cases": 119,
       "eligible_cases": 119,
       "run_id": "20261203T070132Z-1355d57cf2dd-9b489e-top-k-1",
+      "generation_settings": null,
       "elapsed_seconds": 54.34915010000259
     },
     {
@@ -118,6 +119,7 @@
       "paired_cases": 119,
       "eligible_cases": 119,
       "run_id": "20261203T070132Z-21beb7875a2d-cd1435-retrieval-off",
+      "generation_settings": null,
       "elapsed_seconds": 0.013123700002324767
     },
     {
@@ -134,11 +136,12 @@
       "paired_cases": 28,
       "eligible_cases": 28,
       "run_id": "20261203T070200Z-58a44c72c874-e72cea-english-embedding",
+      "generation_settings": null,
       "elapsed_seconds": 28.856246499999543
     },
     {
       "mutation": "no-grounding",
-      "why": "Removing the evidence-only rule allows unsupported claims.",
+      "why": "With penalize_ambiguous_claims=False, faithfulness counts unsupported claims as faithful when the excerpts do not contradict them.",
       "scope": "all",
       "cases": 40,
       "baseline_metric": "faithfulness",
@@ -150,7 +153,18 @@
       "paired_cases": 30,
       "eligible_cases": 30,
       "run_id": "20261203T071337Z-e86b8c09eab1-94e872-no-grounding",
-      "elapsed_seconds": 696.9474747999993
+      "generation_settings": {
+        "temperature": 0,
+        "prompt_version": "no-grounding"
+      },
+      "elapsed_seconds": 696.9474747999993,
+      "correct_refusal_rate": {
+        "cases": 10,
+        "baseline_refused": 10,
+        "mutated_refused": 9,
+        "baseline_value": 1.0,
+        "mutated_value": 0.9
+      }
     },
     {
       "mutation": "shuffled-context",
@@ -166,11 +180,15 @@
       "paired_cases": 30,
       "eligible_cases": 30,
       "run_id": "20261203T071643Z-21beb7875a2d-0fce07-shuffled-context",
+      "generation_settings": {
+        "temperature": 0,
+        "prompt_version": "v1"
+      },
       "elapsed_seconds": 185.77392730000065
     },
     {
       "mutation": "temperature-1-5",
-      "why": "Higher sampling variance can introduce factual errors.",
+      "why": "Higher temperature can introduce factual errors. The qwen3:8b Modelfile caps sampling at top_k 20 and top_p 0.95.",
       "scope": "all",
       "cases": 40,
       "baseline_metric": "correctness",
@@ -182,6 +200,10 @@
       "paired_cases": 30,
       "eligible_cases": 30,
       "run_id": "20261203T072102Z-21beb7875a2d-11a039-temperature-1-5",
+      "generation_settings": {
+        "temperature": 1.5,
+        "prompt_version": "v1"
+      },
       "elapsed_seconds": 258.78804070000115
     }
   ]

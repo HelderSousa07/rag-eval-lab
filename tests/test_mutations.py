@@ -38,6 +38,8 @@ def test_detection_uses_only_paired_scores_and_the_drop_threshold(baseline, muta
 
 def test_mutations_change_the_actual_runner_inputs_and_write_runs(tmp_path, monkeypatch):
     by_question = {case.question: case for case in CASES}
+    subset_cases = mutations.draw_subset(CASES)
+    missed_refusal = next(c.id for c in subset_cases if c.type == "unanswerable")
     index_calls, retrieval_calls, generation_calls, judge_calls = [], [], [], []
     monkeypatch.setattr(rag, "QDRANT_DIR", tmp_path / "index")
     monkeypatch.setattr(run, "CACHE_DIR", tmp_path / "cache")
@@ -70,8 +72,14 @@ def test_mutations_change_the_actual_runner_inputs_and_write_runs(tmp_path, monk
         (path / rag.COMPLETE).touch()
 
     def generate(question, contexts, config, settings):
+        case = by_question[question]
         ids = {text for _, text in contexts}
-        generation_calls.append((by_question[question].id, ids, config.prompt_version, settings))
+        generation_calls.append((case.id, ids, config.prompt_version, settings))
+        if case.type == "unanswerable" and (config.prompt_version, case.id) != (
+            "no-grounding",
+            missed_refusal,
+        ):
+            return rag.REFUSAL[case.language]
         return f"{config.prompt_version}:{settings['options']['temperature']}:{','.join(sorted(ids))}"
 
     def judge(metric, test_case):
@@ -79,8 +87,11 @@ def test_mutations_change_the_actual_runner_inputs_and_write_runs(tmp_path, monk
         return 0.5, "Mutated example"
 
     baseline_retrieved = run.retrieve_all(CASES, CONFIG, retrieve)
-    baseline_generated = {case.id: {"answer": "Baseline answer", "ms": 0} for case in CASES}
-    sampled = {c.id for c in mutations.draw_subset(CASES)}
+    baseline_generated = {
+        c.id: {"answer": rag.REFUSAL[c.language] if c.type == "unanswerable" else "Baseline answer", "ms": 0}
+        for c in CASES
+    }
+    sampled = {c.id for c in subset_cases}
     baseline_scores = {c.id: 0.8 if c.id in sampled else 0.1 for c in CASES if c.type != "unanswerable"}
     baseline_judged = {
         case.id: (dict.fromkeys(run.JUDGE_METRICS, baseline_scores.get(case.id)), {}) for case in CASES
@@ -119,6 +130,13 @@ def test_mutations_change_the_actual_runner_inputs_and_write_runs(tmp_path, monk
     assert "Use only the excerpts" not in rag.PROMPTS["no-grounding"]
     assert "using only" not in rag.PROMPTS["no-grounding"]
     assert "Use only the excerpts" in rag.PROMPTS["v1"]
+    assert rows["no-grounding"]["correct_refusal_rate"] == {
+        "cases": 10,
+        "baseline_refused": 10,
+        "mutated_refused": 9,
+        "baseline_value": 1.0,
+        "mutated_value": 0.9,
+    }
 
     for name, row in rows.items():
         saved = load_run(mutations.OUTPUT_DIR / "runs" / f"{row['run_id']}.json")
@@ -126,9 +144,14 @@ def test_mutations_change_the_actual_runner_inputs_and_write_runs(tmp_path, monk
         assert len(saved.cases) == (140 if name in {"top-k-1", "retrieval-off", "english-embedding"} else 40)
         if name in {"top-k-1", "retrieval-off", "english-embedding"}:
             assert all(not case.answer and "refused" not in case.metrics for case in saved.cases)
+            assert row["generation_settings"] is None
         else:
             assert row["baseline_value"] == pytest.approx(0.8)
             assert saved.aggregates["all"]["judge_failure_rate"] == 0
+            assert row["generation_settings"] == {
+                "temperature": 1.5 if name == "temperature-1-5" else 0,
+                "prompt_version": "no-grounding" if name == "no-grounding" else "v1",
+            }
         if name == "retrieval-off":
             assert all(not case.retrieved for case in saved.cases)
         assert row["detected"]
@@ -136,4 +159,6 @@ def test_mutations_change_the_actual_runner_inputs_and_write_runs(tmp_path, monk
     assert not run.RUNS_DIR.exists()
     mutations.write_summary(result, mutations.OUTPUT_DIR)
     assert (tmp_path / "mutations/mutations_v1.json").is_file()
-    assert "shuffled-context" in (tmp_path / "mutations/mutations_v1.md").read_text(encoding="utf-8")
+    table = (tmp_path / "mutations/mutations_v1.md").read_text(encoding="utf-8")
+    assert "shuffled-context" in table
+    assert "10/10 at baseline and 9/10" in table

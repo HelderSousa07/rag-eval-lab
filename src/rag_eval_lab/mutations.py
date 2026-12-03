@@ -12,12 +12,20 @@ from pathlib import Path
 from statistics import fmean
 
 from rag_eval_lab import rag, run
-from rag_eval_lab.contracts import QUESTION_TYPES, GoldenCase, RagConfig, Run, load_golden, load_run
+from rag_eval_lab.contracts import (
+    QUESTION_TYPES,
+    CaseResult,
+    GoldenCase,
+    RagConfig,
+    Run,
+    load_golden,
+    load_run,
+)
 
 SEED = 42
 CASES_PER_TYPE = 10
-# Five percentage points requires a meaningful drop on the 0–1 scale.
-DROP_THRESHOLD = 0.05
+# One full-score drop in 30 pairs is 3.33 p.p. The judge reproduced scores exactly at temperature 0.
+DETECTION_THRESHOLD = 0.05
 ENGLISH_EMBEDDING = "nomic-embed-text"
 OUTPUT_DIR = run.ROOT / "results" / "mutations"
 
@@ -49,13 +57,19 @@ MUTATIONS = (
     Mutation(
         "no-grounding",
         "faithfulness",
-        "Removing the evidence-only rule allows unsupported claims.",
+        "With penalize_ambiguous_claims=False, faithfulness counts unsupported claims as faithful "
+        "when the excerpts do not contradict them.",
         {"prompt_version": "no-grounding"},
     ),
     Mutation(
         "shuffled-context", "correctness", "Evidence for other questions can lead to incorrect answers."
     ),
-    Mutation("temperature-1-5", "correctness", "Higher sampling variance can introduce factual errors."),
+    Mutation(
+        "temperature-1-5",
+        "correctness",
+        "Higher temperature can introduce factual errors. The qwen3:8b Modelfile caps sampling "
+        "at top_k 20 and top_p 0.95.",
+    ),
 )
 
 
@@ -79,9 +93,24 @@ def compare(baseline: list[float | None], mutated: list[float | None]) -> dict:
         "baseline_value": original,
         "mutated_value": changed,
         "drop": drop,
-        "detected": round(drop, 12) >= DROP_THRESHOLD if drop is not None else None,
+        "detected": round(drop, 12) >= DETECTION_THRESHOLD if drop is not None else None,
         "paired_cases": len(pairs),
         "eligible_cases": len(baseline),
+    }
+
+
+def compare_correct_refusals(
+    baseline: dict[str, CaseResult], mutated: dict[str, CaseResult], cases: list[GoldenCase]
+) -> dict:
+    ids = [case.id for case in cases if case.type == "unanswerable"]
+    baseline_refused = sum(baseline[case_id].metrics["refused"] == 1 for case_id in ids)
+    mutated_refused = sum(mutated[case_id].metrics["refused"] == 1 for case_id in ids)
+    return {
+        "cases": len(ids),
+        "baseline_refused": baseline_refused,
+        "mutated_refused": mutated_refused,
+        "baseline_value": baseline_refused / len(ids),
+        "mutated_value": mutated_refused / len(ids),
     }
 
 
@@ -118,6 +147,7 @@ def evaluate(baseline: Run, cases: list[GoldenCase]) -> dict:
         uses_judge = mutation.metric in run.JUDGE_METRICS
         selected = subset if uses_judge else cases
         generations = judged = None
+        generation_settings = None
 
         if uses_judge:
             if baseline_contexts is None:
@@ -136,6 +166,10 @@ def evaluate(baseline: Run, cases: list[GoldenCase]) -> dict:
             settings = rag.GENERATION
             if mutation.name == "temperature-1-5":
                 settings = settings | {"options": settings["options"] | {"temperature": 1.5}}
+            generation_settings = {
+                "temperature": settings["options"]["temperature"],
+                "prompt_version": config.prompt_version,
+            }
             generations = run.generate_all(selected, retrieved, config, rag.generate, settings=settings)
             judged = run.judge_all(
                 selected,
@@ -163,28 +197,30 @@ def evaluate(baseline: Run, cases: list[GoldenCase]) -> dict:
             if case.type != "unanswerable" and (mutation.scope == "all" or mutation.scope == case.type)
         ]
         changed = {case.id: case for case in mutated.cases}
-        rows.append(
-            {
-                "mutation": mutation.name,
-                "why": mutation.why,
-                "scope": mutation.scope,
-                "cases": len(selected),
-                "baseline_metric": baseline_key,
-                "mutated_metric": mutated_key,
-                **compare(
-                    [original[case_id].metrics.get(baseline_key) for case_id in included],
-                    [changed[case_id].metrics.get(mutated_key) for case_id in included],
-                ),
-                "run_id": mutated.run_id,
-                "elapsed_seconds": time.perf_counter() - started,
-            }
-        )
+        row = {
+            "mutation": mutation.name,
+            "why": mutation.why,
+            "scope": mutation.scope,
+            "cases": len(selected),
+            "baseline_metric": baseline_key,
+            "mutated_metric": mutated_key,
+            **compare(
+                [original[case_id].metrics.get(baseline_key) for case_id in included],
+                [changed[case_id].metrics.get(mutated_key) for case_id in included],
+            ),
+            "run_id": mutated.run_id,
+            "generation_settings": generation_settings,
+            "elapsed_seconds": time.perf_counter() - started,
+        }
+        if mutation.name == "no-grounding":
+            row["correct_refusal_rate"] = compare_correct_refusals(original, changed, selected)
+        rows.append(row)
     return {
         "baseline_run_id": baseline.run_id,
         "seed": SEED,
         "subset_ids": [case.id for case in subset],
         "context_donors": donors,
-        "drop_threshold": DROP_THRESHOLD,
+        "drop_threshold": DETECTION_THRESHOLD,
         "elapsed_seconds": time.perf_counter() - start,
         "results": rows,
     }
@@ -199,10 +235,10 @@ def write_summary(summary: dict, output: Path = OUTPUT_DIR) -> None:
         "",
         f"Baseline run: `{summary['baseline_run_id']}`.",
         f"Detection requires a drop of at least {summary['drop_threshold'] * 100:g} percentage points.",
-        "Means use the same case IDs with a score on both sides. Unanswerable cases lack these metrics.",
+        "Means use paired scores. The table's primary metrics are undefined on unanswerable cases.",
         f"Elapsed wall time: {summary['elapsed_seconds']:.1f} s, including index builds if needed.",
         "",
-        "| Mutation | Metric | Expected effect | Scored pairs | Baseline | Mutated | Drop (pp) | Detected |",
+        "| Mutation | Metric | Rationale | Scored pairs | Baseline | Mutated | Drop (pp) | Detected |",
         "| --- | --- | --- | ---: | ---: | ---: | ---: | --- |",
     ]
     for row in summary["results"]:
@@ -224,6 +260,18 @@ def write_summary(summary: dict, output: Path = OUTPUT_DIR) -> None:
             f"| {row['mutation']} | {metric} | {row['why']} | {row['paired_cases']}/{row['eligible_cases']}"
             f" | {baseline} | {mutated} | {delta} | {detected} |"
         )
+    refusals = next(
+        row["correct_refusal_rate"] for row in summary["results"] if "correct_refusal_rate" in row
+    )
+    total = refusals["cases"]
+    lines.extend(
+        (
+            "",
+            f"Correct refusals for `no-grounding` were {refusals['baseline_refused']}/{total} at baseline "
+            f"and {refusals['mutated_refused']}/{total} after mutation, using stored refusal flags. "
+            f"The prompt retains the refusal rule. One case changes this rate by {100 / total:g} p.p.",
+        )
+    )
     subset = ", ".join(f"`{case_id}`" for case_id in summary["subset_ids"])
     lines.extend(("", f"Generation subset (seed {summary['seed']}, 10 per type): {subset}.", ""))
     (output / "mutations_v1.md").write_text("\n".join(lines), encoding="utf-8")
