@@ -37,6 +37,10 @@ def test_calibration_cli_gates_splits_and_accepts_partial_runs(tmp_path, monkeyp
     monkeypatch.setattr(C, "LABELS", labels_path)
     monkeypatch.setattr(C, "RELABELS", relabels_path)
     case = next(case for case in run.cases if case.id == dev.id)
+    test_case = case.model_copy(update={"id": test.id})
+    labeled = run.model_copy(update={"cases": [case, test_case]})
+    (tmp_path / f"{run.run_id}.json").write_text(labeled.model_dump_json(), encoding="utf-8")
+    monkeypatch.setattr(C, "RUNS_DIR", tmp_path)
     partial = run.model_copy(
         update={
             "run_id": "partial-dev",
@@ -53,6 +57,7 @@ def test_calibration_cli_gates_splits_and_accepts_partial_runs(tmp_path, monkeyp
     assert "Run partial-dev" in dev_output
     assert "correctness: n=1 agreement=1.0000" in dev_output
     assert "faithfulness: n=1 agreement=1.0000" in dev_output
+    assert dev_output.count("kappa_without_rule=N/A (n=0)") == 2
     assert "Owner self-agreement (dev)" in dev_output
     assert "(test)" not in dev_output
 
@@ -68,3 +73,13 @@ def test_calibration_cli_gates_splits_and_accepts_partial_runs(tmp_path, monkeyp
     assert "Owner self-agreement (dev + test)" in final_output
     assert "correctness: n=2" in final_output
     assert "Judge vs human (dev)" not in final_output
+
+
+def test_judge_agreement_rejects_an_answer_different_from_the_labeled_run():
+    run = L.pinned_run()
+    label = next(lb for lb in L.load_labels(L.LABELS) if lb.split == "dev")
+    case = next(case for case in run.cases if case.id == label.id)
+    changed = case.model_copy(update={"answer": case.answer + " Changed answer."})
+    candidate = run.model_copy(update={"cases": [changed]})
+    with pytest.raises(ValueError, match=label.id):
+        C.judge_agreement([label], candidate)

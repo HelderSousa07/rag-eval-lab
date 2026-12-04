@@ -10,7 +10,7 @@ from math import isfinite
 from pathlib import Path
 
 from rag_eval_lab.contracts import Label, Run, load_labels, load_run
-from rag_eval_lab.labels import LABELS, REFUSAL_RULE, RELABELS, pinned_run
+from rag_eval_lab.labels import LABELS, REFUSAL_RULE, RELABELS, RUNS_DIR, pinned_run
 
 JUDGE_PASS_THRESHOLD = 0.5  # Use the midpoint of the judge's 0-to-1 score scale as the pass cutoff.
 METRICS = {"correctness": "correct", "faithfulness": "faithful"}
@@ -45,8 +45,20 @@ def agreement_metrics(pairs: Iterable[tuple[bool, bool]]) -> Agreement:
 
 
 def judge_agreement(labels: list[Label], run: Run) -> dict[str, Agreement]:
-    """Pair by case id, allowing partial runs and missing scores."""
+    """Pair scores by case id only when they refer to the exact answer the human rated."""
     cases = {case.id: case for case in run.cases}
+    labeled_answers: dict[str, dict[str, str]] = {}
+    for lb in labels:
+        case = cases.get(lb.id)
+        if case is None or not any(
+            (score := case.metrics.get(metric)) is not None and isfinite(score) for metric in METRICS
+        ):
+            continue
+        if lb.run_id not in labeled_answers:
+            labeled_run = load_run(RUNS_DIR / f"{lb.run_id}.json")
+            labeled_answers[lb.run_id] = {original.id: original.answer for original in labeled_run.cases}
+        if labeled_answers[lb.run_id].get(lb.id) != case.answer:
+            raise ValueError(f"{lb.id}: answer does not match labeled run {lb.run_id}")
     return {
         metric: agreement_metrics(
             (getattr(lb, field) == "pass", score >= JUDGE_PASS_THRESHOLD)
@@ -73,17 +85,23 @@ def owner_agreement(labels: list[Label], relabels: list[Label]) -> dict[str, Agr
     }
 
 
-def print_agreement(title: str, results: dict[str, Agreement]) -> None:
+def print_agreement(
+    title: str, results: dict[str, Agreement], *, without_rule: dict[str, Agreement] | None = None
+) -> None:
     def display(value: float | None) -> str:
         return "N/A" if value is None else f"{value:.4f}"
 
     print(title)
     print("Confusion matrix rows = reference, columns = compared rater (fail, pass)")
     for metric, result in results.items():
+        comparison = ""
+        if without_rule is not None:
+            human_only = without_rule[metric]
+            comparison = f" kappa_without_rule={display(human_only.kappa)} (n={human_only.n})"
         print(
             f"{metric}: n={result.n} agreement={display(result.agreement)} "
             f"kappa={display(result.kappa)} confusion={result.confusion} "
-            f"fail_recall={display(result.fail_recall)}"
+            f"fail_recall={display(result.fail_recall)}{comparison}"
         )
 
 
@@ -99,10 +117,13 @@ def main() -> None:
     if any(lb.correct is None or lb.faithful is None for lb in selected):
         parser.error(f"{split} labels must be complete")
     run = load_run(args.run) if args.run is not None else pinned_run()
-    rule_count = sum(lb.notes == REFUSAL_RULE for lb in selected)
+    human_only = [lb for lb in selected if lb.notes != REFUSAL_RULE]
+    rule_count = len(selected) - len(human_only)
+    results = judge_agreement(selected, run)
+    without_rule = judge_agreement(human_only, run) if rule_count else results
     print(f"Run {run.run_id}, pass threshold >= {JUDGE_PASS_THRESHOLD}")
     print(f"{len(selected)} {split} rows, including {rule_count} filled by the refusal rule")
-    print_agreement(f"Judge vs human ({split})", judge_agreement(selected, run))
+    print_agreement(f"Judge vs human ({split})", results, without_rule=without_rule)
 
     if RELABELS.exists():
         relabels = load_labels(RELABELS)
