@@ -199,8 +199,14 @@ def judge_all(
     return out
 
 
-def deepeval_judge(config: RagConfig) -> tuple[Judge, dict[str, dict]]:
-    """The judge and its identity per metric (see judge_all)."""
+def deepeval_judge(
+    config: RagConfig,
+    *,
+    think: bool = JUDGE_THINK,
+    correctness_steps: list[str] = CORRECTNESS_STEPS,
+    penalize_ambiguous_claims: bool = False,
+) -> tuple[Judge, dict[str, dict]]:
+    """The judge and its identity per metric (see judge_all). The keywords are the calibration variants."""
     from deepeval.metrics import (
         AnswerRelevancyMetric,
         ContextualPrecisionMetric,
@@ -216,7 +222,7 @@ def deepeval_judge(config: RagConfig) -> tuple[Judge, dict[str, dict]]:
         # DeepEval never passes `think`, and gemma4 thinks by default: about 6x the tokens per call
         def load_model(self, async_mode: bool = False):
             client = super().load_model(async_mode)
-            client.chat = functools.partial(client.chat, think=JUDGE_THINK)
+            client.chat = functools.partial(client.chat, think=think)
             return client
 
     # OllamaModel sends the metric's pydantic schema as Ollama's `format`, so replies are constrained JSON
@@ -226,11 +232,11 @@ def deepeval_judge(config: RagConfig) -> tuple[Judge, dict[str, dict]]:
         "contextual_precision": ContextualPrecisionMetric(**common),
         "contextual_recall": ContextualRecallMetric(**common),
         "contextual_relevancy": ContextualRelevancyMetric(**common),
-        "faithfulness": FaithfulnessMetric(**common),
+        "faithfulness": FaithfulnessMetric(penalize_ambiguous_claims=penalize_ambiguous_claims, **common),
         "answer_relevancy": AnswerRelevancyMetric(**common),
         "correctness": GEval(
             name="Correctness",
-            evaluation_steps=CORRECTNESS_STEPS,
+            evaluation_steps=correctness_steps,
             evaluation_params=[
                 SingleTurnParams.INPUT,
                 SingleTurnParams.ACTUAL_OUTPUT,
@@ -248,7 +254,7 @@ def deepeval_judge(config: RagConfig) -> tuple[Judge, dict[str, dict]]:
     settings = {
         "deepeval": deepeval.__version__,  # pins the metric prompt templates
         "model": config.judge_model,
-        "think": JUDGE_THINK,
+        "think": think,
         "temperature": model.temperature,
         "generation_kwargs": model.generation_kwargs,
     }
