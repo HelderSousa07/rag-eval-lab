@@ -29,3 +29,16 @@ def test_matrix_runs_load_as_contract_runs_matching_their_config_files():
         config = load_config(matrix.CONFIG_DIR / f"{n}.yaml")
         assert r.config == config and r.config_hash == config_hash(config)
         assert {c.id for c in r.cases} == case_ids
+
+
+def test_a_rerun_replaces_the_configs_previous_run(tmp_path, monkeypatch):
+    cases = load_golden(run.GOLDEN)
+    monkeypatch.setattr(matrix, "OUTPUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(matrix, "CONFIG_DIR", tmp_path / "configs")
+    monkeypatch.setattr(
+        matrix.mutations, "_retrieve", lambda cases, config, index: {c.id: ([], 0.0) for c in cases}
+    )
+    first = matrix.measure(matrix.BASELINE, cases, matrix.BASELINE)["run_id"]
+    second = matrix.measure(matrix.BASELINE, cases, matrix.BASELINE)["run_id"]
+    assert first != second
+    assert [p.stem for p in (tmp_path / "out" / "runs").glob("*.json")] == [second]
