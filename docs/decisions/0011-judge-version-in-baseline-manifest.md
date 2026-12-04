@@ -19,3 +19,7 @@ Keep the judge version outside the frozen `RagConfig` and `Run` schemas. Record 
 
 - [Frozen config and run schemas](../../src/rag_eval_lab/contracts.py)
 - [Baseline manifest shape and pinning (#11)](https://github.com/HelderSousa07/rag-eval-lab/pull/11) · [Current baseline manifest](../../results/baseline.json)
+
+## Calibration update
+
+Calibration now defines judge v2. Its calibration runs identify the version by the `-v2` suffix under the existing run contract. A3 will record the v2 baseline in the manifest. [Calibration decision](0012-calibrate-the-judge.md) · [CI gate scope](0013-ci-gate-scope.md)

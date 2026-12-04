@@ -19,3 +19,7 @@ Keep the baseline faithfulness setting through the mutation study. Evaluate stri
 
 - [Mutation results and review (#10)](https://github.com/HelderSousa07/rag-eval-lab/pull/10) · [Paired mutation table](../../results/mutations/mutations_v1.md)
 - [Human faithfulness rubric (#12)](https://github.com/HelderSousa07/rag-eval-lab/pull/12) · [Labeling sheet source](../../src/rag_eval_lab/labels.py)
+
+## Calibration update
+
+Calibration selected stricter handling for judge v2 and measured its held-out behavior. The original setting and mutation result above describe judge v1. [Calibration decision](0012-calibrate-the-judge.md)
