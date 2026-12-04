@@ -1,9 +1,10 @@
-"""Judge variants on the dev labels: `python -m rag_eval_lab.judge_variants [variant ...]`.
+"""Judge variants on the labels: `python -m rag_eval_lab.judge_variants [--final] [variant ...]`.
 
 Re-judges the dev split of data/human_labels/labels.csv on correctness and faithfulness, once per judge
 variant, with the answers and excerpts the labeled run produced: answers come from the generation cache,
 excerpts are rebuilt from the chunk ids that run saved. Writes one contract Run per variant to
-results/calibration/runs/. Test labels are never read past their split: test is scored once, at the end.
+results/calibration/runs/, its run_id ending in the variant. `--final` judges the test split instead, only
+with v1 and the chosen v2, once, after v2 was picked on dev; those runs end in "test-<variant>".
 """
 
 from __future__ import annotations
@@ -35,15 +36,17 @@ VARIANTS = {
     "strict-correctness": ({}, {"correctness_steps": STRICT_CORRECTNESS_STEPS}),
     "think": ({}, {"think": True}),
     "big-judge": ({"judge_model": BIG_JUDGE}, {}),
+    "v2": ({}, run.JUDGE_V2),  # plus refusals scored by the rubric rule
 }
+FINAL_VARIANTS = ("v1", "v2")
 
 
-def dev_inputs() -> tuple[Run, list[GoldenCase], dict, dict]:
-    """The labeled run, its dev cases, their excerpts and their cached answers."""
-    dev = [label for label in load_labels(LABELS, require_complete=True) if label.split == "dev"]
-    (run_id,) = {label.run_id for label in dev}
+def label_inputs(split: str = "dev") -> tuple[Run, list[GoldenCase], dict, dict]:
+    """The labeled run, the split's cases, their excerpts and their cached answers."""
+    selected = [label for label in load_labels(LABELS, require_complete=True) if label.split == split]
+    (run_id,) = {label.run_id for label in selected}
     labeled = load_run(run.RUNS_DIR / f"{run_id}.json")
-    ids = {label.id for label in dev}
+    ids = {label.id for label in selected}
     cases = [c for c in load_golden(run.GOLDEN) if c.id in ids]
     base = labeled.config
     texts = {
@@ -63,27 +66,41 @@ def dev_inputs() -> tuple[Run, list[GoldenCase], dict, dict]:
     return labeled, cases, retrieved, generations
 
 
-def judge_variant(name: str, labeled: Run, cases: list, retrieved: dict, generations: dict) -> Run:
+def judge_variant(
+    name: str, labeled: Run, cases: list, retrieved: dict, generations: dict, tag: str | None = None
+) -> Run:
     changes, keywords = VARIANTS[name]
     config = labeled.config.model_copy(update=changes)
     judged = run.judge_all(
-        cases, retrieved, generations, config, *run.deepeval_judge(config, **keywords), metrics=METRICS
+        cases,
+        retrieved,
+        generations,
+        config,
+        *run.deepeval_judge(config, **keywords),
+        metrics=METRICS,
+        refusal_rule=name == "v2",
     )
     result = run.build_run(config, cases, retrieved, generations, judged)
-    result.run_id += f"-{name}"
+    result.run_id += f"-{tag or name}"
     return result
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("variants", nargs="*", default=list(VARIANTS))
+    parser.add_argument("--final", action="store_true", help="judge the held-out test split (v1 and v2 only)")
+    parser.add_argument("variants", nargs="*")
     args = parser.parse_args()
-    inputs = dev_inputs()
-    for name in args.variants:
+    variants = args.variants or list(FINAL_VARIANTS if args.final else VARIANTS)
+    if args.final and set(variants) - set(FINAL_VARIANTS):
+        parser.error(f"--final judges test with {FINAL_VARIANTS} only")
+    inputs = label_inputs("test" if args.final else "dev")
+    for name in variants:
         start = time.perf_counter()
-        result = judge_variant(name, *inputs)
-        for old in OUTPUT_DIR.glob(f"*-{name}.json"):
-            old.unlink()  # a rerun replaces the variant's run: the report plots every run in the folder
+        tag = f"test-{name}" if args.final else name
+        result = judge_variant(name, *inputs, tag=tag)
+        for old in OUTPUT_DIR.glob("*.json"):
+            if old.stem.split("-", 3)[3] == tag:
+                old.unlink()  # a rerun replaces the variant's run: the report plots every run in the folder
         path = run.write_run(result, output_dir=OUTPUT_DIR)
         print(f"{name}: {path.name}, {time.perf_counter() - start:.0f} s", flush=True)
 

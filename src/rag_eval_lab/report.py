@@ -335,7 +335,7 @@ def _calibration(png_dir: Path | None, *, final: bool) -> str:
     variants = {}
     for path in paths:
         results = calibration.judge_agreement(selected, load_run(path))
-        if not final or any(result.n for result in results.values()):
+        if any(result.n for result in results.values()):  # test-only runs have no dev pairs, and vice versa
             variants[escape(path.stem)] = results
     if not variants:
         message = "No judge variants have held-out test pairs." if paths else "Judge variants pending."

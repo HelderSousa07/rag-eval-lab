@@ -202,3 +202,25 @@ def test_smoke_on_five_cases():
     print(run.aggregates["all"])
     for r, c in zip(run.cases, cases, strict=True):  # every answerable case got every judge score
         assert all((r.metrics[k] is None) == (c.type == "unanswerable") for k in runner.JUDGE_METRICS), r.id
+
+
+def test_refusal_rule_scores_refusals_without_the_judge():
+    calls = []
+
+    def judge(name, test_case):
+        calls.append(name)
+        return 0.5, "judged"
+
+    cases = [c for c in CASES if c.type != "unanswerable"][:2]
+    retrieved = runner.retrieve_all(cases, BASELINE, fake_retrieve)
+    generations = {
+        cases[0].id: {"answer": REFUSAL["en"], "ms": 0},
+        cases[1].id: {"answer": "Use Depends.", "ms": 0},
+    }
+    metrics = ("correctness", "faithfulness", "answer_relevancy")
+    judged = runner.judge_all(
+        cases, retrieved, generations, BASELINE, judge, IDENTITY, metrics=metrics, refusal_rule=True
+    )
+    assert judged[cases[0].id][0] == {"correctness": 0.0, "faithfulness": 1.0, "answer_relevancy": 0.5}
+    assert judged[cases[1].id][0] == dict.fromkeys(metrics, 0.5)
+    assert calls == ["answer_relevancy", *metrics]  # the refusal's judge calls skip the two rule metrics

@@ -57,6 +57,11 @@ JUDGE_METRICS = (
 JUDGE_TRIES = 3
 JUDGE_THINK = False  # gemma4 thinks by default; off is ~3x faster per case (owner to confirm)
 # Fixed steps: GEval would otherwise ask the judge to write its own steps, which may differ between runs.
+# Judge v2 (Wave 3 A2 calibration): v1 with these deepeval_judge keywords, and refusals scored by the rubric
+# rule (judge_all's refusal_rule). Its pass thresholds are in calibration.PASS_THRESHOLDS.
+JUDGE_V2 = {"penalize_ambiguous_claims": True}
+# The labeling rubric: every answerable question has an answer, so a refusal is incorrect but claims nothing.
+REFUSAL_SCORES = {"correctness": 0.0, "faithfulness": 1.0}
 CORRECTNESS_STEPS = [
     "Compare the facts in the actual output with the expected output; contradicting it is a serious error.",
     "Check the actual output covers the key points of the expected output; missing ones lower the score.",
@@ -153,11 +158,13 @@ def judge_all(
     judge_identity: dict[str, dict],
     *,
     metrics: tuple[str, ...] = JUDGE_METRICS,
+    refusal_rule: bool = False,
 ) -> dict[str, tuple[dict[str, float | None], dict[str, str]]]:
     """Case id -> (judge metrics, judge reasons). Unanswerable cases are scored by `refused` only.
 
     `judge_identity` maps each metric to everything that produced its scores (model, settings, metric
-    prompt and parameters); it keys the judgment cache together with the test case.
+    prompt and parameters); it keys the judgment cache together with the test case. With `refusal_rule`, a
+    refused answerable case gets REFUSAL_SCORES on those metrics without calling the judge.
     """
     out = {}
     for n, c in enumerate(cases, 1):
@@ -171,6 +178,9 @@ def judge_all(
                 retrieval_context=[text for _, text in retrieved[c.id][0]],
             )
             for name in metrics:
+                if refusal_rule and name in REFUSAL_SCORES and is_refusal(test_case.actual_output):
+                    scores[name], reasons[name] = REFUSAL_SCORES[name], "refusal: scored by the rubric rule"
+                    continue
                 key = [
                     name,
                     judge_identity[name],
