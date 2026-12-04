@@ -3,15 +3,21 @@
 import argparse
 import csv
 import json
+import re
 from html import escape
 from pathlib import Path
 
 import plotly.graph_objects as go
 from plotly.offline import get_plotlyjs_version
+from plotly.subplots import make_subplots
 
-from rag_eval_lab.contracts import QUESTION_TYPES, Run, load_golden, load_run
+from rag_eval_lab import calibration
+from rag_eval_lab.contracts import QUESTION_TYPES, Run, load_golden, load_labels, load_run
 
-GOLDEN = Path(__file__).resolve().parents[2] / "data" / "golden"
+ROOT = Path(__file__).resolve().parents[2]
+GOLDEN = ROOT / "data" / "golden"
+MATRIX = ROOT / "results" / "matrix" / "matrix_v1.json"
+CALIBRATION_RUNS = ROOT / "results" / "calibration" / "runs"
 # The midpoint of the 0–1 correctness scale marks a low-scoring answer for this report.
 CORRECTNESS_THRESHOLD = 0.5
 RATE_METRICS = (
@@ -198,7 +204,169 @@ def _golden_funnel(png_dir: Path | None) -> str:
     </section>"""
 
 
-def _render(runs: list[Run], png_dir: Path | None) -> str:
+def _retrieval_matrix(png_dir: Path | None) -> str:
+    if not MATRIX.exists():
+        return ""
+    matrix = json.loads(MATRIX.read_text(encoding="utf-8"))
+    baseline = matrix["baseline"]
+    rows = matrix["results"]
+    top_five = [row for row in rows if row["config"]["top_k"] == 5]
+    names = [row["name"] for row in top_five]
+    ticks = []
+    for row in top_five:
+        config = row["config"]
+        model = config["embedding_model"].removesuffix("-embed-text")
+        search = "hybrid" if config["hybrid"] else "dense"
+        label = f"{config['chunk_size']} · {model} · {search}"
+        ticks.append(f"{label} (baseline)" if row["name"] == baseline else label)
+
+    fig = go.Figure()
+    for group, label, color in (
+        ("all", "All", "#087a6c"),
+        ("cross_lingual", "Cross-lingual", "#5159a7"),
+    ):
+        fig.add_bar(
+            name=label,
+            x=[row["aggregates"][group]["recall@5"] for row in top_five],
+            y=names,
+            orientation="h",
+            marker_color=color,
+            hovertemplate="%{y}<br>Recall@5 %{x:.1%}",
+        )
+    fig.update_layout(
+        barmode="group",
+        height=75 + 32 * len(names),
+        legend=dict(orientation="h", x=0, y=1.08),
+        margin=dict(l=168, r=24, t=30, b=42),
+        xaxis=dict(range=[0, 1], dtick=0.2, tickformat=".0%", title="Recall@5"),
+        yaxis=dict(
+            autorange="reversed", tickvals=names, ticktext=ticks, tickfont=dict(size=10), ticklabelstandoff=4
+        ),
+    )
+
+    table_rows = []
+    for row in rows:
+        name, k = row["name"], row["config"]["top_k"]
+        label = escape(name) + (" (baseline)" if name == baseline else "")
+        overall, cross = row["aggregates"]["all"], row["aggregates"]["cross_lingual"]
+        build = row["index_build_seconds"]
+        cells = ["Reused" if build is None else f"{build:.0f}"]
+        cells.extend(_percent(overall[f"{metric}@{k}"]) for metric in ("hit", "recall", "mrr", "ndcg"))
+        cells.append(_percent(cross[f"recall@{k}"]))
+        table_rows.append(
+            f'<tr><th scope="row">{label}</th><td>{k}</td>'
+            + "".join(f"<td>{value}</td>" for value in cells)
+            + "</tr>"
+        )
+    return f"""
+    <section class="panel">
+      <h2>Retrieval configuration matrix</h2>
+      <p>The chart compares the top-five grid. The table also includes the top-3 and top-10 runs.</p>
+      {_chart(fig, "retrieval-matrix", png_dir)}
+      <div class="table-wrap">
+        <table>
+          <caption>Retrieval metrics at each configuration's cutoff</caption>
+          <thead><tr><th scope="col">Configuration</th><th scope="col">k</th>
+            <th scope="col">Index build (s)</th><th scope="col">Hit</th><th scope="col">Recall</th>
+            <th scope="col">MRR</th><th scope="col">nDCG</th><th scope="col">Cross-lingual recall</th></tr>
+          </thead>
+          <tbody>{"".join(table_rows)}</tbody>
+        </table>
+      </div>
+    </section>"""
+
+
+def _kappa(value: float | None) -> str:
+    return "—" if value is None else f"{value:.4f}"
+
+
+def _variant_name(run_id: str) -> str:
+    # The calibration runner appends the variant to the standard timestamp/hash/nonce id.
+    prefix = re.match(r"^\d{8}T\d{6}Z-[0-9a-f]{12}-[0-9a-f]{6}-", run_id)
+    return run_id[prefix.end() :] if prefix else run_id
+
+
+def _calibration_chart(
+    variants: dict[str, dict[str, calibration.Agreement]],
+    owner: dict[str, calibration.Agreement] | None,
+    png_dir: Path | None,
+) -> str:
+    metrics = list(calibration.METRICS)
+    names = list(variants)
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, subplot_titles=[m.title() for m in metrics])
+    for i, (metric, color) in enumerate(zip(metrics, ("#087a6c", "#5159a7"), strict=True), 1):
+        values = [results[metric] for results in variants.values()]
+        fig.add_bar(
+            x=names,
+            y=[result.kappa for result in values],
+            name=metric.title(),
+            marker_color=color,
+            showlegend=False,
+            customdata=[[result.n, _percent(result.fail_recall)] for result in values],
+            hovertemplate="%{x}<br>κ %{y:.4f}<br>n %{customdata[0]}<br>Fail recall %{customdata[1]}",
+            row=i,
+            col=1,
+        )
+        if owner is not None and owner[metric].kappa is not None:
+            fig.add_hline(y=owner[metric].kappa, row=i, col=1, line_dash="dash", line_color="#92506b")
+    fig.update_yaxes(range=[-1.05, 1.05], title_text="Cohen’s κ")
+    fig.update_xaxes(
+        type="category",
+        automargin=True,
+        tickangle=-25,
+        tickvals=names,
+        ticktext=[_variant_name(n) for n in names],
+    )
+    fig.update_layout(height=490, margin=dict(l=65, r=15, t=42, b=65))
+    return _chart(fig, "judge-calibration", png_dir)
+
+
+def _calibration(png_dir: Path | None, *, final: bool) -> str:
+    title = "Calibration · Test" if final else "Calibration · Dev"
+    labels = load_labels(calibration.LABELS)
+    selected = calibration.select_labels(labels, final=final)
+    owner = calibration.owner_reference(labels, final=final)
+    owner_summary = "Owner self-agreement pending."
+    if owner is not None:
+        owner_split = "dev + test" if final else "dev"
+        values = ", ".join(f"{m} κ {_kappa(v.kappa)} (n={v.n})" for m, v in owner.items())
+        owner_summary = f"Owner self-agreement ({owner_split}) · {values}."
+    variants = {
+        escape(path.stem): calibration.judge_agreement(selected, load_run(path))
+        for path in sorted(CALIBRATION_RUNS.glob("*.json"))
+    }
+    if not variants:
+        return (
+            f'    <section class="panel"><h2>{title}</h2>'
+            f"<p>Judge variants pending.</p><p>{owner_summary}</p></section>"
+        )
+
+    if owner is not None and any(value.kappa is not None for value in owner.values()):
+        owner_summary += " Dashed lines show the owner reference."
+    chart = _calibration_chart(variants, owner, png_dir)
+    table_rows = "".join(
+        f'<tr><th scope="row" title="{name}">{_variant_name(name)}</th><td>{metric.title()}</td>'
+        f"<td>{_kappa(result.kappa)}</td><td>{result.n}</td><td>{_percent(result.fail_recall)}</td></tr>"
+        for name, results in variants.items()
+        for metric, result in results.items()
+    )
+    return f"""
+    <section class="panel">
+      <h2>{title}</h2>
+      <p>{owner_summary}</p>
+      {chart}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Judge variant</th><th scope="col">Metric</th>
+            <th scope="col">Cohen’s κ</th><th scope="col">n</th>
+            <th scope="col">Recall on human fail</th></tr></thead>
+          <tbody>{table_rows}</tbody>
+        </table>
+      </div>
+    </section>"""
+
+
+def _render(runs: list[Run], png_dir: Path | None, *, final: bool = False) -> str:
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -259,6 +427,8 @@ def _render(runs: list[Run], png_dir: Path | None) -> str:
       <p>— indicates a missing or inapplicable score.</p>
       {"".join(map(_metric_table, runs))}
     </section>
+{_retrieval_matrix(png_dir)}
+{_calibration(png_dir, final=final)}
   </main>
 </body>
 </html>
@@ -272,15 +442,16 @@ def main() -> None:
     parser.add_argument(
         "--png", type=Path, metavar="DIR", help="also export the charts as PNGs (requires Chrome)"
     )
+    parser.add_argument("--final", action="store_true", help="show held-out judge calibration instead of dev")
     args = parser.parse_args()
 
     runs = [load_run(path) for path in args.runs]
     if args.png is not None:
         args.png.mkdir(parents=True, exist_ok=True)
-    html = _render(runs, args.png)
+    html = _render(runs, args.png, final=args.final)
     args.out.mkdir(parents=True, exist_ok=True)
     output = args.out / "index.html"
-    output.write_text(html, encoding="utf-8")
+    output.write_text(html, encoding="utf-8", newline="\n")
     print(output)
 
 

@@ -105,6 +105,28 @@ def print_agreement(
         )
 
 
+def select_labels(labels: list[Label], *, final: bool) -> list[Label]:
+    """Return complete labels from the one split available for judge comparison."""
+    split = "test" if final else "dev"
+    selected = [lb for lb in labels if lb.split == split]
+    if any(lb.correct is None or lb.faithful is None for lb in selected):
+        raise ValueError(f"{split} labels must be complete")
+    return selected
+
+
+def owner_reference(labels: list[Label], *, final: bool) -> dict[str, Agreement] | None:
+    """Use the dev relabels for tuning and the pooled relabels for the final reference."""
+    if not RELABELS.exists():
+        return None
+    relabels = load_labels(RELABELS)
+    if not relabels or any(lb.correct is None or lb.faithful is None for lb in relabels):
+        return None
+    originals = labels if final else select_labels(labels, final=False)
+    if any(lb.correct is None or lb.faithful is None for lb in originals):
+        raise ValueError("original labels must be complete to calculate owner self-agreement")
+    return owner_agreement(originals, relabels)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m rag_eval_lab.calibration")
     parser.add_argument("--run", type=Path, help="judge run JSON (defaults to the pinned baseline)")
@@ -113,9 +135,11 @@ def main() -> None:
 
     split = "test" if args.final else "dev"
     labels = load_labels(LABELS)
-    selected = [lb for lb in labels if lb.split == split]
-    if any(lb.correct is None or lb.faithful is None for lb in selected):
-        parser.error(f"{split} labels must be complete")
+    try:
+        selected = select_labels(labels, final=args.final)
+        owner = owner_reference(labels, final=args.final)
+    except ValueError as error:
+        parser.error(str(error))
     run = load_run(args.run) if args.run is not None else pinned_run()
     human_only = [lb for lb in selected if lb.notes != REFUSAL_RULE]
     rule_count = len(selected) - len(human_only)
@@ -125,16 +149,9 @@ def main() -> None:
     print(f"{len(selected)} {split} rows, including {rule_count} filled by the refusal rule")
     print_agreement(f"Judge vs human ({split})", results, without_rule=without_rule)
 
-    if RELABELS.exists():
-        relabels = load_labels(RELABELS)
-        if relabels and all(lb.correct is not None and lb.faithful is not None for lb in relabels):
-            ceiling_labels = labels if args.final else selected
-            if any(lb.correct is None or lb.faithful is None for lb in ceiling_labels):
-                parser.error("original labels must be complete to calculate owner self-agreement")
-            ceiling_split = "dev + test" if args.final else "dev"
-            print_agreement(
-                f"Owner self-agreement ({ceiling_split})", owner_agreement(ceiling_labels, relabels)
-            )
+    if owner is not None:
+        ceiling_split = "dev + test" if args.final else "dev"
+        print_agreement(f"Owner self-agreement ({ceiling_split})", owner)
 
 
 if __name__ == "__main__":

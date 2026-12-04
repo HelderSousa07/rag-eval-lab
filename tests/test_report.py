@@ -6,7 +6,9 @@ from pathlib import Path
 import pytest
 from kaleido.errors import ChromeNotFoundError
 
-from rag_eval_lab.contracts import config_hash, load_run
+from rag_eval_lab import calibration, report
+from rag_eval_lab.contracts import Label, config_hash, load_run
+from rag_eval_lab.labels import write_labels
 from rag_eval_lab.report import main
 
 EXAMPLE = Path(__file__).parent / "fixtures" / "run_example.json"
@@ -33,7 +35,7 @@ def test_report_shows_quality_failure_split_and_refusal_rates(tmp_path):
     assert stats["Correct refusal rate"] == "50.0%"
     assert stats["False refusal rate"] == "16.7%"
     assert stats["Judge failure rate"] == "2.8%"
-    assert re.findall(r'<th scope="col">([^<]+)</th>', html) == [
+    assert re.findall(r'<th scope="col">([^<]+)</th>', html)[:5] == [
         "Metric",
         "Factual",
         "Multi-hop",
@@ -114,5 +116,102 @@ def test_report_exports_plotly_pngs(tmp_path, monkeypatch):
         pytest.skip("Kaleido could not find Chrome or Chromium for PNG export")
 
     assert (html_dir / "index.html").exists()
-    for name in ("golden-funnel", "run-comparison"):
+    for name in ("golden-funnel", "run-comparison", "retrieval-matrix"):
         assert (png_dir / f"{name}.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_matrix_chart_uses_top_five_and_table_includes_the_cutoff_sweep(monkeypatch):
+    charts = {}
+
+    def chart(figure, chart_id, png_dir):
+        charts[chart_id] = figure
+        return ""
+
+    monkeypatch.setattr(report, "_chart", chart)
+    html = report._retrieval_matrix(None)
+    figure = charts["retrieval-matrix"]
+    assert len(figure.data) == 2
+    assert [trace.name for trace in figure.data] == ["All", "Cross-lingual"]
+    assert all(len(trace.x) == 12 for trace in figure.data)
+    baseline = list(figure.data[0].y).index("c1000-bge-m3-dense-k5")
+    assert figure.data[0].x[baseline] == pytest.approx(0.6638655)
+    assert figure.data[1].x[baseline] == pytest.approx(0.5714286)
+    assert any("(baseline)" in tick.lower() for tick in figure.layout.yaxis.ticktext)
+    assert "c2000-bge-m3-hybrid-k3" in html
+    assert "c2000-bge-m3-hybrid-k10" in html
+    assert "83.2%" in html and "57.1%" in html
+
+
+def test_calibration_report_uses_fixture_runs_and_gates_held_out_rows(tmp_path, monkeypatch):
+    labeled = load_run(EXAMPLE)
+    cases = labeled.cases[:4]
+    labels = [
+        Label(
+            id=case.id,
+            run_id=labeled.run_id,
+            split="dev" if i < 2 else "test",
+            correct=("fail", "pass")[i % 2],
+            faithful=("fail", "pass")[i % 2],
+        )
+        for i, case in enumerate(cases)
+    ]
+    (tmp_path / f"{labeled.run_id}.json").write_text(labeled.model_dump_json(), encoding="utf-8")
+    labels_path, relabels_path = tmp_path / "labels.csv", tmp_path / "relabels.csv"
+    write_labels(labels, labels_path)
+    write_labels([lb.model_copy(update={"correct": None, "faithful": None}) for lb in labels], relabels_path)
+    variants = tmp_path / "variants"
+    monkeypatch.setattr(calibration, "LABELS", labels_path)
+    monkeypatch.setattr(calibration, "RELABELS", relabels_path)
+    monkeypatch.setattr(calibration, "RUNS_DIR", tmp_path)
+    monkeypatch.setattr(report, "CALIBRATION_RUNS", variants)
+    charts = {}
+
+    def chart(figure, chart_id, png_dir):
+        charts[chart_id] = figure
+        return ""
+
+    monkeypatch.setattr(report, "_chart", chart)
+    out = tmp_path / "report"
+    args = ["rag_eval_lab.report", str(EXAMPLE), "--out", str(out)]
+
+    def render(*flags):
+        monkeypatch.setattr(sys, "argv", args + list(flags))
+        report.main()
+        return (out / "index.html").read_text(encoding="utf-8")
+
+    assert "Judge variants pending" in render()
+    variants.mkdir()
+    for name, correctness, faithfulness in (
+        (f"20261204T181514Z-{labeled.config_hash}-cc6812-variant-v1", (0, 1, 1, 0), (1, 0, 1, 0)),
+        ("variant-v2", (1, 0), (0, 1)),
+    ):
+        scored = [
+            case.model_copy(update={"metrics": {"correctness": correct, "faithfulness": faithful}})
+            for case, correct, faithful in zip(
+                cases[: len(correctness)], correctness, faithfulness, strict=True
+            )
+        ]
+        run = labeled.model_copy(update={"run_id": name, "cases": scored})
+        (variants / f"{name}.json").write_text(run.model_dump_json(), encoding="utf-8")
+
+    dev = render()
+    assert "Owner self-agreement pending" in dev
+    assert "Calibration · Dev" in dev and "Calibration · Test" not in dev
+    assert "<td>1.0000</td><td>2</td><td>100.0%</td>" in dev
+    assert "<td>-1.0000</td><td>2</td><td>0.0%</td>" in dev
+    figure = charts["judge-calibration"]
+    assert list(figure.layout.xaxis2.ticktext) == ["variant-v1", "variant-v2"]
+    assert ">variant-v1</th>" in dev
+    assert list(figure.data[0].y) == [1, -1]
+    assert list(figure.data[1].y) == [-1, 1]
+    assert not figure.layout.shapes
+
+    relabels_path.unlink()
+    write_labels(labels, relabels_path)
+    assert "Owner self-agreement (dev)" in render()
+    assert [line.y0 for line in charts["judge-calibration"].layout.shapes] == [1, 1]
+    final = render("--final")
+    assert "Calibration · Test" in final and "Calibration · Dev" not in final
+    assert "Owner self-agreement (dev + test)" in final
+    assert list(charts["judge-calibration"].data[0].y) == [-1, None]
+    assert list(charts["judge-calibration"].data[1].y) == [-1, None]
