@@ -58,9 +58,7 @@ def measure(config: RagConfig, cases: list, index_config: RagConfig | None = Non
         build_s = time.perf_counter() - start
     result = run.build_run(config, cases, mutations._retrieve(cases, config, index_config))
     result.run_id += f"-{name(config)}"
-    for old in (OUTPUT_DIR / "runs").glob(f"*-{name(config)}.json"):
-        old.unlink()  # a rerun replaces the config's run, so the folder matches the table
-    print(run.write_run(result, output_dir=OUTPUT_DIR / "runs"), flush=True)
+    print(run.replace_run(result, OUTPUT_DIR / "runs"), flush=True)  # the folder matches the table
     return {
         "name": name(config),
         "run_id": result.run_id,

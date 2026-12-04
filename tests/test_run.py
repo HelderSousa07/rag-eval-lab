@@ -224,3 +224,24 @@ def test_refusal_rule_scores_refusals_without_the_judge():
     assert judged[cases[0].id][0] == {"correctness": 0.0, "faithfulness": 1.0, "answer_relevancy": 0.5}
     assert judged[cases[1].id][0] == dict.fromkeys(metrics, 0.5)
     assert calls == ["answer_relevancy", *metrics]  # the refusal's judge calls skip the two rule metrics
+
+
+def test_replace_run_deletes_the_old_run_only_after_the_new_one_is_written(tmp_path, monkeypatch):
+    example = load_run(Path(__file__).parent / "fixtures" / "run_example.json")
+    old, other, new = (
+        example.model_copy(update={"run_id": f"20261204T000000Z-{example.config_hash}-{nonce}-{tag}"})
+        for nonce, tag in (("aaaaaa", "v2"), ("bbbbbb", "v1"), ("cccccc", "v2"))
+    )
+    for r in (old, other):
+        runner.write_run(r, output_dir=tmp_path)
+
+    def fail(run, *, output_dir=None):
+        raise OSError("disk full")
+
+    with monkeypatch.context() as m:
+        m.setattr(runner, "write_run", fail)
+        with pytest.raises(OSError):
+            runner.replace_run(new, tmp_path)
+    assert sorted(p.stem for p in tmp_path.glob("*.json")) == sorted([old.run_id, other.run_id])
+    runner.replace_run(new, tmp_path)
+    assert sorted(p.stem for p in tmp_path.glob("*.json")) == sorted([new.run_id, other.run_id])

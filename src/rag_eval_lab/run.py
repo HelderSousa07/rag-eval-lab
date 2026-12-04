@@ -361,6 +361,21 @@ def write_run(run: Run, *, output_dir: Path | None = None) -> Path:
     return path
 
 
+def run_tag(path: Path) -> str:
+    """What follows the nonce in a run file's id, e.g. a matrix config or a judge variant ("" if none)."""
+    parts = path.stem.split("-", 3)
+    return parts[3] if len(parts) == 4 else ""
+
+
+def replace_run(run: Run, output_dir: Path) -> Path:
+    """Write the run; only then delete earlier runs in output_dir with the same tag."""
+    path = write_run(run, output_dir=output_dir)
+    for old in output_dir.glob("*.json") if run_tag(path) else ():  # an untagged run replaces nothing
+        if old != path and run_tag(old) == run_tag(path):
+            old.unlink()
+    return path
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m rag_eval_lab.run")
     parser.add_argument("config")

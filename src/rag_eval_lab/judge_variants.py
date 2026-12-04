@@ -88,20 +88,25 @@ def judge_variant(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--final", action="store_true", help="judge the held-out test split (v1 and v2 only)")
+    parser.add_argument(
+        "--rerun-test", action="store_true", help="with --final, replace test runs that already exist"
+    )
     parser.add_argument("variants", nargs="*")
     args = parser.parse_args()
-    variants = args.variants or list(FINAL_VARIANTS if args.final else VARIANTS)
+    variants = list(dict.fromkeys(args.variants or (FINAL_VARIANTS if args.final else VARIANTS)))
     if args.final and set(variants) - set(FINAL_VARIANTS):
         parser.error(f"--final judges test with {FINAL_VARIANTS} only")
+    if args.final and not args.rerun_test:
+        # test is judged once by design: an existing test run is the result, not a cache
+        done = {run.run_tag(p) for p in OUTPUT_DIR.glob("*.json")} & {f"test-{name}" for name in variants}
+        if done:
+            parser.error(f"test already judged for {sorted(done)}; pass --rerun-test to replace it")
     inputs = label_inputs("test" if args.final else "dev")
     for name in variants:
         start = time.perf_counter()
         tag = f"test-{name}" if args.final else name
-        result = judge_variant(name, *inputs, tag=tag)
-        for old in OUTPUT_DIR.glob("*.json"):
-            if old.stem.split("-", 3)[3] == tag:
-                old.unlink()  # a rerun replaces the variant's run: the report plots every run in the folder
-        path = run.write_run(result, output_dir=OUTPUT_DIR)
+        # a rerun replaces the variant's run: the report plots every run in the folder
+        path = run.replace_run(judge_variant(name, *inputs, tag=tag), OUTPUT_DIR)
         print(f"{name}: {path.name}, {time.perf_counter() - start:.0f} s", flush=True)
 
 
