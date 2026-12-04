@@ -1,0 +1,44 @@
+[
+  {
+    "name": "c1000-bge-m3-dense-k5",
+    "run_id": "20261204T220807Z-21beb7875a2d-21f79d-v2",
+    "hit@5": 0.680672268907563,
+    "recall@5": 0.6638655462184874,
+    "correctness": 0.8016806722689076,
+    "correctness_pass_rate": 0.7142857142857143,
+    "faithfulness": 0.5974720890687277,
+    "faithfulness_pass_rate": 0.29411764705882354,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.06722689075630252,
+    "retrieval_failures": 27,
+    "generation_failures": 7
+  },
+  {
+    "name": "c2000-bge-m3-hybrid-k5",
+    "run_id": "20261204T230839Z-72825b2b7ace-f9ea52-v2",
+    "hit@5": 0.8067226890756303,
+    "recall@5": 0.7857142857142857,
+    "correctness": 0.853781512605042,
+    "correctness_pass_rate": 0.7815126050420168,
+    "faithfulness": 0.6081726630045958,
+    "faithfulness_pass_rate": 0.33613445378151263,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.025210084033613446,
+    "retrieval_failures": 16,
+    "generation_failures": 10
+  },
+  {
+    "name": "c1000-bge-m3-hybrid-k5",
+    "run_id": "20261204T235606Z-b444618ebb7d-fcd22b-v2",
+    "hit@5": 0.8067226890756303,
+    "recall@5": 0.7773109243697479,
+    "correctness": 0.8420168067226891,
+    "correctness_pass_rate": 0.7815126050420168,
+    "faithfulness": 0.6199976727287652,
+    "faithfulness_pass_rate": 0.31932773109243695,
+    "correct_refusal_rate": 0.9523809523809523,
+    "false_refusal_rate": 0.04201680672268908,
+    "retrieval_failures": 17,
+    "generation_failures": 9
+  }
+]
