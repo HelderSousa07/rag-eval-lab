@@ -290,6 +290,8 @@ def _calibration_chart(
     variants: dict[str, dict[str, calibration.Agreement]],
     owner: dict[str, calibration.Agreement] | None,
     png_dir: Path | None,
+    *,
+    final: bool,
 ) -> str:
     metrics = list(calibration.METRICS)
     names = list(variants)
@@ -307,6 +309,9 @@ def _calibration_chart(
             row=i,
             col=1,
         )
+        for name, result in zip(names, values, strict=True):
+            if result.kappa == 0:
+                fig.add_annotation(x=name, y=0, text="0.000", showarrow=False, yshift=9, row=i, col=1)
         if owner is not None and owner[metric].kappa is not None:
             fig.add_hline(y=owner[metric].kappa, row=i, col=1, line_dash="dash", line_color="#92506b")
     fig.update_yaxes(range=[-1.05, 1.05], title_text="Cohen’s κ")
@@ -318,7 +323,7 @@ def _calibration_chart(
         ticktext=[_variant_name(n) for n in names],
     )
     fig.update_layout(height=490, margin=dict(l=65, r=15, t=42, b=65))
-    return _chart(fig, "judge-calibration", png_dir)
+    return _chart(fig, "judge-calibration-test" if final else "judge-calibration", png_dir)
 
 
 def _calibration(png_dir: Path | None, *, final: bool) -> str:
@@ -344,7 +349,7 @@ def _calibration(png_dir: Path | None, *, final: bool) -> str:
 
     if owner is not None and any(value.kappa is not None for value in owner.values()):
         owner_summary += " Dashed lines show the owner reference."
-    chart = _calibration_chart(variants, owner, png_dir)
+    chart = _calibration_chart(variants, owner, png_dir, final=final)
     table_rows = "".join(
         f'<tr><th scope="row" title="{name}">{_variant_name(name)}</th><td>{metric.title()}</td>'
         f"<td>{_kappa(result.kappa)}</td><td>{result.n}</td><td>{_percent(result.fail_recall)}</td></tr>"

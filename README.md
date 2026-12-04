@@ -34,10 +34,17 @@ With [uv](https://docs.astral.sh/uv/) installed, run from the repository root. T
 ```sh
 uv sync --locked
 uv run python -m pytest
-uv run python -m rag_eval_lab.report results/runs/20261203T065921Z-21beb7875a2d-590abc.json --final
+uv run python -m rag_eval_lab.report results/runs/20261203T065921Z-21beb7875a2d-590abc.json --final --out .cache/report-preview
 ```
 
-Open [the report](results/report/index.html).
+Open `.cache/report-preview/index.html`. **TODO(A3)** Switch the run path to the v2 baseline after A3 merges.
+
+<details>
+<summary>Regenerate the held-out PNG</summary>
+
+With Chrome installed, add `--png .cache/report-preview` to the report command above. Copy `.cache/report-preview/judge-calibration-test.png` to `docs/img/`.
+
+</details>
 
 ## Methodology
 
@@ -53,7 +60,9 @@ Open [the report](results/report/index.html).
 
 ## Limitations
 
-The labels come from one reviewer, and section-level credit can include chunks that omit the answer. A3 will limit blocking checks to retrieval and correctness. The other judge metrics will remain in the report. [CI scope](docs/decisions/0013-ci-gate-scope.md)
+One reviewer labeled the cases. Thresholds were chosen on 20 dev answers and evaluated on 20 test answers. Faithfulness showed no agreement beyond chance on test (κ 0.000) and is diagnostic only. Section credit can include chunks that omit the answer.
+
+Judge version lives outside the run contract, in the `-v2` run ID suffix and A3's `results/baseline.json` manifest. A3 limits blocking checks to deterministic retrieval metrics and correctness. [Judge version](docs/decisions/0011-judge-version-in-baseline-manifest.md) · [CI scope](docs/decisions/0013-ci-gate-scope.md)
 
 ## How this was built
 

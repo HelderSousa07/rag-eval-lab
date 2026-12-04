@@ -34,10 +34,17 @@ Instale o uv e rode na raiz do repositório. São comandos em CPU com resultados
 ```sh
 uv sync --locked
 uv run python -m pytest
-uv run python -m rag_eval_lab.report results/runs/20261203T065921Z-21beb7875a2d-590abc.json --final
+uv run python -m rag_eval_lab.report results/runs/20261203T065921Z-21beb7875a2d-590abc.json --final --out .cache/report-preview
 ```
 
-Abra [o relatório](results/report/index.html).
+Abra `.cache/report-preview/index.html`. **TODO(A3)** Trocar o caminho da execução pelo baseline v2 após o merge do A3.
+
+<details>
+<summary>Gerar novamente o PNG do teste</summary>
+
+Com o Chrome instalado, acrescente `--png .cache/report-preview` ao comando do relatório acima. Copie `.cache/report-preview/judge-calibration-test.png` para `docs/img/`.
+
+</details>
 
 ## Metodologia
 
@@ -47,13 +54,15 @@ Abra [o relatório](results/report/index.html).
 
 ## Três achados
 
-1. Com k=10, o recall geral chegou a 83,2% e o das perguntas em português ficou em 57,1%. [Matriz](results/matrix/matrix_v1.md)
+1. Na melhor configuração, aumentar k de 5 para 10 elevou o recall geral a 83,2%. O das perguntas em português ficou em 57,1%. [Matriz](results/matrix/matrix_v1.md)
 2. O recall das falhas de correção subiu de 25% para 50% no teste. O κ de fidelidade chegou a 0,765 em dev e caiu para 0,000 no teste. [Avaliação no teste](https://github.com/HelderSousa07/rag-eval-lab/pull/18)
 3. O avaliador detectou 4 de 6 mutações. Embaralhar o contexto reduziu a correção média de 80% para 7%. [Resultados das mutações](results/mutations/mutations_v1.md)
 
 ## Limitações
 
-Uma pessoa rotulou os casos. Acertar a seção pode dar crédito a um trecho sem a resposta. No A3, só recuperação e correção bloquearão o CI. As demais métricas ficam no relatório. [Escopo do CI](docs/decisions/0013-ci-gate-scope.md)
+Uma pessoa rotulou os casos. Os limiares foram escolhidos com 20 respostas de dev e avaliados em 20 de teste. No teste, a fidelidade teve concordância equivalente ao acaso (κ 0,000) e serve apenas como diagnóstico. Acertar a seção pode dar crédito a um trecho sem a resposta.
+
+A versão do juiz fica fora do contrato, no sufixo `-v2` do ID da execução e no manifesto `results/baseline.json` do A3. No A3, só as métricas determinísticas de recuperação e a correção bloquearão o CI. [Versão do juiz](docs/decisions/0011-judge-version-in-baseline-manifest.md) · [Escopo do CI](docs/decisions/0013-ci-gate-scope.md)
 
 ## Como foi feito
 

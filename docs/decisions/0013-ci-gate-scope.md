@@ -8,12 +8,13 @@ The original gate compares saved retrieval and judge aggregates with a pinned ba
 
 ## Decision
 
-Only retrieval metrics and judge v2 correctness can block CI. Keep faithfulness and all other judge metrics visible in reports as diagnostics.
+Only the deterministic retrieval metrics (`hit@k`, `recall@k`, `MRR@k`, and `nDCG@k`) and judge v2 correctness can block CI. Keep faithfulness and all other judge metrics visible in reports as diagnostics.
 
 ## Consequences
 
-- Retrieval regressions and correctness regressions retain a blocking check against the pinned baseline.
-- Faithfulness and the other judge scores remain available for investigation. Their changes are report-only.
+- A blocking aggregate fails if its score is missing or drops by more than 3 percentage points against the pinned baseline. Exactly 3 points passes.
+- A stale configuration hash or a mismatch with Golden v1 case IDs still blocks. CI recomputes retrieval metrics from saved rankings and aggregates from saved cases, then rejects inconsistent stored values before applying the threshold.
+- Faithfulness and the other judge scores remain available for investigation. This includes contextual precision, recall, and relevancy, which the report groups under Retrieval.
 - A3 applies this scope and records the versioned baseline.
 
 ## Evidence
