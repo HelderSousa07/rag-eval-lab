@@ -1,61 +1,41 @@
 id,run_id,split,correct,faithful,notes
-xl-0043,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0045,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0013,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-xl-0045,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0068,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0129,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0106,20261203T065921Z-21beb7875a2d-590abc,test,,,
-xl-0044,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0031,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0284,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0173,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-xl-0052,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0034,20261203T065921Z-21beb7875a2d-590abc,test,,,
-mhop-0138,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0283,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0221,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0223,20261203T065921Z-21beb7875a2d-590abc,test,,,
-mhop-0216,20261203T065921Z-21beb7875a2d-590abc,test,,,
-xl-0009,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-mhop-0204,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0060,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-xl-0011,20261203T065921Z-21beb7875a2d-590abc,test,,,
-xl-0029,20261203T065921Z-21beb7875a2d-590abc,test,,,
-xl-0042,20261203T065921Z-21beb7875a2d-590abc,test,,,
-xl-0046,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-mhop-0010,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-xl-0057,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-xl-0008,20261203T065921Z-21beb7875a2d-590abc,test,,,
-xl-0027,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0271,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-xl-0035,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-mhop-0157,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0190,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0010,20261203T065921Z-21beb7875a2d-590abc,test,,,
-mhop-0196,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0269,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0236,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-mhop-0193,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0224,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0002,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-mhop-0020,20261203T065921Z-21beb7875a2d-590abc,test,,,
-mhop-0228,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0067,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0127,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0117,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-mhop-0099,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0104,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0110,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0155,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0105,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0216,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0029,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0041,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0222,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0069,20261203T065921Z-21beb7875a2d-590abc,test,,,
-fact-0040,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0183,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-xl-0015,20261203T065921Z-21beb7875a2d-590abc,dev,,,
-fact-0184,20261203T065921Z-21beb7875a2d-590abc,test,,,
-xl-0049,20261203T065921Z-21beb7875a2d-590abc,dev,,,
+xl-0043,20261203T065921Z-21beb7875a2d-590abc,dev,fail,pass,refusal: filled by the rubric rule
+fact-0045,20261203T065921Z-21beb7875a2d-590abc,dev,pass,fail,The definition captures the timing side channel. Excerpt [2] does not document the mitigation advice or support the suggestion that both credentials are compared in the first example.
+fact-0013,20261203T065921Z-21beb7875a2d-590abc,dev,fail,fail,"The answer omits that output always includes description, even when null. Its general rule about default values does not explain the required output field in [2], [4], and [5]."
+xl-0045,20261203T065921Z-21beb7875a2d-590abc,test,fail,pass,Excerpts [3] and [4] support dependency injection into a path operation parameter. The expected decorator-level dependencies list and its discarded return values are missing.
+fact-0068,20261203T065921Z-21beb7875a2d-590abc,dev,pass,fail,The answer gives the correct integration guide. Excerpts [1] and [3] provide the links but omit the GraphQLRouter import and setup shown in the answer.
+fact-0129,20261203T065921Z-21beb7875a2d-590abc,dev,fail,fail,The answer omits the 401 for a missing or non-Bearer header and implies token validation. The excerpts support the scheme and header format but do not establish validation of token contents.
+fact-0106,20261203T065921Z-21beb7875a2d-590abc,test,pass,pass,"Excerpts [3] through [5] support post-response background work, including logging and email, with injection in a route or dependency."
+xl-0044,20261203T065921Z-21beb7875a2d-590abc,dev,fail,pass,refusal: filled by the rubric rule
+fact-0031,20261203T065921Z-21beb7875a2d-590abc,dev,pass,pass,Excerpt [3] explains the relative import and [1] confirms the two APIRouter objects.
+fact-0284,20261203T065921Z-21beb7875a2d-590abc,test,fail,pass,Excerpts [1] and [3] support grouping routes with tags and using an Enum. The answer omits assigning tags via the tags parameter and explaining their effect in the documentation UI.
+fact-0173,20261203T065921Z-21beb7875a2d-590abc,dev,fail,fail,"Excerpts [2] and [4] support Pydantic serialization with a response model. The example defines Item but never uses it as a response model, so the claimed behavior does not follow."
+xl-0052,20261203T065921Z-21beb7875a2d-590abc,test,fail,fail,The answer streams an in-memory value and gives no FileResponse or file path. The claim that the decorator and yield are mandatory is unsupported by [1] and [5].
+fact-0034,20261203T065921Z-21beb7875a2d-590abc,test,fail,fail,"The steps describe Jinja2Templates correctly, but the example uses the legacy TemplateResponse call with the request in the context. Excerpt [2] identifies that as the old API."
+mhop-0138,20261203T065921Z-21beb7875a2d-590abc,test,fail,fail,"Excerpts [1], [2], and [4] support the prose about the two models. The code makes age required and non-null in both models, changing the tutorial's model contracts."
+fact-0283,20261203T065921Z-21beb7875a2d-590abc,dev,pass,fail,Passing a dict as json to TestClient.post is correct. Excerpt [4] introduces TestClient but does not show the json argument or request serialization by the client.
+fact-0221,20261203T065921Z-21beb7875a2d-590abc,test,pass,fail,Excerpt [1] supports caching and reusing the schema via openapi_schema. The excerpts do not document the app.openapi() call used in the code.
+fact-0223,20261203T065921Z-21beb7875a2d-590abc,test,pass,pass,Excerpts [2] and [3] support the shared /items prefix and its combination with the route path.
+mhop-0216,20261203T065921Z-21beb7875a2d-590abc,test,pass,pass,"Excerpts [1] through [3] support installing a2wsgi, wrapping the WSGI app with WSGIMiddleware, and mounting it at /v1/."
+xl-0009,20261203T065921Z-21beb7875a2d-590abc,dev,fail,fail,"The prose describes the generator lifecycle in [1]. The example passes a function already decorated with contextmanager to Depends, although [5] explains that FastAPI handles that wrapping."
+mhop-0204,20261203T065921Z-21beb7875a2d-590abc,test,pass,pass,"Excerpts [1], [2], and [4] support both imports and mounting the static directory under /static."
+fact-0060,20261203T065921Z-21beb7875a2d-590abc,dev,pass,pass,"Excerpt [2] supports underscore conversion, the save_data example, the opt-out, and the proxy warning."
+xl-0011,20261203T065921Z-21beb7875a2d-590abc,test,fail,fail,"The dashboard and metrics are right, but the answer translates the metrics path segment, giving a different URL from [1]."
+xl-0029,20261203T065921Z-21beb7875a2d-590abc,test,pass,pass,Excerpts [1] and [2] support the version change and the 500 without the original error in the logs for the documented yield-dependency example.
+xl-0042,20261203T065921Z-21beb7875a2d-590abc,test,pass,pass,"Excerpt [2] supports both sets of accepted values, the example default, and 422 for empty or unrecognized input."
+xl-0046,20261203T065921Z-21beb7875a2d-590abc,dev,pass,fail,Reference issue. Excerpt [1] says Webargs inspired FastAPI and attributes Marshmallow to Webargs. The answer gets the direction right but adds an unsupported efficiency comparison.
+mhop-0010,20261203T065921Z-21beb7875a2d-590abc,dev,fail,fail,"The answer omits python-dotenv. The example imports BaseSettings from pydantic and sets env_file as a class field, whereas [3] and [4] describe Pydantic Settings and model_config."
+xl-0057,20261203T065921Z-21beb7875a2d-590abc,dev,pass,pass,"Excerpts [1] and [4] support the difficulty of answering generic chat questions, weaker searchability, and GitHub's question template."
+xl-0008,20261203T065921Z-21beb7875a2d-590abc,test,fail,pass,refusal: filled by the rubric rule
+xl-0027,20261203T065921Z-21beb7875a2d-590abc,test,fail,fail,The answer omits injecting Response as a route or dependency parameter. The excerpts support returning Response and choosing response_class but do not document the plain-text constructor arguments used in the example.
+fact-0271,20261203T065921Z-21beb7875a2d-590abc,dev,fail,fail,"The example omits Query, so FastAPI treats the Pydantic model as a request body. Excerpt [2] places the None default on the group and still requires both fields when the group is supplied."
+xl-0035,20261203T065921Z-21beb7875a2d-590abc,dev,pass,pass,"Excerpts [1] and [2] support importing StaticFiles and mounting it with the stated path, directory, and name."
+mhop-0157,20261203T065921Z-21beb7875a2d-590abc,dev,fail,pass,refusal: filled by the rubric rule
+fact-0190,20261203T065921Z-21beb7875a2d-590abc,test,pass,pass,Excerpt [1] gives the same four-worker example and a minimum of 4 GB for the model copies.
+fact-0010,20261203T065921Z-21beb7875a2d-590abc,test,fail,fail,"The prose describes the three levels, but both example routes are on the 100 MiB router and neither sets a per-route override. This fails to demonstrate the limits in [1]."
+mhop-0196,20261203T065921Z-21beb7875a2d-590abc,test,fail,fail,"The answer omits the single Uvicorn process per container and leaves scaling generic. Excerpts [1], [2], [4], and [5] discuss advantages, but do not guarantee cross-environment security."
+fact-0269,20261203T065921Z-21beb7875a2d-590abc,test,fail,fail,"Excerpts [1], [2], and [5] support the prose about serialization. The example neither declares Item as a response model nor uses a return annotation, so its explanation of the example is wrong."
+fact-0236,20261203T065921Z-21beb7875a2d-590abc,dev,pass,fail,"The answer explains why database exposure does not directly reveal plaintext passwords. The excerpts mention hashing libraries, but do not explain the database-compromise rationale."
+mhop-0193,20261203T065921Z-21beb7875a2d-590abc,dev,pass,fail,"Excerpts [1], [3], and [5] support readability, cooperative waiting, and the callback/thread comparison. They do not mention race conditions."
+fact-0224,20261203T065921Z-21beb7875a2d-590abc,dev,pass,fail,"Excerpts [1], [3], [4], and [5] support Request injection and access to the client's IP, but do not show the exact request.client.host accessor used in the example."
+mhop-0020,20261203T065921Z-21beb7875a2d-590abc,test,fail,fail,"The prose describes the startup and shutdown benefit. The example never passes lifespan to FastAPI or wraps it as an async context manager, contrary to the setup in [1] and [2]."
