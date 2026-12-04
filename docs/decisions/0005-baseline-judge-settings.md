@@ -1,6 +1,6 @@
 # 0005: Use a separate model family for the baseline judge
 
-**Status:** accepted (2026-12-02, wave 2)
+**Status:** accepted (2026-12-03 UTC, wave 2)
 
 ## Context
 

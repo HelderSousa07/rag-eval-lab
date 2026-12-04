@@ -13,7 +13,7 @@ Keep the baseline faithfulness setting through the mutation study. Evaluate stri
 ## Consequences
 
 - Removing the evidence-only rule reduced mean faithfulness from 93.61% to 92.21% on 30 scored pairs. The 1.40 percentage-point drop fell below the mutation suite's 5-point threshold.
-- The mutation miss is evidence of a limitation in this baseline judge setting. The separately recorded refusal diagnostic tests a different behavior.
+- The mutation miss is evidence of a limitation in this baseline judge setting. In a separate diagnostic on 10 unanswerable questions, correct refusals fell from 10/10 to 9/10 after removing the evidence-only rule, a change of one case.
 
 ## Evidence
 

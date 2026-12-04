@@ -4,7 +4,7 @@
 
 ## Context
 
-The embedding experiment compares multilingual retrieval with the English-only comparison on the same English corpus. The original shortlist included `multilingual-e5`. No official Ollama model for it was available for the experiment, so using it would have required a different distribution path.
+The matrix compares a multilingual embedding model with an English-only embedding model on the same English corpus. The original shortlist included `multilingual-e5`. A check on 2026-12-04 found community uploads and no official library entries for `multilingual-e5` or its `-small`, `-base`, `-large` and `-large-instruct` variants. [Official Ollama library](https://ollama.com/library) · [Ollama model search](https://ollama.com/search?q=multilingual-e5-large)
 
 ## Decision
 
@@ -13,7 +13,7 @@ Use `bge-m3` and `nomic-embed-text` for the retrieval matrix, with `bge-m3` as t
 ## Consequences
 
 - Both arms use the same local Ollama embedding interface.
-- The matrix can compare these two models across the same chunk sizes and retrieval modes. Its evidence covers that pair of models.
+- The matrix compares both models across the same chunk sizes and retrieval modes. With one model per arm, language coverage and the quality of the particular models are confounded.
 
 ## Evidence
 
