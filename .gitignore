@@ -25,3 +25,4 @@ Thumbs.db
 
 # Labeling sheet (corpus text, rebuilt by `python -m rag_eval_lab.labels sheet`)
 data/human_labels/sheet.html
+data/human_labels/relabel_sheet.html
