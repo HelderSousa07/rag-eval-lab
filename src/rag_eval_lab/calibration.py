@@ -12,7 +12,12 @@ from pathlib import Path
 from rag_eval_lab.contracts import Label, Run, load_labels, load_run
 from rag_eval_lab.labels import LABELS, REFUSAL_RULE, RELABELS, RUNS_DIR, pinned_run
 
-JUDGE_PASS_THRESHOLD = 0.5  # Use the midpoint of the judge's 0-to-1 score scale as the pass cutoff.
+# Pass cutoffs per judge version. v1 keeps the midpoint of the 0-to-1 scale. v2's were chosen on the 20 dev
+# cases: a choice between 0.5 and 0.8, not a tuned optimum.
+PASS_THRESHOLDS = {
+    "v1": {"correctness": 0.5, "faithfulness": 0.5},
+    "v2": {"correctness": 0.8, "faithfulness": 0.8},
+}
 METRICS = {"correctness": "correct", "faithfulness": "faithful"}
 
 
@@ -44,6 +49,11 @@ def agreement_metrics(pairs: Iterable[tuple[bool, bool]]) -> Agreement:
     return Agreement(n, agreement, kappa, confusion, fail_recall)
 
 
+def judge_version(run: Run) -> str:
+    """A run scored by judge v2 ends its run_id with "-v2" (judge_variants); every other run is v1."""
+    return "v2" if run.run_id.endswith("-v2") else "v1"
+
+
 def judge_agreement(labels: list[Label], run: Run) -> dict[str, Agreement]:
     """Pair scores by case id only when they refer to the exact answer the human rated."""
     cases = {case.id: case for case in run.cases}
@@ -59,9 +69,10 @@ def judge_agreement(labels: list[Label], run: Run) -> dict[str, Agreement]:
             labeled_answers[lb.run_id] = {original.id: original.answer for original in labeled_run.cases}
         if labeled_answers[lb.run_id].get(lb.id) != case.answer:
             raise ValueError(f"{lb.id}: answer does not match labeled run {lb.run_id}")
+    thresholds = PASS_THRESHOLDS[judge_version(run)]
     return {
         metric: agreement_metrics(
-            (getattr(lb, field) == "pass", score >= JUDGE_PASS_THRESHOLD)
+            (getattr(lb, field) == "pass", score >= thresholds[metric])
             for lb in labels
             if lb.id in cases and (score := cases[lb.id].metrics.get(metric)) is not None and isfinite(score)
         )
@@ -145,7 +156,8 @@ def main() -> None:
     rule_count = len(selected) - len(human_only)
     results = judge_agreement(selected, run)
     without_rule = judge_agreement(human_only, run) if rule_count else results
-    print(f"Run {run.run_id}, pass threshold >= {JUDGE_PASS_THRESHOLD}")
+    version = judge_version(run)
+    print(f"Run {run.run_id}, judge {version}, pass thresholds >= {PASS_THRESHOLDS[version]}")
     print(f"{len(selected)} {split} rows, including {rule_count} filled by the refusal rule")
     print_agreement(f"Judge vs human ({split})", results, without_rule=without_rule)
 

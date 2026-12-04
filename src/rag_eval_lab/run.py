@@ -57,6 +57,11 @@ JUDGE_METRICS = (
 JUDGE_TRIES = 3
 JUDGE_THINK = False  # gemma4 thinks by default; off is ~3x faster per case (owner to confirm)
 # Fixed steps: GEval would otherwise ask the judge to write its own steps, which may differ between runs.
+# Judge v2 (Wave 3 A2 calibration): v1 with these deepeval_judge keywords, and refusals scored by the rubric
+# rule (judge_all's refusal_rule). Its pass thresholds are in calibration.PASS_THRESHOLDS.
+JUDGE_V2 = {"penalize_ambiguous_claims": True}
+# The labeling rubric: every answerable question has an answer, so a refusal is incorrect but claims nothing.
+REFUSAL_SCORES = {"correctness": 0.0, "faithfulness": 1.0}
 CORRECTNESS_STEPS = [
     "Compare the facts in the actual output with the expected output; contradicting it is a serious error.",
     "Check the actual output covers the key points of the expected output; missing ones lower the score.",
@@ -153,11 +158,13 @@ def judge_all(
     judge_identity: dict[str, dict],
     *,
     metrics: tuple[str, ...] = JUDGE_METRICS,
+    refusal_rule: bool = False,
 ) -> dict[str, tuple[dict[str, float | None], dict[str, str]]]:
     """Case id -> (judge metrics, judge reasons). Unanswerable cases are scored by `refused` only.
 
     `judge_identity` maps each metric to everything that produced its scores (model, settings, metric
-    prompt and parameters); it keys the judgment cache together with the test case.
+    prompt and parameters); it keys the judgment cache together with the test case. With `refusal_rule`, a
+    refused answerable case gets REFUSAL_SCORES on those metrics without calling the judge.
     """
     out = {}
     for n, c in enumerate(cases, 1):
@@ -171,6 +178,9 @@ def judge_all(
                 retrieval_context=[text for _, text in retrieved[c.id][0]],
             )
             for name in metrics:
+                if refusal_rule and name in REFUSAL_SCORES and is_refusal(test_case.actual_output):
+                    scores[name], reasons[name] = REFUSAL_SCORES[name], "refusal: scored by the rubric rule"
+                    continue
                 key = [
                     name,
                     judge_identity[name],
@@ -199,8 +209,14 @@ def judge_all(
     return out
 
 
-def deepeval_judge(config: RagConfig) -> tuple[Judge, dict[str, dict]]:
-    """The judge and its identity per metric (see judge_all)."""
+def deepeval_judge(
+    config: RagConfig,
+    *,
+    think: bool = JUDGE_THINK,
+    correctness_steps: list[str] = CORRECTNESS_STEPS,
+    penalize_ambiguous_claims: bool = False,
+) -> tuple[Judge, dict[str, dict]]:
+    """The judge and its identity per metric (see judge_all). The keywords are the calibration variants."""
     from deepeval.metrics import (
         AnswerRelevancyMetric,
         ContextualPrecisionMetric,
@@ -216,7 +232,7 @@ def deepeval_judge(config: RagConfig) -> tuple[Judge, dict[str, dict]]:
         # DeepEval never passes `think`, and gemma4 thinks by default: about 6x the tokens per call
         def load_model(self, async_mode: bool = False):
             client = super().load_model(async_mode)
-            client.chat = functools.partial(client.chat, think=JUDGE_THINK)
+            client.chat = functools.partial(client.chat, think=think)
             return client
 
     # OllamaModel sends the metric's pydantic schema as Ollama's `format`, so replies are constrained JSON
@@ -226,11 +242,11 @@ def deepeval_judge(config: RagConfig) -> tuple[Judge, dict[str, dict]]:
         "contextual_precision": ContextualPrecisionMetric(**common),
         "contextual_recall": ContextualRecallMetric(**common),
         "contextual_relevancy": ContextualRelevancyMetric(**common),
-        "faithfulness": FaithfulnessMetric(**common),
+        "faithfulness": FaithfulnessMetric(penalize_ambiguous_claims=penalize_ambiguous_claims, **common),
         "answer_relevancy": AnswerRelevancyMetric(**common),
         "correctness": GEval(
             name="Correctness",
-            evaluation_steps=CORRECTNESS_STEPS,
+            evaluation_steps=correctness_steps,
             evaluation_params=[
                 SingleTurnParams.INPUT,
                 SingleTurnParams.ACTUAL_OUTPUT,
@@ -248,7 +264,7 @@ def deepeval_judge(config: RagConfig) -> tuple[Judge, dict[str, dict]]:
     settings = {
         "deepeval": deepeval.__version__,  # pins the metric prompt templates
         "model": config.judge_model,
-        "think": JUDGE_THINK,
+        "think": think,
         "temperature": model.temperature,
         "generation_kwargs": model.generation_kwargs,
     }
@@ -342,6 +358,21 @@ def write_run(run: Run, *, output_dir: Path | None = None) -> Path:
     path = output_dir / f"{run.run_id}.json"
     path.write_text(run.model_dump_json(indent=2), encoding="utf-8")
     load_run(path)  # what was written must load back as a contract Run
+    return path
+
+
+def run_tag(path: Path) -> str:
+    """What follows the nonce in a run file's id, e.g. a matrix config or a judge variant ("" if none)."""
+    parts = path.stem.split("-", 3)
+    return parts[3] if len(parts) == 4 else ""
+
+
+def replace_run(run: Run, output_dir: Path) -> Path:
+    """Write the run; only then delete earlier runs in output_dir with the same tag."""
+    path = write_run(run, output_dir=output_dir)
+    for old in output_dir.glob("*.json") if run_tag(path) else ():  # an untagged run replaces nothing
+        if old != path and run_tag(old) == run_tag(path):
+            old.unlink()
     return path
 
 

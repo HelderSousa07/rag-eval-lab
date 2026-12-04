@@ -83,3 +83,14 @@ def test_judge_agreement_rejects_an_answer_different_from_the_labeled_run():
     candidate = run.model_copy(update={"cases": [changed]})
     with pytest.raises(ValueError, match=label.id):
         C.judge_agreement([label], candidate)
+
+
+def test_v2_runs_pass_at_the_v2_thresholds_and_other_runs_at_v1():
+    run = L.pinned_run()
+    dev = next(lb for lb in L.load_labels(L.LABELS) if lb.split == "dev" and lb.correct == "pass")
+    case = next(c for c in run.cases if c.id == dev.id)
+    scored = case.model_copy(update={"metrics": {"correctness": 0.7, "faithfulness": 0.8}})
+    for suffix, correct_agrees in (("variant", True), ("test-v2", False)):
+        variant = run.model_copy(update={"run_id": f"{run.run_id}-{suffix}", "cases": [scored]})
+        assert C.judge_agreement([dev], variant)["correctness"].agreement == correct_agrees
+    assert C.PASS_THRESHOLDS["v1"] == {"correctness": 0.5, "faithfulness": 0.5}

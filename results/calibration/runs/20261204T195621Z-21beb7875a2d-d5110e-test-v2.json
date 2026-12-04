@@ -1,0 +1,1067 @@
+{
+  "run_id": "20261204T195621Z-21beb7875a2d-d5110e-test-v2",
+  "config_hash": "21beb7875a2d",
+  "config": {
+    "chunk_size": 1000,
+    "chunk_overlap": 150,
+    "embedding_model": "bge-m3",
+    "top_k": 5,
+    "hybrid": false,
+    "generator_model": "qwen3:8b",
+    "judge_model": "gemma4:e4b",
+    "prompt_version": "v1"
+  },
+  "created_at": "2026-12-04T19:56:21.569550Z",
+  "cases": [
+    {
+      "id": "fact-0010",
+      "retrieved": [
+        {
+          "doc": "advanced/request-body-limits.md",
+          "heading": "request-body-limits",
+          "chunk_id": "advanced/request-body-limits.md#request-body-limits:0",
+          "score": 0.6964352986295012
+        },
+        {
+          "doc": "advanced/request-body-limits.md",
+          "heading": "what-counts-toward-the-limit",
+          "chunk_id": "advanced/request-body-limits.md#what-counts-toward-the-limit:0",
+          "score": 0.6961054663314167
+        },
+        {
+          "doc": "advanced/request-body-limits.md",
+          "heading": "set-limits-for-form-fields-and-files",
+          "chunk_id": "advanced/request-body-limits.md#set-limits-for-form-fields-and-files:0",
+          "score": 0.6869095427052424
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-that-need-more-than-one-resource",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
+          "score": 0.6798512214978575
+        },
+        {
+          "doc": "advanced/request-body-limits.md",
+          "heading": "set-a-default-for-a-router",
+          "chunk_id": "advanced/request-body-limits.md#set-a-default-for-a-router:0",
+          "score": 0.6788989778082724
+        }
+      ],
+      "answer": "You can set different request body limits for different endpoints in FastAPI by using the `max_body_size` parameter when creating your FastAPI app, setting it on an `APIRouter`, or specifying it directly on a path operation.\n\nHere is an example:\n\n```python\nfrom fastapi import FastAPI, APIRouter\n\napp = FastAPI(max_body_size=1024 * 1024)  # 1 MiB for the app\n\nrouter = APIRouter(max_body_size=1024 * 1024 * 100)  # 100 MiB for the router\n\n@router.post(\"/items\")\ndef create_item():\n    return {\"message\": \"Item created\"}\n\n@router.post(\"/uploads/small\")\ndef upload_small_file():\n    return {\"message\": \"Small file uploaded\"}\n\napp.include_router(router)\n```\n\nIn this example:\n- The app has a limit of 1 MiB.\n- The router has a limit of 100 MiB.\n- The endpoint `/uploads/small` can have its own limit set if needed, overriding the router or app's limit.",
+      "latency_ms": 4348.627499999566,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 0.8,
+        "faithfulness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly identifies the methods for setting limits (`max_body_size` on app, APIRouter, or path operation) and provides a working example. However, it fails to cover the specific detail from the expected output regarding the limits for the endpoints: the expected output specifies that `POST /uploads/small` has a limit of 10 MiB, which is not reflected or explicitly stated in the actual output's explanation.",
+        "faithfulness": "The score is 1.00 because there are no contradictions, indicating the actual output is perfectly faithful to the retrieval context."
+      }
+    },
+    {
+      "id": "fact-0034",
+      "retrieved": [
+        {
+          "doc": "reference/templating.md",
+          "heading": "templating-jinja2templates",
+          "chunk_id": "reference/templating.md#templating-jinja2templates:0",
+          "score": 0.7843181555337846
+        },
+        {
+          "doc": "advanced/templates.md",
+          "heading": "using-jinja2templates",
+          "chunk_id": "advanced/templates.md#using-jinja2templates:0",
+          "score": 0.754715811853023
+        },
+        {
+          "doc": "advanced/templates.md",
+          "heading": "templates",
+          "chunk_id": "advanced/templates.md#templates:0",
+          "score": 0.6899609993091869
+        },
+        {
+          "doc": "advanced/templates.md",
+          "heading": "templates-and-static-files",
+          "chunk_id": "advanced/templates.md#templates-and-static-files:0",
+          "score": 0.6287147020801407
+        },
+        {
+          "doc": "advanced/templates.md",
+          "heading": "using-jinja2templates",
+          "chunk_id": "advanced/templates.md#using-jinja2templates:1",
+          "score": 0.6033806658673724
+        }
+      ],
+      "answer": "To render a Jinja2 template in FastAPI, follow these steps:\n\n1. Import the `Jinja2Templates` class from `fastapi.templating`.\n2. Create a `templates` object that you can reuse later.\n3. Declare a `Request` parameter in the path operation.\n4. Use the `templates` object to render and return a `TemplateResponse`, passing the name of the template, the request object, and a context dictionary.\n\nHere is a short code example:\n\n```python\nfrom fastapi import FastAPI, Request\nfrom fastapi.templating import Jinja2Templates\n\napp = FastAPI()\ntemplates = Jinja2Templates(directory=\"templates\")\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(request: Request, item_id: int):\n    return templates.TemplateResponse(\"item.html\", {\"request\": request, \"item_id\": item_id})\n```",
+      "latency_ms": 3325.5648000013025,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 0.8
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately covers all key points mentioned in the expected output: importing `Jinja2Templates`, creating a `templates` object, declaring a `Request` parameter, and using `TemplateResponse` with the template name, request object, and context dictionary. The inclusion of a code example is acceptable per the evaluation steps.",
+        "faithfulness": "The score is 0.80 because there were no specific contradictions found in the provided list, suggesting the actual output was largely faithful to the retrieval context."
+      }
+    },
+    {
+      "id": "fact-0106",
+      "retrieved": [
+        {
+          "doc": "tutorial/background-tasks.md",
+          "heading": "technical-details",
+          "chunk_id": "tutorial/background-tasks.md#technical-details:0",
+          "score": 0.7752981809262692
+        },
+        {
+          "doc": "tutorial/background-tasks.md",
+          "heading": "using-backgroundtasks",
+          "chunk_id": "tutorial/background-tasks.md#using-backgroundtasks:0",
+          "score": 0.7433147438449199
+        },
+        {
+          "doc": "tutorial/background-tasks.md",
+          "heading": "dependency-injection",
+          "chunk_id": "tutorial/background-tasks.md#dependency-injection:0",
+          "score": 0.743212510410136
+        },
+        {
+          "doc": "reference/background.md",
+          "heading": "background-tasks-backgroundtasks",
+          "chunk_id": "reference/background.md#background-tasks-backgroundtasks:0",
+          "score": 0.7246218790586247
+        },
+        {
+          "doc": "tutorial/background-tasks.md",
+          "heading": "caveat",
+          "chunk_id": "tutorial/background-tasks.md#caveat:0",
+          "score": 0.7095358055236617
+        }
+      ],
+      "answer": "`BackgroundTasks` in FastAPI is used to schedule the execution of background tasks after the response is sent. It allows you to run tasks asynchronously, such as sending emails or logging messages, without blocking the main application flow. You can declare a parameter in a path operation function or dependency function with the type `BackgroundTasks` to use it for scheduling these tasks.",
+      "latency_ms": 1581.1327000010351,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.2,
+        "ndcg@5": 0.38685280723454163,
+        "refused": 0.0,
+        "correctness": 0.9,
+        "faithfulness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately covers the key points of the expected output, explaining that BackgroundTasks schedules tasks after the response is sent, which aligns with the expected function of running tasks while the main process continues. There are no contradictions, and the extra detail provided (like mentioning declaring a parameter) is acceptable.",
+        "faithfulness": "The score is 1.00 because there are no contradictions, indicating the actual output is perfectly faithful to the retrieval context."
+      }
+    },
+    {
+      "id": "fact-0190",
+      "retrieved": [
+        {
+          "doc": "deployment/concepts.md",
+          "heading": "server-memory",
+          "chunk_id": "deployment/concepts.md#server-memory:0",
+          "score": 0.681191947723798
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:6",
+          "score": 0.6288832223083307
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:4",
+          "score": 0.6274472424230786
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "choose-a-limit-for-your-application",
+          "chunk_id": "advanced/advanced-dependencies.md#choose-a-limit-for-your-application:0",
+          "score": 0.616429903384335
+        },
+        {
+          "doc": "fastapi-cli.md",
+          "heading": "fastapi-cli",
+          "chunk_id": "fastapi-cli.md#fastapi-cli:3",
+          "score": 0.6147074469149314
+        }
+      ],
+      "answer": "A FastAPI app with a 1 GB model and 4 workers will consume at least 4 GB of RAM. Each worker process will consume 1 GB of RAM, leading to a total of 4 GB of RAM usage.",
+      "latency_ms": 1408.8943999995536,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately reflects the expected output, stating the minimum RAM consumption is 4 GB for a FastAPI app with a 1 GB model and 4 workers. It provides additional detail ('Each worker process will consume 1 GB of RAM, leading to a total of 4 GB of RAM usage'), which is permitted by the evaluation steps.",
+        "faithfulness": "The score is 1.00 because there are no contradictions, indicating the actual output is perfectly faithful to the retrieval context."
+      }
+    },
+    {
+      "id": "fact-0221",
+      "retrieved": [
+        {
+          "doc": "how-to/extending-openapi.md",
+          "heading": "cache-the-openapi-schema",
+          "chunk_id": "how-to/extending-openapi.md#cache-the-openapi-schema:0",
+          "score": 0.765458012662461
+        },
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "openapi",
+          "chunk_id": "tutorial/first-steps.md#openapi:0",
+          "score": 0.7120337200754094
+        },
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "check-the-openapi-json",
+          "chunk_id": "tutorial/first-steps.md#check-the-openapi-json:0",
+          "score": 0.6931478599451535
+        },
+        {
+          "doc": "tutorial/security/first-steps.md",
+          "heading": "use-it",
+          "chunk_id": "tutorial/security/first-steps.md#use-it:0",
+          "score": 0.6775716402223244
+        },
+        {
+          "doc": "tutorial/first-steps.md",
+          "heading": "what-is-openapi-for",
+          "chunk_id": "tutorial/first-steps.md#what-is-openapi-for:0",
+          "score": 0.6707574007545601
+        }
+      ],
+      "answer": "You can use the `.openapi_schema` property as a cache to store your generated OpenAPI schema. This way, your application won't have to generate the schema every time a user opens your API docs. It will be generated only once, and then the same cached schema will be used for the next requests.\n\nHere is a short code example:\n\n```python\nfrom fastapi import FastAPI\napp = FastAPI()\n\n# Generate the schema once and cache it\napp.openapi_schema = app.openapi()\n```",
+      "latency_ms": 31509.416499997315,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 0.4
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately addresses the core concept from the expected output—using `.openapi_schema` to cache the schema and avoid regeneration—and even provides a helpful code example. It fully covers the key points without contradiction, aligning strongly with the evaluation criteria.",
+        "faithfulness": "The score is 0.40 because the actual output makes claims about `.openapi_schema` preventing schema regeneration and being generated only once, which is not explicitly stated in the context, and the context also lacks code examples and specific code snippets for the property."
+      }
+    },
+    {
+      "id": "fact-0223",
+      "retrieved": [
+        {
+          "doc": "tutorial/bigger-applications.md",
+          "heading": "path-operations-with-apirouter",
+          "chunk_id": "tutorial/bigger-applications.md#path-operations-with-apirouter:0",
+          "score": 0.6842208057479136
+        },
+        {
+          "doc": "tutorial/bigger-applications.md",
+          "heading": "include-a-path-operation",
+          "chunk_id": "tutorial/bigger-applications.md#include-a-path-operation:0",
+          "score": 0.6770221837573934
+        },
+        {
+          "doc": "tutorial/bigger-applications.md",
+          "heading": "another-module-with-apirouter",
+          "chunk_id": "tutorial/bigger-applications.md#another-module-with-apirouter:0",
+          "score": 0.6699341246724106
+        },
+        {
+          "doc": "tutorial/bigger-applications.md",
+          "heading": "include-an-apirouter-in-another",
+          "chunk_id": "tutorial/bigger-applications.md#include-an-apirouter-in-another:0",
+          "score": 0.6520896855638667
+        },
+        {
+          "doc": "advanced/openapi-callbacks.md",
+          "heading": "add-the-callback-router",
+          "chunk_id": "advanced/openapi-callbacks.md#add-the-callback-router:0",
+          "score": 0.6448009828667784
+        }
+      ],
+      "answer": "You can set a common prefix for multiple path operations in FastAPI using `APIRouter` by specifying the `prefix` parameter when creating the `APIRouter` instance. This prefix is added to all the paths of the path operations defined in that router. Here's a short code example:\n\n```python\nfrom fastapi import APIRouter\n\nrouter = APIRouter(prefix=\"/items\")\n\n@router.get(\"/{item_id}\")\nasync def read_item(item_id: str):\n    return {\"item_id\": item_id}\n```\n\nIn this example, the `prefix` is set to `/items`, so the actual path for the `read_item` endpoint will be `/items/{item_id}`.",
+      "latency_ms": 2819.1232999997737,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 0.6666666666666666
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly aligns with the expected output. It correctly identifies that the `prefix` parameter in `APIRouter` is the solution, matching the core concept. Furthermore, it provides a concrete code example, which is allowed by the evaluation steps, and this example perfectly illustrates the concept described in the expected output.",
+        "faithfulness": "The score is 0.67 because the actual output likely made an assumption about how setting a prefix of `/items` results in the path `/items/{item_id}` for a specific endpoint, which the retrieval context only mentions is possible but does not explicitly exemplify."
+      }
+    },
+    {
+      "id": "fact-0269",
+      "retrieved": [
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "json-responses",
+          "chunk_id": "advanced/custom-response.md#json-responses:0",
+          "score": 0.7396533799212313
+        },
+        {
+          "doc": "advanced/response-directly.md",
+          "heading": "how-a-response-model-works",
+          "chunk_id": "advanced/response-directly.md#how-a-response-model-works:0",
+          "score": 0.7249589551012212
+        },
+        {
+          "doc": "advanced/dataclasses.md",
+          "heading": "using-dataclasses",
+          "chunk_id": "advanced/dataclasses.md#using-dataclasses:0",
+          "score": 0.7055009694563561
+        },
+        {
+          "doc": "advanced/response-directly.md",
+          "heading": "return-a-response-directly",
+          "chunk_id": "advanced/response-directly.md#return-a-response-directly:0",
+          "score": 0.6964670125140353
+        },
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "orjson-or-response-model",
+          "chunk_id": "advanced/custom-response.md#orjson-or-response-model:0",
+          "score": 0.6850820605134055
+        }
+      ],
+      "answer": "FastAPI serializes data using Pydantic for response models by leveraging Pydantic's capabilities to convert the data into JSON bytes directly. When you declare a response model in a path operation, FastAPI uses Pydantic to serialize the data without intermediate steps like `jsonable_encoder`. This process is more efficient and utilizes Rust-based mechanisms under the hood, providing better performance compared to using `jsonable_encoder` or `JSONResponse`. Here's a short code example:\n\n```python\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n    price: float\n\n@app.get(\"/items/{item_id}\")\ndef read_item(item_id: int, q: str = None):\n    return {\"item_id\": item_id, \"q\": q}\n```\n\nIn this example, the `Item` model is used as a response model, and FastAPI will serialize the returned data using Pydantic.",
+      "latency_ms": 28012.43869999962,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 0.75
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly aligns with the expected output, covering the key points such as using Pydantic for direct JSON byte generation and being more efficient than `jsonable_encoder` or `JSONResponse`. It also includes extra, relevant detail (a code example) which is permitted by the evaluation steps, and there are no contradictions.",
+        "faithfulness": "The score is 0.75 because the actual output likely mentioned the 'Item' model for serialization, but the retrieval context does not contain this specific example, only general information about FastAPI using Pydantic for JSON serialization."
+      }
+    },
+    {
+      "id": "fact-0284",
+      "retrieved": [
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "fastapi-app-with-tags",
+          "chunk_id": "advanced/generate-clients.md#fastapi-app-with-tags:0",
+          "score": 0.7168185174855417
+        },
+        {
+          "doc": "advanced/generate-clients.md",
+          "heading": "custom-generate-unique-id-function",
+          "chunk_id": "advanced/generate-clients.md#custom-generate-unique-id-function:0",
+          "score": 0.6651396766912799
+        },
+        {
+          "doc": "tutorial/path-operation-configuration.md",
+          "heading": "tags-with-enums",
+          "chunk_id": "tutorial/path-operation-configuration.md#tags-with-enums:0",
+          "score": 0.6464630686782981
+        },
+        {
+          "doc": "advanced/dataclasses.md",
+          "heading": "dataclasses-in-nested-data-structures",
+          "chunk_id": "advanced/dataclasses.md#dataclasses-in-nested-data-structures:1",
+          "score": 0.6452285299027142
+        },
+        {
+          "doc": "tutorial/dependencies/index.md",
+          "heading": "simple-usage",
+          "chunk_id": "tutorial/dependencies/index.md#simple-usage:0",
+          "score": 0.6282028197043698
+        }
+      ],
+      "answer": "FastAPI path operations use tags for categorization by associating them with specific groups. Tags are used to separate different groups of *path operations*. For example, you can have a tag for **items** and another for **users**. These tags help in organizing and managing the *path operations* within a larger application. The tags can be defined using an `Enum` for consistency, especially in bigger applications.",
+      "latency_ms": 1840.628599999036,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.7,
+        "faithfulness": 0.6
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly addresses the core concept of using tags for categorization, aligning with the input. However, it misses the key detail from the expected output regarding the use of the `tags` parameter and the fact that the tag order determines the display order in the UI, which lowers the score.",
+        "faithfulness": "The score is 0.60 because there were no specific contradictions found in the provided list, suggesting the actual output was moderately faithful to the retrieval context."
+      }
+    },
+    {
+      "id": "mhop-0020",
+      "retrieved": [
+        {
+          "doc": "advanced/events.md",
+          "heading": "lifespan",
+          "chunk_id": "advanced/events.md#lifespan:0",
+          "score": 0.7295519034018565
+        },
+        {
+          "doc": "advanced/events.md",
+          "heading": "alternative-events-deprecated",
+          "chunk_id": "advanced/events.md#alternative-events-deprecated:0",
+          "score": 0.6938543615261941
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:6",
+          "score": 0.6383980699084522
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-that-need-more-than-one-resource",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
+          "score": 0.6382632943267494
+        },
+        {
+          "doc": "index.md",
+          "heading": "opinions",
+          "chunk_id": "index.md#opinions:4",
+          "score": 0.634471190903887
+        }
+      ],
+      "answer": "Combining startup and shutdown logic in FastAPI improves resource management by allowing you to load necessary resources (like models or database connections) during startup and release them during shutdown. This ensures that resources are available when the application starts handling requests and are properly freed up when the application is shutting down, preventing memory leaks and optimizing performance.\n\nHere's a short code example:\n\n```python\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\nasync def lifespan(app):\n    # Startup logic: load model or resources\n    print(\"Loading model...\")\n    model = load_model()\n    yield\n    # Shutdown logic: unload model or release resources\n    print(\"Unloading model...\")\n    unload_model(model)\n\n@app.get(\"/\")\nasync def read_root():\n    return {\"message\": \"Hello World\"}\n```\n\nIn this example, the `lifespan` function is used to define startup and shutdown logic. The model is loaded before the application starts handling requests and is unloaded after the application finishes handling requests.",
+      "latency_ms": 3900.1459000028262,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.8,
+        "faithfulness": 0.25
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly addresses the core concept of improving resource management by loading/releasing resources during startup/shutdown, aligning with the expected output's meaning. It also provides a relevant code example, which is permitted by the evaluation steps. However, it misses the specific emphasis from the expected output regarding using the `lifespan` feature as a single, coordinated block and mentioning the ASGI Lifespan Protocol.",
+        "faithfulness": "The score is 0.25 because the actual output incorrectly claims that the execution timing (code before/after `yield`) *improves resource management* or *prevents memory leaks and optimizes performance*, when the retrieval context only describes the execution timing during *startup* and *shutdown* without explicitly stating these benefits."
+      }
+    },
+    {
+      "id": "mhop-0138",
+      "retrieved": [
+        {
+          "doc": "tutorial/sql-databases.md",
+          "heading": "heropublic-the-public-data-model",
+          "chunk_id": "tutorial/sql-databases.md#heropublic-the-public-data-model:0",
+          "score": 0.6797119919076937
+        },
+        {
+          "doc": "tutorial/sql-databases.md",
+          "heading": "create-with-herocreate-and-return-a-heropublic",
+          "chunk_id": "tutorial/sql-databases.md#create-with-herocreate-and-return-a-heropublic:0",
+          "score": 0.6757896190256791
+        },
+        {
+          "doc": "tutorial/sql-databases.md",
+          "heading": "create-with-herocreate-and-return-a-heropublic",
+          "chunk_id": "tutorial/sql-databases.md#create-with-herocreate-and-return-a-heropublic:1",
+          "score": 0.6528047839950619
+        },
+        {
+          "doc": "tutorial/sql-databases.md",
+          "heading": "herocreate-the-data-model-to-create-a-hero",
+          "chunk_id": "tutorial/sql-databases.md#herocreate-the-data-model-to-create-a-hero:0",
+          "score": 0.6367114672205284
+        },
+        {
+          "doc": "tutorial/sql-databases.md",
+          "heading": "hero-the-table-model",
+          "chunk_id": "tutorial/sql-databases.md#hero-the-table-model:0",
+          "score": 0.5398873153740869
+        }
+      ],
+      "answer": "`HeroPublic` and `HeroCreate` differ in terms of data handling and field inclusion as follows:\n\n- **`HeroPublic`** is the model used to **return data** to API clients. It includes fields like `id`, `name`, and `age`, and ensures that `id` is always an `int` (not `None`). It **does not include** `secret_name`, which is kept private.\n  \n- **`HeroCreate`** is the model used to **validate data** sent by clients when creating a new hero. It includes fields like `name`, `age`, and `secret_name`. The `secret_name` is stored in the database but **not returned** to clients, ensuring privacy (similar to handling passwords).\n\n### Code Example:\n```python\n# HeroPublic (returned to clients)\nclass HeroPublic(BaseModel):\n    id: int\n    name: str\n    age: int\n\n# HeroCreate (used to validate input)\nclass HeroCreate(BaseModel):\n    name: str\n    age: int\n    secret_name: str\n```",
+      "latency_ms": 4192.149900001823,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 0.9197207891481876,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 0.8
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately covers all key points from the expected output, correctly detailing that `HeroPublic` returns data with fields like `id`, `name`, and `age` (and `id` being an `int`), and that `HeroCreate` validates input with fields like `name`, `age`, and `secret_name` which is not returned. The inclusion of the code example is acceptable extra detail.",
+        "faithfulness": "The score is 0.80 because the actual output likely made assumptions about the structure of `HeroPublic` and `HeroCreate` (e.g., assuming specific types for `name` and `age` or inheritance from `BaseModel`) which were not explicitly stated in the retrieval context, leading to ambiguity."
+      }
+    },
+    {
+      "id": "mhop-0196",
+      "retrieved": [
+        {
+          "doc": "deployment/docker.md",
+          "heading": "recap",
+          "chunk_id": "deployment/docker.md#recap:0",
+          "score": 0.6770254111352745
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "fastapi-in-containers-docker",
+          "chunk_id": "deployment/docker.md#fastapi-in-containers-docker:0",
+          "score": 0.671937249855304
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "previous-steps-before-starting-and-containers",
+          "chunk_id": "deployment/docker.md#previous-steps-before-starting-and-containers:0",
+          "score": 0.6633674674081076
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "container-images",
+          "chunk_id": "deployment/docker.md#container-images:1",
+          "score": 0.6586186942216881
+        },
+        {
+          "doc": "deployment/docker.md",
+          "heading": "deployment-concepts",
+          "chunk_id": "deployment/docker.md#deployment-concepts:0",
+          "score": 0.6523003279579214
+        }
+      ],
+      "answer": "Docker and Kubernetes simplify FastAPI deployment strategies by providing tools to handle **deployment concepts** such as HTTPS, running on startup, restarts, replication, memory, and previous steps before starting. These tools make it straightforward to manage and deploy FastAPI applications in a containerized environment. For example, Docker allows you to build and run container images, while Kubernetes helps manage containerized applications at scale. This approach ensures consistency, security, and replicability across different environments.",
+      "latency_ms": 2032.3738000006415,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.7,
+        "faithfulness": 0.75
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly identifies the roles of Docker and Kubernetes in simplifying FastAPI deployment, aligning with the core meaning of the expected output. However, it lacks the specific detail mentioned in the expected output regarding Docker building an image from scratch for a single Uvicorn process, which is a key missing point.",
+        "faithfulness": "The score is 0.75 because the actual output likely overstates the roles of Docker and Kubernetes, suggesting Docker builds and runs images while Kubernetes manages them at scale, when the context only mentions both systems have deployment capabilities without specifying those exact roles."
+      }
+    },
+    {
+      "id": "mhop-0204",
+      "retrieved": [
+        {
+          "doc": "reference/staticfiles.md",
+          "heading": "static-files-staticfiles",
+          "chunk_id": "reference/staticfiles.md#static-files-staticfiles:0",
+          "score": 0.7388759596950785
+        },
+        {
+          "doc": "tutorial/static-files.md",
+          "heading": "use-staticfiles",
+          "chunk_id": "tutorial/static-files.md#use-staticfiles:0",
+          "score": 0.714204746782761
+        },
+        {
+          "doc": "tutorial/static-files.md",
+          "heading": "static-files",
+          "chunk_id": "tutorial/static-files.md#static-files:0",
+          "score": 0.6912161953804468
+        },
+        {
+          "doc": "tutorial/static-files.md",
+          "heading": "details",
+          "chunk_id": "tutorial/static-files.md#details:0",
+          "score": 0.6775992432339988
+        },
+        {
+          "doc": "advanced/templates.md",
+          "heading": "templates-and-static-files",
+          "chunk_id": "advanced/templates.md#templates-and-static-files:0",
+          "score": 0.6503667408264828
+        }
+      ],
+      "answer": "You can use `StaticFiles` to serve static files in FastAPI by mounting a `StaticFiles()` instance in a specific path. Here's how you can do it:\n\n1. Import `StaticFiles` from `fastapi.staticfiles` or `starlette.staticfiles`.\n2. Mount the `StaticFiles` instance in a specific path using the `app.mount()` method.\n\nExample code:\n```python\nfrom fastapi import FastAPI\nfrom fastapi.staticfiles import StaticFiles\n\napp = FastAPI()\n\napp.mount(\"/static\", StaticFiles(directory=\"static\"), name=\"static\")\n```\n\nIn this example, static files from the `static` directory will be served at the `/static` path.",
+      "latency_ms": 2673.6233000010543,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "ndcg@5": 0.6934264036172708,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 0.4
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly aligns with the expected output. It correctly explains the use of `StaticFiles` by importing and mounting it, and the provided example code perfectly matches the core functionality described in the expected output, satisfying all comparison criteria.",
+        "faithfulness": "The score is 0.40 because the actual output makes assumptions that are not explicitly stated in the retrieval context, such as assuming the mounting is done via `app.mount()`, providing a specific example code like `app.mount(\"/static\", StaticFiles(directory=\"static\"), name=\"static\")`, and explicitly stating the directory parameter is set to \"static\" when the context only describes the general behavior."
+      }
+    },
+    {
+      "id": "mhop-0216",
+      "retrieved": [
+        {
+          "doc": "advanced/wsgi.md",
+          "heading": "using-wsgimiddleware",
+          "chunk_id": "advanced/wsgi.md#using-wsgimiddleware:0",
+          "score": 0.7421735066266297
+        },
+        {
+          "doc": "advanced/wsgi.md",
+          "heading": "including-wsgi-flask-django-others",
+          "chunk_id": "advanced/wsgi.md#including-wsgi-flask-django-others:0",
+          "score": 0.7162692762176035
+        },
+        {
+          "doc": "advanced/wsgi.md",
+          "heading": "check-it",
+          "chunk_id": "advanced/wsgi.md#check-it:0",
+          "score": 0.6666514685047538
+        },
+        {
+          "doc": "deployment/manually.md",
+          "heading": "asgi-servers",
+          "chunk_id": "deployment/manually.md#asgi-servers:0",
+          "score": 0.637143833548388
+        },
+        {
+          "doc": "alternatives.md",
+          "heading": "starlette",
+          "chunk_id": "alternatives.md#starlette:1",
+          "score": 0.6337186860227072
+        }
+      ],
+      "answer": "To mount a WSGI app like Flask or Django using `a2wsgi` in FastAPI, follow these steps:\n\n1. Install the `a2wsgi` package using `uv add a2wsgi`.\n2. Import `WSGIMiddleware` from `a2wsgi`.\n3. Wrap your WSGI application (e.g., Flask or Django) with `WSGIMiddleware`.\n4. Mount the wrapped application under a specific path in your FastAPI app.\n\nHere is a short code example:\n\n```python\nfrom fastapi import FastAPI\nfrom a2wsgi import WSGIMiddleware\nfrom my_flask_app import app  # Assuming this is your Flask app\n\nfastapi_app = FastAPI()\n\n# Wrap the Flask app with WSGIMiddleware\nwsgi_app = WSGIMiddleware(app)\n\n# Mount the WSGI app under the path '/v1/'\nfastapi_app.mount(\"/v1/\", wsgi_app)\n```\n\nThis setup will handle requests under the path `/v1/` with your Flask application and other requests with FastAPI.",
+      "latency_ms": 4197.55989999976,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 0.6666666666666666
+      },
+      "judge_reasons": {
+        "correctness": "The actual output strongly aligns with the expected output, covering the key steps: importing `WSGIMiddleware`, wrapping the WSGI app, and mounting it under a specific path. It also provides a helpful code example, which is allowed by the evaluation steps, and does not contradict the expected meaning.",
+        "faithfulness": "The score is 0.67 because the actual output incorrectly suggests the installation command is `uv add a2wsgi`, when the retrieval context only states that `a2wsgi` must be added to the project without specifying the exact installation command."
+      }
+    },
+    {
+      "id": "xl-0008",
+      "retrieved": [
+        {
+          "doc": "tutorial/body-multiple-params.md",
+          "heading": "singular-values-in-body",
+          "chunk_id": "tutorial/body-multiple-params.md#singular-values-in-body:0",
+          "score": 0.6281749504100204
+        },
+        {
+          "doc": "index.md",
+          "heading": "recap",
+          "chunk_id": "index.md#recap:2",
+          "score": 0.6232891255797341
+        },
+        {
+          "doc": "tutorial/body.md",
+          "heading": "request-body-path-query-parameters",
+          "chunk_id": "tutorial/body.md#request-body-path-query-parameters:0",
+          "score": 0.619309758645213
+        },
+        {
+          "doc": "tutorial/body-multiple-params.md",
+          "heading": "multiple-body-parameters",
+          "chunk_id": "tutorial/body-multiple-params.md#multiple-body-parameters:1",
+          "score": 0.6176829098525733
+        },
+        {
+          "doc": "advanced/using-request-directly.md",
+          "heading": "details-about-the-request-object",
+          "chunk_id": "advanced/using-request-directly.md#details-about-the-request-object:0",
+          "score": 0.6137498549036429
+        }
+      ],
+      "answer": "Não sei: a documentação fornecida não responde a isso.",
+      "latency_ms": 956.2463000002026,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 1.0,
+        "correctness": 0.0,
+        "faithfulness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "refusal: scored by the rubric rule",
+        "faithfulness": "refusal: scored by the rubric rule"
+      }
+    },
+    {
+      "id": "xl-0011",
+      "retrieved": [
+        {
+          "doc": "advanced/opentelemetry.md",
+          "heading": "fastapi-cloud",
+          "chunk_id": "advanced/opentelemetry.md#fastapi-cloud:0",
+          "score": 0.7775034650532942
+        },
+        {
+          "doc": "advanced/opentelemetry.md",
+          "heading": "run-the-app",
+          "chunk_id": "advanced/opentelemetry.md#run-the-app:0",
+          "score": 0.6360507878087309
+        },
+        {
+          "doc": "index.md",
+          "heading": "fastapi",
+          "chunk_id": "index.md#fastapi:0",
+          "score": 0.6293708612081379
+        },
+        {
+          "doc": "help-fastapi.md",
+          "heading": "try-fastapi-cloud",
+          "chunk_id": "help-fastapi.md#try-fastapi-cloud:0",
+          "score": 0.6245206058801713
+        },
+        {
+          "doc": "deployment/cloud.md",
+          "heading": "cloud-providers-sponsors",
+          "chunk_id": "deployment/cloud.md#cloud-providers-sponsors:0",
+          "score": 0.6223089361030879
+        }
+      ],
+      "answer": "No FastAPI Cloud Pro, você pode visualizar métricas no [dashboard de métricas](https://fastapicloud.com/docs/monitoring-and-performance/métricas/). Nesse dashboard, você pode ver contagens de solicitações, taxas de erros e tempos de resposta.",
+      "latency_ms": 1544.1151000013633,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 0.9,
+        "faithfulness": 0.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output successfully covers all key points from the expected output, including the link and the metrics available (request counts, error rates, response times). The only minor deviation is the language used in the URL within the actual output ('métricas') versus the expected output ('metrics'), but this is judged based on meaning, which aligns.",
+        "faithfulness": "The score is 0.00 because the actual output incorrectly claimed that Pro plans do not allow viewing metrics, which contradicts the retrieval context stating that 'Pro plans on FastAPI Cloud allow viewing request counts, error rates, and response times in the Metrics dashboard.'"
+      }
+    },
+    {
+      "id": "xl-0027",
+      "retrieved": [
+        {
+          "doc": "tutorial/response-model.md",
+          "heading": "annotate-a-response-subclass",
+          "chunk_id": "tutorial/response-model.md#annotate-a-response-subclass:0",
+          "score": 0.7180319506824004
+        },
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "custom-response-html-stream-file-others",
+          "chunk_id": "advanced/custom-response.md#custom-response-html-stream-file-others:0",
+          "score": 0.7124077057745333
+        },
+        {
+          "doc": "reference/response.md",
+          "heading": "response-class",
+          "chunk_id": "reference/response.md#response-class:0",
+          "score": 0.6966585415345238
+        },
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "html-response",
+          "chunk_id": "advanced/custom-response.md#html-response:0",
+          "score": 0.6893077782589148
+        },
+        {
+          "doc": "reference/responses.md",
+          "heading": "custom-response-classes-file-html-redirect-streaming-etc",
+          "chunk_id": "reference/responses.md#custom-response-classes-file-html-redirect-streaming-etc:0",
+          "score": 0.684918331699748
+        }
+      ],
+      "answer": "Você pode usar a classe `Response` no FastAPI de várias formas. Uma delas é retornar diretamente uma instância da classe `Response` em sua função de operação de rota. Isso permite que você defina cabeçalhos, cookies ou outros dados da resposta manualmente. Aqui está um exemplo:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import Response\n\napp = FastAPI()\n\n@app.get(\"/example\")\ndef example():\n    return Response(content=\"Olá, mundo!\", media_type=\"text/plain\")\n```\n\nAlém disso, você pode usar subclasses de `Response`, como `RedirectResponse`, `JSONResponse`, `HTMLResponse`, etc., dependendo do tipo de resposta que deseja retornar. Para usar uma classe de resposta específica, você pode definir o parâmetro `response_class` no decorador da operação de rota. Por exemplo:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import HTMLResponse\n\napp = FastAPI()\n\n@app.get(\"/html\", response_class=HTMLResponse)\ndef html_example():\n    return \"<html><body><h1>Olá, mundo!</h1></body></html>\"\n```",
+      "latency_ms": 21907.624299998133,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "refused": 0.0,
+        "correctness": 0.7,
+        "faithfulness": 0.8571428571428571
+      },
+      "judge_reasons": {
+        "correctness": "The actual output provides detailed examples of using `Response` and its subclasses, which is helpful. However, it misses the key point from the expected output regarding declaring a parameter in a route function or dependency as type `Response` to set headers or cookies, focusing instead on returning the instance directly.",
+        "faithfulness": "The score is 0.86 because the actual output likely included the specific example `return Response(content=\"Olá, mundo!\", media_type=\"text/plain\")`, which was not present in the retrieval context, despite the context mentioning that a parameter can be typed as `Response`."
+      }
+    },
+    {
+      "id": "xl-0029",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "dependencies-with-yield-and-except",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield-and-except:0",
+          "score": 0.7213190117454487
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-with-yield-and-except-technical-details",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-with-yield-and-except-technical-details:0",
+          "score": 0.7104477094495709
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "background-tasks-and-dependencies-with-yield-technical-details",
+          "chunk_id": "advanced/advanced-dependencies.md#background-tasks-and-dependencies-with-yield-technical-details:0",
+          "score": 0.647921132341692
+        },
+        {
+          "doc": "advanced/advanced-dependencies.md",
+          "heading": "dependencies-that-need-more-than-one-resource",
+          "chunk_id": "advanced/advanced-dependencies.md#dependencies-that-need-more-than-one-resource:0",
+          "score": 0.6364379983362354
+        },
+        {
+          "doc": "tutorial/dependencies/dependencies-with-yield.md",
+          "heading": "dependencies-with-yield",
+          "chunk_id": "tutorial/dependencies/dependencies-with-yield.md#dependencies-with-yield:0",
+          "score": 0.6353924559840805
+        }
+      ],
+      "answer": "Se uma exceção é capturada em uma dependência do FastAPI usando `except` sem re-lançá-la, o FastAPI não será capaz de notar que houve uma exceção. Isso ocorre porque, antes da versão 0.110.0, a exceção seria automaticamente encaminhada para manipuladores de exceção ou para o manipulador de erro interno do servidor. No entanto, essa mudança foi feita para evitar o consumo de memória não gerenciado e para manter o comportamento consistente com o Python regular. Nesse caso, o cliente verá uma resposta *HTTP 500 Internal Server Error*, mas o servidor não terá logs ou indicação de qual foi o erro.",
+      "latency_ms": 3239.758800002164,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "ndcg@5": 1.0,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 1.0
+      },
+      "judge_reasons": {
+        "correctness": "The actual output correctly identifies the core consequence mentioned in the expected output: the client receiving an HTTP 500 error without server logs. It also provides additional context regarding FastAPI version changes, which is acceptable per step 4, and accurately addresses the scenario described in the input question.",
+        "faithfulness": "The score is 1.00 because there are no contradictions, indicating the actual output is perfectly faithful to the retrieval context."
+      }
+    },
+    {
+      "id": "xl-0042",
+      "retrieved": [
+        {
+          "doc": "index.md",
+          "heading": "recap",
+          "chunk_id": "index.md#recap:2",
+          "score": 0.6461363534507452
+        },
+        {
+          "doc": "tutorial/query-params.md",
+          "heading": "query-parameter-type-conversion",
+          "chunk_id": "tutorial/query-params.md#query-parameter-type-conversion:0",
+          "score": 0.6201286609227711
+        },
+        {
+          "doc": "tutorial/body.md",
+          "heading": "results",
+          "chunk_id": "tutorial/body.md#results:0",
+          "score": 0.6196361995644879
+        },
+        {
+          "doc": "tutorial/query-param-models.md",
+          "heading": "query-parameters-with-a-pydantic-model",
+          "chunk_id": "tutorial/query-param-models.md#query-parameters-with-a-pydantic-model:0",
+          "score": 0.6195737234324952
+        },
+        {
+          "doc": "tutorial/body.md",
+          "heading": "request-body-path-query-parameters",
+          "chunk_id": "tutorial/body.md#request-body-path-query-parameters:0",
+          "score": 0.6193078136337564
+        }
+      ],
+      "answer": "O FastAPI trata parâmetros de consulta booleanos convertendo automaticamente valores como `1`, `True`, `true`, `on`, `yes`, entre outros (em qualquer variação de caso), para `True`. Da mesma forma, valores como `0`, `false`, `off`, `no` (ou variações de caso) são convertidos para `False`. Se o parâmetro `short` for omitido, o FastAPI usa seu valor padrão, que é `False` nesse exemplo. Um valor vazio (`?short=`) ou um valor não reconhecido (como `?short=maybe`) resulta em um erro de validação `422`.",
+      "latency_ms": 3093.0520000001707,
+      "metrics": {
+        "hit@5": 1.0,
+        "recall@5": 1.0,
+        "mrr@5": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "refused": 0.0,
+        "correctness": 1.0,
+        "faithfulness": 0.75
+      },
+      "judge_reasons": {
+        "correctness": "The actual output accurately covers all key points from the expected output, including the specific values that map to True/False, the default value when omitted, and the resulting 422 validation error for empty or unrecognized values. There are no contradictions, satisfying all evaluation steps.",
+        "faithfulness": "The score is 0.75 because the actual output makes an ambiguous claim about the default value of the `short` parameter when omitted, which is not explicitly detailed in the retrieval context, even though the context confirms a default value of `False` for a boolean query parameter in general."
+      }
+    },
+    {
+      "id": "xl-0045",
+      "retrieved": [
+        {
+          "doc": "tutorial/dependencies/dependencies-in-path-operation-decorators.md",
+          "heading": "global-dependencies",
+          "chunk_id": "tutorial/dependencies/dependencies-in-path-operation-decorators.md#global-dependencies:0",
+          "score": 0.7161808779663206
+        },
+        {
+          "doc": "advanced/openapi-callbacks.md",
+          "heading": "add-the-callback-router",
+          "chunk_id": "advanced/openapi-callbacks.md#add-the-callback-router:0",
+          "score": 0.7040076352006632
+        },
+        {
+          "doc": "tutorial/dependencies/index.md",
+          "heading": "declare-the-dependency-in-the-dependant",
+          "chunk_id": "tutorial/dependencies/index.md#declare-the-dependency-in-the-dependant:1",
+          "score": 0.6912482276341029
+        },
+        {
+          "doc": "tutorial/dependencies/index.md",
+          "heading": "simple-usage",
+          "chunk_id": "tutorial/dependencies/index.md#simple-usage:0",
+          "score": 0.6803112177335433
+        },
+        {
+          "doc": "tutorial/bigger-applications.md",
+          "heading": "import-fastapi",
+          "chunk_id": "tutorial/bigger-applications.md#import-fastapi:0",
+          "score": 0.6778666938723892
+        }
+      ],
+      "answer": "Para adicionar dependências a uma rota de operação no FastAPI, você pode usar o sistema de injeção de dependência. Isso permite que você defina dependências que serão executadas antes da função da rota, garantindo que os dados necessários estejam disponíveis para a lógica da rota.\n\nAqui está um exemplo simples de como adicionar uma dependência a uma rota:\n\n```python\nfrom fastapi import FastAPI, Depends\n\napp = FastAPI()\n\ndef common_parameters():\n    return {\"message\": \"Dependência executada\"}\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: str, common: dict = Depends(common_parameters)):\n    return {\"item_id\": item_id, **common}\n```\n\nNeste exemplo, a função `common_parameters` é uma dependência que é executada antes da rota `/items/{item_id}`. O resultado dessa dependência é injetado na função da rota como um parâmetro `common`.",
+      "latency_ms": 20816.859400001704,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.3,
+        "faithfulness": 0.6666666666666666
+      },
+      "judge_reasons": {
+        "correctness": "The actual output provides a correct and functional example using FastAPI's dependency injection system, which is a valid way to handle dependencies. However, it contradicts the specific mechanism described in the expected output, which mandates including a `dependencies` list as an argument to the route decorator, and also incorrectly states that the dependency values are not passed to the route function, which is false in the provided example. This contradiction is a serious error according to Step 1.",
+        "faithfulness": "The score is 0.67 because there were no specific contradictions found in the provided list, suggesting the actual output was generally aligned with the retrieval context, though the ambiguity noted in the contradictions prevents a perfect score."
+      }
+    },
+    {
+      "id": "xl-0052",
+      "retrieved": [
+        {
+          "doc": "advanced/stream-data.md",
+          "heading": "a-streamingresponse-with-yield",
+          "chunk_id": "advanced/stream-data.md#a-streamingresponse-with-yield:0",
+          "score": 0.727160447978366
+        },
+        {
+          "doc": "advanced/stream-data.md",
+          "heading": "stream-data",
+          "chunk_id": "advanced/stream-data.md#stream-data:0",
+          "score": 0.7075217511398919
+        },
+        {
+          "doc": "tutorial/server-sent-events.md",
+          "heading": "stream-sse-with-fastapi",
+          "chunk_id": "tutorial/server-sent-events.md#stream-sse-with-fastapi:0",
+          "score": 0.7027470741340388
+        },
+        {
+          "doc": "tutorial/stream-json-lines.md",
+          "heading": "stream-json-lines-with-fastapi",
+          "chunk_id": "tutorial/stream-json-lines.md#stream-json-lines-with-fastapi:0",
+          "score": 0.6967127018494159
+        },
+        {
+          "doc": "advanced/custom-response.md",
+          "heading": "custom-response-html-stream-file-others",
+          "chunk_id": "advanced/custom-response.md#custom-response-html-stream-file-others:0",
+          "score": 0.6957620304228542
+        }
+      ],
+      "answer": "Para streamar um arquivo como resposta no FastAPI, você pode usar a classe `StreamingResponse`. Essa classe permite que você envie dados em partes (chunks) ao invés de carregar todo o conteúdo de uma vez. Para usar isso, você deve definir `response_class=StreamingResponse` no decorador da sua rota e usar `yield` para enviar cada chunk de dados.\n\nAqui está um exemplo de código:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import StreamingResponse\n\napp = FastAPI()\n\n@app.get(\"/stream-file\")\nasync def stream_file():\n    # Exemplo de dados a serem streamados\n    data = b\"Este é um arquivo streamado.\"\n    return StreamingResponse(iter([data]), media_type=\"application/octet-stream\")\n```\n\nNeste exemplo, o conteúdo do arquivo é enviado em partes usando `StreamingResponse`. O parâmetro `media_type` define o tipo de conteúdo da resposta.",
+      "latency_ms": 3636.176500000147,
+      "metrics": {
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "mrr@5": 0.0,
+        "ndcg@5": 0.0,
+        "refused": 0.0,
+        "correctness": 0.2,
+        "faithfulness": 0.3333333333333333
+      },
+      "judge_reasons": {
+        "correctness": "The actual output suggests using `StreamingResponse` with `yield` for streaming, while the expected output specifically mandates using `FileResponse` with a `path` argument. This is a factual contradiction regarding the correct method for the stated goal, leading to a low score.",
+        "faithfulness": "The score is 0.33 because there were no specific contradictions found in the provided list, suggesting the actual output might have some issues despite the lack of explicit contradictions."
+      }
+    }
+  ],
+  "aggregates": {
+    "all": {
+      "hit@5": 0.7,
+      "recall@5": 0.7,
+      "mrr@5": 0.49333333333333335,
+      "ndcg@5": 0.5446394630357186,
+      "refused": 0.05,
+      "correctness": 0.8,
+      "faithfulness": 0.6845238095238095,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.05,
+      "judge_failure_rate": 0.0
+    },
+    "factual": {
+      "hit@5": 0.875,
+      "recall@5": 0.875,
+      "mrr@5": 0.5666666666666667,
+      "ndcg@5": 0.6435890392971821,
+      "refused": 0.0,
+      "correctness": 0.925,
+      "faithfulness": 0.7770833333333333,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0,
+      "judge_failure_rate": 0.0
+    },
+    "multi_hop": {
+      "hit@5": 0.6,
+      "recall@5": 0.6,
+      "mrr@5": 0.5,
+      "ndcg@5": 0.5226294385530916,
+      "refused": 0.0,
+      "correctness": 0.9,
+      "faithfulness": 0.5733333333333334,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0,
+      "judge_failure_rate": 0.0
+    },
+    "cross_lingual": {
+      "hit@5": 0.5714285714285714,
+      "recall@5": 0.5714285714285714,
+      "mrr@5": 0.40476190476190477,
+      "ndcg@5": 0.44727567908163685,
+      "refused": 0.14285714285714285,
+      "correctness": 0.5857142857142856,
+      "faithfulness": 0.6581632653061223,
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.14285714285714285,
+      "judge_failure_rate": 0.0
+    }
+  }
+}
