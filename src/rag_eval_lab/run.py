@@ -380,6 +380,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m rag_eval_lab.run")
     parser.add_argument("config")
     parser.add_argument("--limit", type=int, help="only the first N golden cases")
+    parser.add_argument("--judge", choices=("v1", "v2"), default="v1", help="judge version (default v1)")
+    parser.add_argument("--metrics", nargs="+", choices=JUDGE_METRICS, default=JUDGE_METRICS)
+    parser.add_argument("--out", type=Path, default=RUNS_DIR, help="output folder (default results/runs)")
     args = parser.parse_args()
     config = load_config(args.config)
     cases = load_golden(GOLDEN)[: args.limit]
@@ -392,11 +395,18 @@ def main() -> None:
     generations = generate_all(cases, retrieved, config)
     generate_s = time.perf_counter() - start
     start = time.perf_counter()
-    judged = judge_all(cases, retrieved, generations, config, *deepeval_judge(config))
+    v2 = args.judge == "v2"
+    judge = deepeval_judge(config, **JUDGE_V2) if v2 else deepeval_judge(config)
+    judged = judge_all(
+        cases, retrieved, generations, config, *judge, metrics=tuple(args.metrics), refusal_rule=v2
+    )
     judge_s = time.perf_counter() - start
 
     run = build_run(config, cases, retrieved, generations, judged)
-    print(f"{write_run(run)}: {len(cases)} cases, generate {generate_s:.0f}s, judge {judge_s:.0f}s")
+    if v2:
+        run.run_id += "-v2"  # calibration.judge_version reads it: v2's pass thresholds apply
+    path = write_run(run, output_dir=args.out)
+    print(f"{path}: {len(cases)} cases, generate {generate_s:.0f}s, judge {judge_s:.0f}s")
     print(json.dumps(run.aggregates["all"], indent=2))
 
 

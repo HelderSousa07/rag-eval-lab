@@ -3,7 +3,8 @@
 CI checks the run that results/baseline.json pins by run_id. `gate_failures` takes any candidate run, so a
 new run can be checked against the same reference: it must come from the current configs/baseline.yaml,
 its stored retrieval metrics and aggregates must match a recomputation against golden_v1, and no
-recomputed retrieval or judge aggregate may drop more than 3 p.p. below results/baseline.json.
+recomputed retrieval aggregate or correctness may drop more than 3 p.p. below results/baseline.json. The
+other judge metrics are computed and reported but do not block.
 """
 
 import json
@@ -11,13 +12,14 @@ from pathlib import Path
 
 from rag_eval_lab.contracts import config_hash, load_config, load_golden, load_run
 from rag_eval_lab.retrieval_metrics import retrieval_metrics
-from rag_eval_lab.run import GOLDEN, JUDGE_METRICS, aggregate
+from rag_eval_lab.run import GOLDEN, aggregate
 
 ROOT = Path(__file__).parents[1]
 CONFIG = ROOT / "configs" / "baseline.yaml"
 BASELINE = ROOT / "results" / "baseline.json"
-# Judge limits stay "baseline minus 3 p.p." until the Wave 3 calibration sets them from human labels.
 MAX_DROP = 0.03
+# Correctness is the only judge metric with measured agreement (test kappa 0.444); faithfulness had 0.000.
+BLOCKING_JUDGE_METRICS = ("correctness",)
 
 
 def gate_failures(run, baseline, config, golden) -> list[str]:
@@ -36,7 +38,7 @@ def gate_failures(run, baseline, config, golden) -> list[str]:
         failures.append("stored aggregates differ from a recomputation over the cases")
     for group, reference in baseline["aggregates"].items():
         for key, before in reference.items():
-            if before is None or not ("@" in key or key in JUDGE_METRICS):
+            if before is None or not ("@" in key or key in BLOCKING_JUDGE_METRICS):
                 continue
             after = computed.get(group, {}).get(key)
             if after is None or before - after > MAX_DROP + 1e-9:  # tolerance: exactly 3 p.p. passes
@@ -64,8 +66,16 @@ def test_gate_fails_on_doctored_runs():
     raised["aggregates"]["all"]["correctness"] += 0.04
     raised["aggregates"]["factual"]["hit@5"] += 0.04
     raised["aggregates"]["multi_hop"]["recall@5"] += 0.03  # exactly 3 p.p. is allowed
+    raised["aggregates"]["all"]["faithfulness"] += 0.20  # reported, not blocking
     failures = gate_failures(run, raised, config, golden)
     assert [f.split(":")[0] for f in failures] == ["all correctness", "factual hit@5"]
+
+    unfaithful = run.model_copy(deep=True)  # coherent: every answer scored unfaithful, nothing else moved
+    for c in unfaithful.cases:
+        if c.metrics.get("faithfulness") is not None:
+            c.metrics["faithfulness"] = 0.0
+    unfaithful.aggregates = aggregate([by_id[c.id] for c in unfaithful.cases], unfaithful.cases)
+    assert gate_failures(unfaithful, baseline, config, golden) == []
 
     doctored = run.model_copy(deep=True)
     doctored.cases[0].metrics["hit@5"] = 1 - doctored.cases[0].metrics["hit@5"]

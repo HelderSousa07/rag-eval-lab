@@ -25,7 +25,7 @@ def test_binary_agreement_handles_undefined_metrics():
 
 
 def test_calibration_cli_gates_splits_and_accepts_partial_runs(tmp_path, monkeypatch, capsys):
-    run = L.pinned_run()
+    run = L.labeled_run()
     originals = L.load_labels(L.LABELS, require_complete=True)
     dev = next(lb for lb in originals if lb.split == "dev")
     test = dev.model_copy(update={"id": "synthetic-test", "split": "test"})
@@ -64,7 +64,7 @@ def test_calibration_cli_gates_splits_and_accepts_partial_runs(tmp_path, monkeyp
     synthetic_run = partial.model_copy(
         update={"cases": [*partial.cases, partial.cases[0].model_copy(update={"id": test.id})]}
     )
-    monkeypatch.setattr(C, "pinned_run", lambda: synthetic_run)
+    monkeypatch.setattr(C, "labeled_run", lambda: synthetic_run)
     monkeypatch.setattr("sys.argv", ["calibration", "--final"])
     C.main()
     final_output = capsys.readouterr().out
@@ -76,7 +76,7 @@ def test_calibration_cli_gates_splits_and_accepts_partial_runs(tmp_path, monkeyp
 
 
 def test_judge_agreement_rejects_an_answer_different_from_the_labeled_run():
-    run = L.pinned_run()
+    run = L.labeled_run()
     label = next(lb for lb in L.load_labels(L.LABELS) if lb.split == "dev")
     case = next(case for case in run.cases if case.id == label.id)
     changed = case.model_copy(update={"answer": case.answer + " Changed answer."})
@@ -86,7 +86,7 @@ def test_judge_agreement_rejects_an_answer_different_from_the_labeled_run():
 
 
 def test_v2_runs_pass_at_the_v2_thresholds_and_other_runs_at_v1():
-    run = L.pinned_run()
+    run = L.labeled_run()
     dev = next(lb for lb in L.load_labels(L.LABELS) if lb.split == "dev" and lb.correct == "pass")
     case = next(c for c in run.cases if c.id == dev.id)
     scored = case.model_copy(update={"metrics": {"correctness": 0.7, "faithfulness": 0.8}})

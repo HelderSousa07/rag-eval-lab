@@ -18,8 +18,6 @@ ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = ROOT / "data" / "golden"
 MATRIX = ROOT / "results" / "matrix" / "matrix_v1.json"
 CALIBRATION_RUNS = ROOT / "results" / "calibration" / "runs"
-# The midpoint of the 0–1 correctness scale marks a low-scoring answer for this report.
-CORRECTNESS_THRESHOLD = 0.5
 RATE_METRICS = (
     ("correct_refusal_rate", "Correct refusal rate"),
     ("false_refusal_rate", "False refusal rate"),
@@ -49,18 +47,26 @@ def _percent(value: float | None) -> str:
     return "—" if value is None else f"{value:.1%}"
 
 
-def _run_summary(run: Run) -> str:
+def failure_split(run: Run) -> tuple[int, int]:
+    """(retrieval, generation) failures: answers below the run's correctness pass threshold, by recall@k."""
     k = run.config.top_k
+    threshold = calibration.PASS_THRESHOLDS[calibration.judge_version(run)]["correctness"]
     retrieval_failures = generation_failures = 0
     for case in run.cases:
         recall = case.metrics.get(f"recall@{k}")
         correctness = case.metrics.get("correctness")
-        if correctness is None or correctness >= CORRECTNESS_THRESHOLD or recall is None:
+        if correctness is None or correctness >= threshold or recall is None:
             continue
         if recall < 1:
             retrieval_failures += 1
         elif recall == 1:
             generation_failures += 1
+    return retrieval_failures, generation_failures
+
+
+def _run_summary(run: Run) -> str:
+    k = run.config.top_k
+    retrieval_failures, generation_failures = failure_split(run)
 
     overall = run.aggregates.get("all", {})
     headline_metrics = (
@@ -417,8 +423,8 @@ def _render(runs: list[Run], png_dir: Path | None, *, final: bool = False) -> st
         Mean correctness tracks how well scored answers match the expected answer.</p>
     </header>
     {"".join(map(_run_summary, runs))}
-    <p>Answers below {CORRECTNESS_THRESHOLD:g} correctness count as retrieval failures when recall@k is
-      below 1, and as generation failures when recall@k is 1.</p>
+    <p>Answers below the judge's correctness pass threshold (judge v1 0.5, v2 0.8) count as retrieval
+      failures when recall@k is below 1, and as generation failures when recall@k is 1.</p>
     <p>Correct refusals are measured on unanswerable cases and false refusals on answerable cases.
       The judge failure rate uses six attempted metric slots per answerable case.</p>
     {_comparison(runs, png_dir) if len(runs) > 1 else ""}

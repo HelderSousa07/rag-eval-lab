@@ -4,18 +4,24 @@ Scores retrieval only (no generation, no judge) on the whole golden set for ever
 for top_k 3 and 10 on the best one (highest recall@5 over all cases; ndcg@5 breaks ties). Writes each
 config to configs/matrix/<name>.yaml, each run to results/matrix/runs/ and the table to
 results/matrix/matrix_v1.{md,json}.
+
+`--finalists BASELINE_RUN RUN ...` writes results/matrix/finalists_v1.{md,json}: judged finalist runs
+(results/matrix/judged/) against the judged baseline, on retrieval, correctness, faithfulness and refusals.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import time
+from pathlib import Path
+from statistics import fmean
 
 import yaml
 
-from rag_eval_lab import mutations, rag, run
-from rag_eval_lab.contracts import QUESTION_TYPES, RagConfig, load_config, load_golden
+from rag_eval_lab import calibration, mutations, rag, report, run
+from rag_eval_lab.contracts import QUESTION_TYPES, RagConfig, Run, load_config, load_golden, load_run
 
 CONFIG_DIR = run.ROOT / "configs" / "matrix"
 OUTPUT_DIR = run.ROOT / "results" / "matrix"
@@ -96,7 +102,61 @@ def write_table(summary: dict) -> None:
     (OUTPUT_DIR / "matrix_v1.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def finalist_row(result: Run) -> dict:
+    """Headline numbers of one judged run; pass rates use its judge version's thresholds."""
+    thresholds = calibration.PASS_THRESHOLDS[calibration.judge_version(result)]
+    agg, k = result.aggregates["all"], result.config.top_k
+    row = {"name": name(result.config), "run_id": result.run_id, f"hit@{k}": agg[f"hit@{k}"]}
+    row[f"recall@{k}"] = agg[f"recall@{k}"]
+    for metric in ("correctness", "faithfulness"):
+        scores = [c.metrics[metric] for c in result.cases if c.metrics.get(metric) is not None]
+        row[metric] = fmean(scores)
+        row[f"{metric}_pass_rate"] = fmean(score >= thresholds[metric] for score in scores)
+    row["correct_refusal_rate"] = agg["correct_refusal_rate"]
+    row["false_refusal_rate"] = agg["false_refusal_rate"]
+    row["retrieval_failures"], row["generation_failures"] = report.failure_split(result)
+    return row
+
+
+def write_finalists(baseline: Run, finalists: list[Run]) -> None:
+    rows = [finalist_row(r) for r in (baseline, *finalists)]
+    out = OUTPUT_DIR / "finalists_v1"
+    out.with_suffix(".json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    pct = "{:.1%}".format
+    lines = [
+        "# Judged finalists v1",
+        "",
+        "The two best retrieval configs by recall@5, generated on all 140 golden cases and judged with",
+        "judge v2 on correctness and faithfulness, against the v2 baseline.",
+        "Pass rates use v2's thresholds (0.8).",
+        "Failures are answerable cases below the correctness threshold: retrieval failures when recall@5 is",
+        "below 1, generation failures when it is 1.",
+        "",
+        "| Config | Hit@5 | Recall@5 | Correctness | Correct (≥ 0.8) | Faithfulness | Faithful (≥ 0.8) "
+        "| Correct refusals | False refusals | Retrieval failures | Generation failures |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for row in rows:
+        label = row["name"] + " (baseline)" * (row["run_id"] == baseline.run_id)
+        lines.append(
+            f"| {label} | {pct(row['hit@5'])} | {pct(row['recall@5'])} | {row['correctness']:.3f} "
+            f"| {pct(row['correctness_pass_rate'])} | {row['faithfulness']:.3f} "
+            f"| {pct(row['faithfulness_pass_rate'])} | {pct(row['correct_refusal_rate'])} "
+            f"| {pct(row['false_refusal_rate'])} | {row['retrieval_failures']} "
+            f"| {row['generation_failures']} |"
+        )
+    out.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(out.with_suffix(".md"))
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(prog="python -m rag_eval_lab.matrix")
+    parser.add_argument("--finalists", type=Path, nargs="+", metavar="RUN_JSON", help="baseline run first")
+    args = parser.parse_args()
+    if args.finalists:
+        baseline, *finalists = map(load_run, args.finalists)
+        write_finalists(baseline, finalists)
+        return
     cases = load_golden(run.GOLDEN)
     start = time.perf_counter()
     rows = []
