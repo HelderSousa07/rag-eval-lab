@@ -1,4 +1,6 @@
-"""Human labels for the judge calibration (PLANO section 7): `python -m rag_eval_lab.labels sample|sheet`.
+"""Human labels for judge calibration (PLANO section 7).
+
+Use `python -m rag_eval_lab.labels sample|sheet|relabel`.
 
 `sample` draws 60 judged answers at random from the run that results/baseline.json pins, splits them
 30 dev / 30 test, keeps the first 20 of each split in draw order (the owner cut the labeling to 40) and
@@ -6,6 +8,7 @@ writes data/human_labels/labels.csv. Refusals are filled by the rubric's rule; e
 `sheet` writes the labeling sheet: one offline HTML page, in the CSV's order, with what the generator
 saw and answered and no judge score or reason, so the labels stay blind to the judge. The sheet holds
 corpus text and is rebuilt from the CSV, the run and the local corpus, so it is gitignored.
+`relabel` draws 10 human-labeled cases per split and writes a blank relabels.csv and a blind sheet.
 """
 
 from __future__ import annotations
@@ -25,9 +28,12 @@ from rag_eval_lab.sections import load_sections
 BASELINE = ROOT / "results" / "baseline.json"
 LABELS = ROOT / "data" / "human_labels" / "labels.csv"
 SHEET = ROOT / "data" / "human_labels" / "sheet.html"
+RELABELS = LABELS.with_name("relabels.csv")
+RELABEL_SHEET = SHEET.with_name("relabel_sheet.html")
 SEED = 20261203
 SIZE = 60  # half dev, half test
 PER_SPLIT = 20  # labeled per split: a random cut, since the draw order is random
+RELABEL_PER_SPLIT = 10
 REFUSAL_RULE = "refusal: filled by the rubric rule"
 
 
@@ -52,6 +58,26 @@ def draw(run: Run, seed: int = SEED, size: int = SIZE) -> list[Label]:
         for i in ids
         if i in kept
     ]
+
+
+def draw_relabels(labels: list[Label], seed: int = SEED) -> list[Label]:
+    """Sample human-labeled cases within each split, then shuffle the combined draw."""
+    rng = random.Random(seed)
+    drawn = []
+    for split in ("dev", "test"):
+        eligible = [
+            lb
+            for lb in labels
+            if lb.split == split
+            and lb.notes != REFUSAL_RULE
+            and lb.correct is not None
+            and lb.faithful is not None
+        ]
+        if len(eligible) < RELABEL_PER_SPLIT:
+            raise ValueError(f"{split}: need {RELABEL_PER_SPLIT} human-labeled rows for relabeling")
+        drawn.extend(rng.sample(eligible, RELABEL_PER_SPLIT))
+    rng.shuffle(drawn)
+    return [lb.model_copy(update={"correct": None, "faithful": None, "notes": ""}) for lb in drawn]
 
 
 def fill_refusals(labels: list[Label], run: Run) -> list[Label]:
@@ -98,7 +124,10 @@ def check_evidence(labels: list[Label], run: Run, golden: list[GoldenCase], text
             )
 
 
-def sheet_html(labels: list[Label], run: Run, golden: list[GoldenCase], texts: dict[str, str]) -> str:
+def sheet_html(
+    labels: list[Label], run: Run, golden: list[GoldenCase], texts: dict[str, str], *, relabel: bool = False
+) -> str:
+    title, csv_name = ("Relabeling sheet", "relabels.csv") if relabel else ("Labeling sheet", "labels.csv")
     cases, results = {c.id: c for c in golden}, {c.id: c for c in run.cases}
     e = html.escape
     parts = []
@@ -116,15 +145,16 @@ def sheet_html(labels: list[Label], run: Run, golden: list[GoldenCase], texts: d
             f"</details><h3>Answer</h3><pre class=a>{e(result.answer)}</pre></section>"
         )
     return (
-        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Labeling sheet</title><style>'
+        f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{title}</title><style>'
         "body{font-family:system-ui,sans-serif;max-width:60rem;margin:auto;padding:1rem;line-height:1.4}"
         "section{border-top:2px solid #888;margin-top:2rem}pre{white-space:pre-wrap;background:#f4f4f4;"
         "padding:.5rem}pre.a{background:#eef4ff}.q{font-size:1.15em;font-weight:600}</style></head><body>"
-        f"<h1>Labeling sheet: {len(labels)} answers from run {e(run.run_id)}</h1>"
+        f"<h1>{title}: {len(labels)} answers from run {e(run.run_id)}</h1>"
         "<p>For each answer, fill <code>correct</code> and <code>faithful</code> with <code>pass</code> or "
-        "<code>fail</code> in <code>data/human_labels/labels.csv</code> (same order as this page). Label the "
-        "two independently. <b>correct</b>: pass if the answer gives the key points of the expected answer "
-        "and makes no material error. <b>faithful</b> (strict): pass only if every claim in the answer is "
+        f"<code>fail</code> in <code>data/human_labels/{csv_name}</code> (same order as this page). "
+        "Label the two independently. <b>correct</b>: pass if the answer gives the key points "
+        "of the expected answer and makes no material error. <b>faithful</b> (strict): pass only if "
+        "every claim in the answer is "
         "backed by the excerpts shown; a claim they neither support nor contradict fails it. Every question "
         "here has an answer in the docs, so a refusal is <code>correct</code> = fail and "
         "<code>faithful</code> "
@@ -136,22 +166,29 @@ def sheet_html(labels: list[Label], run: Run, golden: list[GoldenCase], texts: d
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m rag_eval_lab.labels")
-    parser.add_argument("command", choices=["sample", "sheet"])
+    parser.add_argument("command", choices=["sample", "sheet", "relabel"])
     command = parser.parse_args().command
     if command == "sample":
         run = pinned_run()
         labels = fill_refusals(draw(run), run)
     else:
         labels = load_labels(LABELS)
+        if command == "relabel":
+            if RELABELS.exists():
+                raise FileExistsError(f"Refusing to overwrite {RELABELS}")
+            labels = draw_relabels(labels)
         (run_id,) = {lb.run_id for lb in labels}
         run = load_run(RUNS_DIR / f"{run_id}.json")
     golden, texts = load_golden(GOLDEN), chunk_texts(run)
     check_evidence(labels, run, golden, texts)  # before any write: a failure leaves no CSV behind
-    if command == "sample":
-        write_labels(labels)
-        print(f"{LABELS}: {len(labels)} rows")
-    SHEET.write_text(sheet_html(labels, run, golden, texts), encoding="utf-8")
-    print(f"{SHEET}: {len(labels)} answers")
+    relabel = command == "relabel"
+    csv_path, sheet_path = (RELABELS, RELABEL_SHEET) if relabel else (LABELS, SHEET)
+    page = sheet_html(labels, run, golden, texts, relabel=relabel)
+    if command != "sheet":
+        write_labels(labels, csv_path)
+        print(f"{csv_path}: {len(labels)} rows")
+    sheet_path.write_text(page, encoding="utf-8")
+    print(f"{sheet_path}: {len(labels)} answers")
 
 
 if __name__ == "__main__":

@@ -62,3 +62,59 @@ def test_sheet_refuses_excerpts_the_generator_did_not_see(tmp_path, monkeypatch)
         L.check_evidence(labels, run, golden, drifted)
     with pytest.raises(ValueError, match="not in the local corpus"):
         L.check_evidence(labels, run, golden, {})
+
+
+def test_relabel_draw_is_reproducible_balanced_and_blind(tmp_path, monkeypatch):
+    originals = load_labels(L.LABELS, require_complete=True)
+    relabels = L.draw_relabels(originals)
+    assert relabels == L.draw_relabels(originals)
+    assert len({lb.id for lb in relabels}) == 20
+    assert sorted(lb.split for lb in relabels) == ["dev"] * 10 + ["test"] * 10
+    assert {lb.id for lb in relabels}.isdisjoint(lb.id for lb in originals if lb.notes == L.REFUSAL_RULE)
+    assert [lb.id for lb in relabels] != [lb.id for lb in originals if lb.id in {r.id for r in relabels}]
+
+    run = L.pinned_run()
+    texts = {ch.chunk_id: "excerpt text" for case in run.cases for ch in case.retrieved}
+    golden = load_golden(GOLDEN)
+    csv_path, sheet_path = tmp_path / "relabels.csv", tmp_path / "relabel_sheet.html"
+    monkeypatch.setattr(L, "RELABELS", csv_path)
+    monkeypatch.setattr(L, "RELABEL_SHEET", sheet_path)
+    monkeypatch.setattr(L, "chunk_texts", lambda run: texts)
+    monkeypatch.setattr("sys.argv", ["labels", "relabel"])
+
+    with pytest.raises(ValueError, match="the rebuilt excerpts"):
+        L.main()
+    assert not csv_path.exists() and not sheet_path.exists()
+
+    checked = []
+    monkeypatch.setattr(L, "check_evidence", lambda labels, *_: checked.extend(labels))
+    L.main()
+    assert checked == load_labels(csv_path) == relabels
+    assert all(lb.correct is lb.faithful is None and lb.notes == "" for lb in relabels)
+    page = sheet_path.read_text(encoding="utf-8")
+    assert page.count("<section") == 20
+    assert [page.index(f'<section id="{lb.id}">') for lb in relabels] == sorted(
+        page.index(f'<section id="{lb.id}">') for lb in relabels
+    )
+    assert page == L.sheet_html(
+        [
+            lb.model_copy(update={"correct": "fail", "faithful": "pass", "notes": "PRIVATE NOTE"})
+            for lb in relabels
+        ],
+        run,
+        golden,
+        texts,
+        relabel=True,
+    )
+    assert "relabels.csv" in page
+    assert not any(name in page for name in JUDGE_METRICS)
+    assert not any(
+        reason in page
+        for case in run.cases
+        if case.id in {lb.id for lb in relabels}
+        for reason in case.judge_reasons.values()
+    )
+
+    with pytest.raises(FileExistsError):
+        L.main()
+    assert load_labels(csv_path) == relabels
