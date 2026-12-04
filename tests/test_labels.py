@@ -12,7 +12,12 @@ def test_draw_is_reproducible_and_matches_the_committed_csv(tmp_path):
     assert labels == L.fill_refusals(L.draw(run), run)
     path = tmp_path / "labels.csv"
     L.write_labels(labels, path)
-    assert load_labels(path) == labels == load_labels(L.LABELS)  # contract format, as committed
+    assert load_labels(path) == labels  # contract format
+    committed = load_labels(L.LABELS, require_complete=True)  # the owner's labels on this draw
+    assert [(lb.id, lb.run_id, lb.split) for lb in committed] == [
+        (lb.id, lb.run_id, lb.split) for lb in labels
+    ]
+    assert all(lb in committed for lb in labels if lb.correct)  # refusal rows kept as the rule filled them
     with pytest.raises(FileExistsError):
         L.write_labels(labels, path)
 
