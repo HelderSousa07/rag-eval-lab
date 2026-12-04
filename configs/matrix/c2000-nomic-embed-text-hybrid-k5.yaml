@@ -1,0 +1,8 @@
+chunk_size: 2000
+chunk_overlap: 300
+embedding_model: nomic-embed-text
+top_k: 5
+hybrid: true
+generator_model: qwen3:8b
+judge_model: gemma4:e4b
+prompt_version: v1
