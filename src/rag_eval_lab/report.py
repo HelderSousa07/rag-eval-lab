@@ -331,15 +331,15 @@ def _calibration(png_dir: Path | None, *, final: bool) -> str:
         owner_split = "dev + test" if final else "dev"
         values = ", ".join(f"{m} κ {_kappa(v.kappa)} (n={v.n})" for m, v in owner.items())
         owner_summary = f"Owner self-agreement ({owner_split}) · {values}."
-    variants = {
-        escape(path.stem): calibration.judge_agreement(selected, load_run(path))
-        for path in sorted(CALIBRATION_RUNS.glob("*.json"))
-    }
+    paths = sorted(CALIBRATION_RUNS.glob("*.json"))
+    variants = {}
+    for path in paths:
+        results = calibration.judge_agreement(selected, load_run(path))
+        if not final or any(result.n for result in results.values()):
+            variants[escape(path.stem)] = results
     if not variants:
-        return (
-            f'    <section class="panel"><h2>{title}</h2>'
-            f"<p>Judge variants pending.</p><p>{owner_summary}</p></section>"
-        )
+        message = "No judge variants have held-out test pairs." if paths else "Judge variants pending."
+        return f'    <section class="panel"><h2>{title}</h2><p>{message}</p><p>{owner_summary}</p></section>'
 
     if owner is not None and any(value.kappa is not None for value in owner.values()):
         owner_summary += " Dashed lines show the owner reference."

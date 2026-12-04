@@ -181,9 +181,11 @@ def test_calibration_report_uses_fixture_runs_and_gates_held_out_rows(tmp_path, 
 
     assert "Judge variants pending" in render()
     variants.mkdir()
+    full_variant = f"20261204T181514Z-{labeled.config_hash}-cc6812-variant-v1"
+    dev_variant = "variant-v2 &copy;"
     for name, correctness, faithfulness in (
-        (f"20261204T181514Z-{labeled.config_hash}-cc6812-variant-v1", (0, 1, 1, 0), (1, 0, 1, 0)),
-        ("variant-v2", (1, 0), (0, 1)),
+        (full_variant, (0, 1, 1, 0), (1, 0, 1, 0)),
+        (dev_variant, (1, 0), (0, 1)),
     ):
         scored = [
             case.model_copy(update={"metrics": {"correctness": correct, "faithfulness": faithful}})
@@ -200,7 +202,9 @@ def test_calibration_report_uses_fixture_runs_and_gates_held_out_rows(tmp_path, 
     assert "<td>1.0000</td><td>2</td><td>100.0%</td>" in dev
     assert "<td>-1.0000</td><td>2</td><td>0.0%</td>" in dev
     figure = charts["judge-calibration"]
-    assert list(figure.layout.xaxis2.ticktext) == ["variant-v1", "variant-v2"]
+    assert list(figure.layout.xaxis2.ticktext) == ["variant-v1", "variant-v2 &amp;copy;"]
+    assert list(figure.data[0].x) == [full_variant, "variant-v2 &amp;copy;"]
+    assert ">variant-v2 &amp;copy;</th>" in dev
     assert ">variant-v1</th>" in dev
     assert list(figure.data[0].y) == [1, -1]
     assert list(figure.data[1].y) == [-1, 1]
@@ -213,5 +217,11 @@ def test_calibration_report_uses_fixture_runs_and_gates_held_out_rows(tmp_path, 
     final = render("--final")
     assert "Calibration · Test" in final and "Calibration · Dev" not in final
     assert "Owner self-agreement (dev + test)" in final
-    assert list(charts["judge-calibration"].data[0].y) == [-1, None]
-    assert list(charts["judge-calibration"].data[1].y) == [-1, None]
+    assert list(charts["judge-calibration"].data[0].y) == [-1]
+    assert list(charts["judge-calibration"].data[1].y) == [-1]
+    assert "variant-v2" not in final
+
+    (variants / f"{full_variant}.json").unlink()
+    charts.clear()
+    assert "No judge variants have held-out test pairs." in render("--final")
+    assert "judge-calibration" not in charts
