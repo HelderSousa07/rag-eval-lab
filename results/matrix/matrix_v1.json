@@ -1,0 +1,666 @@
+{
+  "golden": "golden_v1.jsonl",
+  "baseline": "c1000-bge-m3-dense-k5",
+  "best": "c2000-bge-m3-hybrid-k5",
+  "elapsed_seconds": 499.9700124000083,
+  "results": [
+    {
+      "name": "c500-bge-m3-dense-k5",
+      "run_id": "20261204T174321Z-fb6e3d9efff7-4c74c2-c500-bge-m3-dense-k5",
+      "config": {
+        "chunk_size": 500,
+        "chunk_overlap": 75,
+        "embedding_model": "bge-m3",
+        "top_k": 5,
+        "hybrid": false,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 55.982199700025376,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.6470588235294118,
+          "recall@5": 0.6260504201680672,
+          "mrr@5": 0.496078431372549,
+          "ndcg@5": 0.5229979952730383
+        },
+        "factual": {
+          "hit@5": 0.7142857142857143,
+          "recall@5": 0.7142857142857143,
+          "mrr@5": 0.5433333333333333,
+          "ndcg@5": 0.5864255189830593
+        },
+        "multi_hop": {
+          "hit@5": 0.6190476190476191,
+          "recall@5": 0.5,
+          "mrr@5": 0.4603174603174603,
+          "ndcg@5": 0.43784248756948374
+        },
+        "cross_lingual": {
+          "hit@5": 0.5,
+          "recall@5": 0.5,
+          "mrr@5": 0.40476190476190477,
+          "ndcg@5": 0.42829581677565154
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c500-bge-m3-hybrid-k5",
+      "run_id": "20261204T174424Z-c943663f23c0-75c2c6-c500-bge-m3-hybrid-k5",
+      "config": {
+        "chunk_size": 500,
+        "chunk_overlap": 75,
+        "embedding_model": "bge-m3",
+        "top_k": 5,
+        "hybrid": true,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 52.53608590000658,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.7647058823529411,
+          "recall@5": 0.7226890756302521,
+          "mrr@5": 0.5910364145658263,
+          "ndcg@5": 0.612055209781674
+        },
+        "factual": {
+          "hit@5": 0.8714285714285714,
+          "recall@5": 0.8714285714285714,
+          "mrr@5": 0.6673809523809524,
+          "ndcg@5": 0.7183912188960877
+        },
+        "multi_hop": {
+          "hit@5": 0.8571428571428571,
+          "recall@5": 0.6190476190476191,
+          "mrr@5": 0.6087301587301587,
+          "ndcg@5": 0.5436311851296005
+        },
+        "cross_lingual": {
+          "hit@5": 0.42857142857142855,
+          "recall@5": 0.42857142857142855,
+          "mrr@5": 0.3869047619047619,
+          "ndcg@5": 0.3975332054846949
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c1000-bge-m3-dense-k5",
+      "run_id": "20261204T174506Z-21beb7875a2d-fe3e8e-c1000-bge-m3-dense-k5",
+      "config": {
+        "chunk_size": 1000,
+        "chunk_overlap": 150,
+        "embedding_model": "bge-m3",
+        "top_k": 5,
+        "hybrid": false,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 36.951791100000264,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.680672268907563,
+          "recall@5": 0.6638655462184874,
+          "mrr@5": 0.5275910364145658,
+          "ndcg@5": 0.554142892464658
+        },
+        "factual": {
+          "hit@5": 0.7428571428571429,
+          "recall@5": 0.7428571428571429,
+          "mrr@5": 0.5576190476190476,
+          "ndcg@5": 0.604562328089126
+        },
+        "multi_hop": {
+          "hit@5": 0.6190476190476191,
+          "recall@5": 0.5238095238095238,
+          "mrr@5": 0.5317460317460317,
+          "ndcg@5": 0.4842497935569646
+        },
+        "cross_lingual": {
+          "hit@5": 0.5714285714285714,
+          "recall@5": 0.5714285714285714,
+          "mrr@5": 0.4494047619047619,
+          "ndcg@5": 0.480514127584258
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c1000-bge-m3-hybrid-k5",
+      "run_id": "20261204T174554Z-b444618ebb7d-8d3b7c-c1000-bge-m3-hybrid-k5",
+      "config": {
+        "chunk_size": 1000,
+        "chunk_overlap": 150,
+        "embedding_model": "bge-m3",
+        "top_k": 5,
+        "hybrid": true,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 39.30752189998748,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.8067226890756303,
+          "recall@5": 0.7773109243697479,
+          "mrr@5": 0.6196078431372549,
+          "ndcg@5": 0.6509250346302738
+        },
+        "factual": {
+          "hit@5": 0.9,
+          "recall@5": 0.9,
+          "mrr@5": 0.6935714285714285,
+          "ndcg@5": 0.7453208207594108
+        },
+        "multi_hop": {
+          "hit@5": 0.8571428571428571,
+          "recall@5": 0.6904761904761905,
+          "mrr@5": 0.6341269841269841,
+          "ndcg@5": 0.6018528263555423
+        },
+        "cross_lingual": {
+          "hit@5": 0.5357142857142857,
+          "recall@5": 0.5357142857142857,
+          "mrr@5": 0.4238095238095238,
+          "ndcg@5": 0.45173972551348063
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c2000-bge-m3-dense-k5",
+      "run_id": "20261204T174630Z-acb99ab836cc-530de3-c2000-bge-m3-dense-k5",
+      "config": {
+        "chunk_size": 2000,
+        "chunk_overlap": 300,
+        "embedding_model": "bge-m3",
+        "top_k": 5,
+        "hybrid": false,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 31.871949200023664,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.6974789915966386,
+          "recall@5": 0.680672268907563,
+          "mrr@5": 0.5362745098039216,
+          "ndcg@5": 0.5644975482577442
+        },
+        "factual": {
+          "hit@5": 0.7714285714285715,
+          "recall@5": 0.7714285714285715,
+          "mrr@5": 0.5664285714285714,
+          "ndcg@5": 0.6177729010118912
+        },
+        "multi_hop": {
+          "hit@5": 0.6190476190476191,
+          "recall@5": 0.5238095238095238,
+          "mrr@5": 0.5317460317460317,
+          "ndcg@5": 0.4842497935569646
+        },
+        "cross_lingual": {
+          "hit@5": 0.5714285714285714,
+          "recall@5": 0.5714285714285714,
+          "mrr@5": 0.4642857142857143,
+          "ndcg@5": 0.49149498239796124
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c2000-bge-m3-hybrid-k5",
+      "run_id": "20261204T174713Z-72825b2b7ace-174d70-c2000-bge-m3-hybrid-k5",
+      "config": {
+        "chunk_size": 2000,
+        "chunk_overlap": 300,
+        "embedding_model": "bge-m3",
+        "top_k": 5,
+        "hybrid": true,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 33.886599899997236,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.8067226890756303,
+          "recall@5": 0.7857142857142857,
+          "mrr@5": 0.6263305322128851,
+          "ndcg@5": 0.6583673814490222
+        },
+        "factual": {
+          "hit@5": 0.9142857142857143,
+          "recall@5": 0.9142857142857143,
+          "mrr@5": 0.7038095238095238,
+          "ndcg@5": 0.7559324060286479
+        },
+        "multi_hop": {
+          "hit@5": 0.7619047619047619,
+          "recall@5": 0.6428571428571429,
+          "mrr@5": 0.6087301587301587,
+          "ndcg@5": 0.5759589544911601
+        },
+        "cross_lingual": {
+          "hit@5": 0.5714285714285714,
+          "recall@5": 0.5714285714285714,
+          "mrr@5": 0.4458333333333333,
+          "ndcg@5": 0.47626114021835475
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c500-nomic-embed-text-dense-k5",
+      "run_id": "20261204T174747Z-4a58fc228db4-f55026-c500-nomic-embed-text-dense-k5",
+      "config": {
+        "chunk_size": 500,
+        "chunk_overlap": 75,
+        "embedding_model": "nomic-embed-text",
+        "top_k": 5,
+        "hybrid": false,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 31.313543199998094,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.6302521008403361,
+          "recall@5": 0.6008403361344538,
+          "mrr@5": 0.4546218487394958,
+          "ndcg@5": 0.4820393323744649
+        },
+        "factual": {
+          "hit@5": 0.7428571428571429,
+          "recall@5": 0.7428571428571429,
+          "mrr@5": 0.5247619047619048,
+          "ndcg@5": 0.5795366984231449
+        },
+        "multi_hop": {
+          "hit@5": 0.6666666666666666,
+          "recall@5": 0.5,
+          "mrr@5": 0.48571428571428565,
+          "ndcg@5": 0.43638961473189153
+        },
+        "cross_lingual": {
+          "hit@5": 0.32142857142857145,
+          "recall@5": 0.32142857142857145,
+          "mrr@5": 0.255952380952381,
+          "ndcg@5": 0.2725332054846949
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c500-nomic-embed-text-hybrid-k5",
+      "run_id": "20261204T174834Z-dee0ad2afdd3-67a7dc-c500-nomic-embed-text-hybrid-k5",
+      "config": {
+        "chunk_size": 500,
+        "chunk_overlap": 75,
+        "embedding_model": "nomic-embed-text",
+        "top_k": 5,
+        "hybrid": true,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 37.9716228999896,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.7647058823529411,
+          "recall@5": 0.7184873949579832,
+          "mrr@5": 0.5729691876750701,
+          "ndcg@5": 0.5939883905192009
+        },
+        "factual": {
+          "hit@5": 0.8714285714285714,
+          "recall@5": 0.8714285714285714,
+          "mrr@5": 0.6647619047619048,
+          "ndcg@5": 0.7164182848259717
+        },
+        "multi_hop": {
+          "hit@5": 0.9047619047619048,
+          "recall@5": 0.6428571428571429,
+          "mrr@5": 0.6801587301587302,
+          "ndcg@5": 0.583604593619904
+        },
+        "cross_lingual": {
+          "hit@5": 0.39285714285714285,
+          "recall@5": 0.39285714285714285,
+          "mrr@5": 0.2630952380952381,
+          "ndcg@5": 0.295701502426747
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c1000-nomic-embed-text-dense-k5",
+      "run_id": "20261204T174856Z-58a44c72c874-1647b1-c1000-nomic-embed-text-dense-k5",
+      "config": {
+        "chunk_size": 1000,
+        "chunk_overlap": 150,
+        "embedding_model": "nomic-embed-text",
+        "top_k": 5,
+        "hybrid": false,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 18.853538299998036,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.6302521008403361,
+          "recall@5": 0.5966386554621849,
+          "mrr@5": 0.43319327731092433,
+          "ndcg@5": 0.4646061875345209
+        },
+        "factual": {
+          "hit@5": 0.7285714285714285,
+          "recall@5": 0.7285714285714285,
+          "mrr@5": 0.49452380952380953,
+          "ndcg@5": 0.5535719932044602
+        },
+        "multi_hop": {
+          "hit@5": 0.7142857142857143,
+          "recall@5": 0.5238095238095238,
+          "mrr@5": 0.49523809523809526,
+          "ndcg@5": 0.4471135465675389
+        },
+        "cross_lingual": {
+          "hit@5": 0.32142857142857145,
+          "recall@5": 0.32142857142857145,
+          "mrr@5": 0.23333333333333334,
+          "ndcg@5": 0.2553111540849092
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c1000-nomic-embed-text-hybrid-k5",
+      "run_id": "20261204T174924Z-3d79c195d1f5-383c39-c1000-nomic-embed-text-hybrid-k5",
+      "config": {
+        "chunk_size": 1000,
+        "chunk_overlap": 150,
+        "embedding_model": "nomic-embed-text",
+        "top_k": 5,
+        "hybrid": true,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 20.815912199992454,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.773109243697479,
+          "recall@5": 0.7394957983193278,
+          "mrr@5": 0.5561624649859944,
+          "ndcg@5": 0.5908664959855596
+        },
+        "factual": {
+          "hit@5": 0.9,
+          "recall@5": 0.9,
+          "mrr@5": 0.6628571428571428,
+          "ndcg@5": 0.7222835965619769
+        },
+        "multi_hop": {
+          "hit@5": 0.9047619047619048,
+          "recall@5": 0.7142857142857143,
+          "mrr@5": 0.6388888888888888,
+          "ndcg@5": 0.5939818664282999
+        },
+        "cross_lingual": {
+          "hit@5": 0.35714285714285715,
+          "recall@5": 0.35714285714285715,
+          "mrr@5": 0.22738095238095238,
+          "ndcg@5": 0.2599872167124612
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c2000-nomic-embed-text-dense-k5",
+      "run_id": "20261204T174945Z-167a79d28a70-3287cc-c2000-nomic-embed-text-dense-k5",
+      "config": {
+        "chunk_size": 2000,
+        "chunk_overlap": 300,
+        "embedding_model": "nomic-embed-text",
+        "top_k": 5,
+        "hybrid": false,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 18.072930299997097,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.6554621848739496,
+          "recall@5": 0.6176470588235294,
+          "mrr@5": 0.4557422969187675,
+          "ndcg@5": 0.48696338064390576
+        },
+        "factual": {
+          "hit@5": 0.7571428571428571,
+          "recall@5": 0.7571428571428571,
+          "mrr@5": 0.5228571428571429,
+          "ndcg@5": 0.5817714047754194
+        },
+        "multi_hop": {
+          "hit@5": 0.7619047619047619,
+          "recall@5": 0.5476190476190477,
+          "mrr@5": 0.5047619047619047,
+          "ndcg@5": 0.4622314953114011
+        },
+        "cross_lingual": {
+          "hit@5": 0.32142857142857145,
+          "recall@5": 0.32142857142857145,
+          "mrr@5": 0.2511904761904762,
+          "ndcg@5": 0.2684922343145
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c2000-nomic-embed-text-hybrid-k5",
+      "run_id": "20261204T175012Z-03410aa1ad52-5b05df-c2000-nomic-embed-text-hybrid-k5",
+      "config": {
+        "chunk_size": 2000,
+        "chunk_overlap": 300,
+        "embedding_model": "nomic-embed-text",
+        "top_k": 5,
+        "hybrid": true,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": 20.521199200011324,
+      "aggregates": {
+        "all": {
+          "hit@5": 0.7647058823529411,
+          "recall@5": 0.7352941176470589,
+          "mrr@5": 0.5670868347338935,
+          "ndcg@5": 0.5980946337959413
+        },
+        "factual": {
+          "hit@5": 0.9,
+          "recall@5": 0.9,
+          "mrr@5": 0.6611904761904762,
+          "ndcg@5": 0.7210392250943684
+        },
+        "multi_hop": {
+          "hit@5": 0.8571428571428571,
+          "recall@5": 0.6904761904761905,
+          "mrr@5": 0.6309523809523809,
+          "ndcg@5": 0.5834312641062783
+        },
+        "cross_lingual": {
+          "hit@5": 0.35714285714285715,
+          "recall@5": 0.35714285714285715,
+          "mrr@5": 0.2839285714285714,
+          "ndcg@5": 0.3017306828171211
+        },
+        "unanswerable": {
+          "hit@5": null,
+          "recall@5": null,
+          "mrr@5": null,
+          "ndcg@5": null
+        }
+      }
+    },
+    {
+      "name": "c2000-bge-m3-hybrid-k3",
+      "run_id": "20261204T175029Z-2310388f291c-3838ef-c2000-bge-m3-hybrid-k3",
+      "config": {
+        "chunk_size": 2000,
+        "chunk_overlap": 300,
+        "embedding_model": "bge-m3",
+        "top_k": 3,
+        "hybrid": true,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": null,
+      "aggregates": {
+        "all": {
+          "hit@3": 0.6722689075630253,
+          "recall@3": 0.6512605042016807,
+          "mrr@3": 0.5910364145658263,
+          "ndcg@3": 0.5977890168628973
+        },
+        "factual": {
+          "hit@3": 0.7571428571428571,
+          "recall@3": 0.7571428571428571,
+          "mrr@3": 0.6595238095238095,
+          "ndcg@3": 0.6848603898469433
+        },
+        "multi_hop": {
+          "hit@3": 0.6666666666666666,
+          "recall@3": 0.5476190476190477,
+          "mrr@3": 0.5873015873015873,
+          "ndcg@3": 0.5269398078012996
+        },
+        "cross_lingual": {
+          "hit@3": 0.4642857142857143,
+          "recall@3": 0.4642857142857143,
+          "mrr@3": 0.4226190476190476,
+          "ndcg@3": 0.43324749119898065
+        },
+        "unanswerable": {
+          "hit@3": null,
+          "recall@3": null,
+          "mrr@3": null,
+          "ndcg@3": null
+        }
+      }
+    },
+    {
+      "name": "c2000-bge-m3-hybrid-k10",
+      "run_id": "20261204T175039Z-55decd09dfb8-629512-c2000-bge-m3-hybrid-k10",
+      "config": {
+        "chunk_size": 2000,
+        "chunk_overlap": 300,
+        "embedding_model": "bge-m3",
+        "top_k": 10,
+        "hybrid": true,
+        "generator_model": "qwen3:8b",
+        "judge_model": "gemma4:e4b",
+        "prompt_version": "v1"
+      },
+      "index_build_seconds": null,
+      "aggregates": {
+        "all": {
+          "hit@10": 0.865546218487395,
+          "recall@10": 0.8319327731092437,
+          "mrr@10": 0.6393190609577164,
+          "ndcg@10": 0.6787544320846212
+        },
+        "factual": {
+          "hit@10": 0.9571428571428572,
+          "recall@10": 0.9571428571428572,
+          "mrr@10": 0.7180952380952381,
+          "ndcg@10": 0.7763872729888694
+        },
+        "multi_hop": {
+          "hit@10": 0.9523809523809523,
+          "recall@10": 0.7619047619047619,
+          "mrr@10": 0.6347127739984882,
+          "ndcg@10": 0.6233026848921486
+        },
+        "cross_lingual": {
+          "hit@10": 0.5714285714285714,
+          "recall@10": 0.5714285714285714,
+          "mrr@10": 0.4458333333333333,
+          "ndcg@10": 0.47626114021835475
+        },
+        "unanswerable": {
+          "hit@10": null,
+          "recall@10": null,
+          "mrr@10": null,
+          "ndcg@10": null
+        }
+      }
+    }
+  ]
+}

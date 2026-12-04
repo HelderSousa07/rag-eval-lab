@@ -1,0 +1,8 @@
+chunk_size: 2000
+chunk_overlap: 300
+embedding_model: bge-m3
+top_k: 3
+hybrid: true
+generator_model: qwen3:8b
+judge_model: gemma4:e4b
+prompt_version: v1
