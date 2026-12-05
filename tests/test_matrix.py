@@ -1,5 +1,7 @@
 from itertools import product
 
+import pytest
+
 from rag_eval_lab import matrix, run
 from rag_eval_lab.contracts import config_hash, load_config, load_golden, load_run
 
@@ -42,3 +44,17 @@ def test_a_rerun_replaces_the_configs_previous_run(tmp_path, monkeypatch):
     second = matrix.measure(matrix.BASELINE, cases, matrix.BASELINE)["run_id"]
     assert first != second
     assert [p.stem for p in (tmp_path / "out" / "runs").glob("*.json")] == [second]
+
+
+def test_finalist_row_uses_the_runs_judge_thresholds():
+    example = load_run(run.ROOT / "tests" / "fixtures" / "run_example.json")
+    # correctness [0.9, 0.4, 0.0, 0.5, 0.3] with recall@5 [1, 1, 0, 0.5, 0]; faithfulness has 6 scores
+    v1 = matrix.finalist_row(example)
+    assert (v1["correctness_pass_rate"], v1["faithfulness_pass_rate"]) == (2 / 5, 3 / 6)
+    assert (v1["retrieval_failures"], v1["generation_failures"]) == (2, 1)
+    v2 = matrix.finalist_row(example.model_copy(update={"run_id": f"{example.run_id}-v2"}))
+    assert (v2["correctness_pass_rate"], v2["faithfulness_pass_rate"]) == (1 / 5, 2 / 6)
+    assert (v2["retrieval_failures"], v2["generation_failures"]) == (3, 1)
+    assert v2["correctness"] == pytest.approx(0.42) and v2["false_refusal_rate"] == pytest.approx(1 / 6)
+    with pytest.raises(ValueError, match="judged with v2"):
+        matrix.write_finalists(example, [])  # a v1 run would be labeled with v2's thresholds

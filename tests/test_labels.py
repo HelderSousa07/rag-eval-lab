@@ -7,7 +7,7 @@ from rag_eval_lab.run import GOLDEN, JUDGE_METRICS
 
 
 def test_draw_is_reproducible_and_matches_the_committed_csv(tmp_path):
-    run = L.pinned_run()
+    run = L.labeled_run()
     labels = L.fill_refusals(L.draw(run), run)
     assert labels == L.fill_refusals(L.draw(run), run)
     path = tmp_path / "labels.csv"
@@ -32,7 +32,7 @@ def test_draw_is_reproducible_and_matches_the_committed_csv(tmp_path):
 
 
 def test_sheet_carries_no_judge_score():
-    run = L.pinned_run()
+    run = L.labeled_run()
     labels = load_labels(L.LABELS)
     # CI has no corpus, so the excerpt texts are stand-ins
     texts = {ch.chunk_id: f"text of {ch.chunk_id}" for c in run.cases for ch in c.retrieved}
@@ -48,7 +48,7 @@ def test_sheet_carries_no_judge_score():
 
 def test_sheet_refuses_excerpts_the_generator_did_not_see(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "CACHE_DIR", tmp_path / "cache")
-    run, golden = L.pinned_run(), load_golden(GOLDEN)
+    run, golden = L.labeled_run(), load_golden(GOLDEN)
     labels = load_labels(L.LABELS)[:1]
     case = {c.id: c for c in run.cases}[labels[0].id]
     texts = {ch.chunk_id: f"text of {ch.chunk_id}" for ch in case.retrieved}
@@ -73,7 +73,7 @@ def test_relabel_draw_is_reproducible_balanced_and_blind(tmp_path, monkeypatch):
     assert {lb.id for lb in relabels}.isdisjoint(lb.id for lb in originals if lb.notes == L.REFUSAL_RULE)
     assert [lb.id for lb in relabels] != [lb.id for lb in originals if lb.id in {r.id for r in relabels}]
 
-    run = L.pinned_run()
+    run = L.labeled_run()
     texts = {ch.chunk_id: "excerpt text" for case in run.cases for ch in case.retrieved}
     golden = load_golden(GOLDEN)
     csv_path, sheet_path = tmp_path / "relabels.csv", tmp_path / "relabel_sheet.html"

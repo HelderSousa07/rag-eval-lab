@@ -2,7 +2,7 @@
 
 Use `python -m rag_eval_lab.labels sample|sheet|relabel`.
 
-`sample` draws 60 judged answers at random from the run that results/baseline.json pins, splits them
+`sample` draws 60 judged answers at random from the labeled run (the judge v1 baseline), splits them
 30 dev / 30 test, keeps the first 20 of each split in draw order (the owner cut the labeling to 40) and
 writes data/human_labels/labels.csv. Refusals are filled by the rubric's rule; every other label is empty.
 `sheet` writes the labeling sheet: one offline HTML page, in the CSV's order, with what the generator
@@ -25,7 +25,8 @@ from rag_eval_lab.rag import chunk_sections
 from rag_eval_lab.run import GOLDEN, ROOT, RUNS_DIR, cache_path, generation_key
 from rag_eval_lab.sections import load_sections
 
-BASELINE = ROOT / "results" / "baseline.json"
+# The judge v1 baseline the labels were drawn from. results/baseline.json pinned it then; it pins v2 now.
+LABELED_RUN = RUNS_DIR / "20261203T065921Z-21beb7875a2d-590abc.json"
 LABELS = ROOT / "data" / "human_labels" / "labels.csv"
 SHEET = ROOT / "data" / "human_labels" / "sheet.html"
 RELABELS = LABELS.with_name("relabels.csv")
@@ -37,9 +38,8 @@ RELABEL_PER_SPLIT = 10
 REFUSAL_RULE = "refusal: filled by the rubric rule"
 
 
-def pinned_run() -> Run:
-    run_id = json.loads(BASELINE.read_text(encoding="utf-8"))["run_id"]
-    return load_run(RUNS_DIR / f"{run_id}.json")
+def labeled_run() -> Run:
+    return load_run(LABELED_RUN)
 
 
 def draw(run: Run, seed: int = SEED, size: int = SIZE) -> list[Label]:
@@ -169,7 +169,7 @@ def main() -> None:
     parser.add_argument("command", choices=["sample", "sheet", "relabel"])
     command = parser.parse_args().command
     if command == "sample":
-        run = pinned_run()
+        run = labeled_run()
         labels = fill_refusals(draw(run), run)
     else:
         labels = load_labels(LABELS)

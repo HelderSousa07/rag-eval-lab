@@ -10,7 +10,7 @@ from math import isfinite
 from pathlib import Path
 
 from rag_eval_lab.contracts import Label, Run, load_labels, load_run
-from rag_eval_lab.labels import LABELS, REFUSAL_RULE, RELABELS, RUNS_DIR, pinned_run
+from rag_eval_lab.labels import LABELS, REFUSAL_RULE, RELABELS, RUNS_DIR, labeled_run
 
 # Pass cutoffs per judge version. v1 keeps the midpoint of the 0-to-1 scale. v2's were chosen on the 20 dev
 # cases: a choice between 0.5 and 0.8, not a tuned optimum.
@@ -140,7 +140,7 @@ def owner_reference(labels: list[Label], *, final: bool) -> dict[str, Agreement]
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m rag_eval_lab.calibration")
-    parser.add_argument("--run", type=Path, help="judge run JSON (defaults to the pinned baseline)")
+    parser.add_argument("--run", type=Path, help="judge run JSON (defaults to the labeled v1 run)")
     parser.add_argument("--final", action="store_true", help="evaluate the judge on held-out test rows")
     args = parser.parse_args()
 
@@ -151,7 +151,7 @@ def main() -> None:
         owner = owner_reference(labels, final=args.final)
     except ValueError as error:
         parser.error(str(error))
-    run = load_run(args.run) if args.run is not None else pinned_run()
+    run = load_run(args.run) if args.run is not None else labeled_run()
     human_only = [lb for lb in selected if lb.notes != REFUSAL_RULE]
     rule_count = len(selected) - len(human_only)
     results = judge_agreement(selected, run)

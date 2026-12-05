@@ -3,26 +3,32 @@
 CI checks the run that results/baseline.json pins by run_id. `gate_failures` takes any candidate run, so a
 new run can be checked against the same reference: it must come from the current configs/baseline.yaml,
 its stored retrieval metrics and aggregates must match a recomputation against golden_v1, and no
-recomputed retrieval or judge aggregate may drop more than 3 p.p. below results/baseline.json.
+recomputed retrieval aggregate or correctness may drop more than 3 p.p. below results/baseline.json. The
+other judge metrics are computed and reported but do not block.
 """
 
 import json
 from pathlib import Path
 
+from rag_eval_lab.calibration import PASS_THRESHOLDS, judge_version
 from rag_eval_lab.contracts import config_hash, load_config, load_golden, load_run
 from rag_eval_lab.retrieval_metrics import retrieval_metrics
-from rag_eval_lab.run import GOLDEN, JUDGE_METRICS, aggregate
+from rag_eval_lab.run import GOLDEN, aggregate
 
 ROOT = Path(__file__).parents[1]
 CONFIG = ROOT / "configs" / "baseline.yaml"
 BASELINE = ROOT / "results" / "baseline.json"
-# Judge limits stay "baseline minus 3 p.p." until the Wave 3 calibration sets them from human labels.
 MAX_DROP = 0.03
+RETRIEVAL_METRICS = ("hit", "recall", "mrr", "ndcg")  # deterministic, scored @k
+# Correctness is the only judge metric with measured agreement (test kappa 0.444); faithfulness had 0.000.
+BLOCKING_JUDGE_METRICS = ("correctness",)
 
 
 def gate_failures(run, baseline, config, golden) -> list[str]:
     if run.config_hash != config_hash(config):
         return ["results are stale: rerun the baseline"]
+    if judge_version(run) != baseline["judge"]:  # v1 and v2 runs share the config hash
+        return ["judge version differs from baseline.json"]
     by_id = {c.id: c for c in golden}
     if sorted(c.id for c in run.cases) != sorted(by_id):
         return ["the run's cases differ from golden_v1: rerun the baseline"]
@@ -36,7 +42,8 @@ def gate_failures(run, baseline, config, golden) -> list[str]:
         failures.append("stored aggregates differ from a recomputation over the cases")
     for group, reference in baseline["aggregates"].items():
         for key, before in reference.items():
-            if before is None or not ("@" in key or key in JUDGE_METRICS):
+            name, _, k = key.partition("@")
+            if before is None or not ((name in RETRIEVAL_METRICS and k) or key in BLOCKING_JUDGE_METRICS):
                 continue
             after = computed.get(group, {}).get(key)
             if after is None or before - after > MAX_DROP + 1e-9:  # tolerance: exactly 3 p.p. passes
@@ -52,6 +59,8 @@ def load_baseline():
 def test_pinned_baseline_run_passes_the_gate():
     baseline, run = load_baseline()
     assert (run.config_hash, run.aggregates) == (baseline["config_hash"], baseline["aggregates"])
+    assert judge_version(run) == baseline["judge"]
+    assert baseline["pass_thresholds"] == PASS_THRESHOLDS[baseline["judge"]]
     assert gate_failures(run, baseline, load_config(CONFIG), load_golden(GOLDEN)) == []
 
 
@@ -64,8 +73,17 @@ def test_gate_fails_on_doctored_runs():
     raised["aggregates"]["all"]["correctness"] += 0.04
     raised["aggregates"]["factual"]["hit@5"] += 0.04
     raised["aggregates"]["multi_hop"]["recall@5"] += 0.03  # exactly 3 p.p. is allowed
+    raised["aggregates"]["all"]["faithfulness"] += 0.20  # reported, not blocking
+    raised["aggregates"]["all"]["contextual_precision@5"] = 1.0  # an '@' alone does not make a key blocking
     failures = gate_failures(run, raised, config, golden)
     assert [f.split(":")[0] for f in failures] == ["all correctness", "factual hit@5"]
+
+    unfaithful = run.model_copy(deep=True)  # coherent: every answer scored unfaithful, nothing else moved
+    for c in unfaithful.cases:
+        if c.metrics.get("faithfulness") is not None:
+            c.metrics["faithfulness"] = 0.0
+    unfaithful.aggregates = aggregate([by_id[c.id] for c in unfaithful.cases], unfaithful.cases)
+    assert gate_failures(unfaithful, baseline, config, golden) == []
 
     doctored = run.model_copy(deep=True)
     doctored.cases[0].metrics["hit@5"] = 1 - doctored.cases[0].metrics["hit@5"]
@@ -90,6 +108,9 @@ def test_gate_fails_on_doctored_runs():
     assert "all hit@5" in [f.split(":")[0] for f in failures]
     assert "all correctness" in [f.split(":")[0] for f in failures]
     assert not any("recomputation" in f for f in failures)
+
+    v1_run = load_run(ROOT / "results" / "runs" / "20261203T065921Z-21beb7875a2d-590abc.json")
+    assert gate_failures(v1_run, baseline, config, golden) == ["judge version differs from baseline.json"]
 
     changed = config.model_copy(update={"chunk_size": config.chunk_size + 1})
     assert gate_failures(run, baseline, changed, golden) == ["results are stale: rerun the baseline"]
