@@ -184,7 +184,7 @@ def test_calibration_report_uses_fixture_runs_and_gates_held_out_rows(tmp_path, 
     full_variant = f"20261204T181514Z-{labeled.config_hash}-cc6812-variant-v1"
     dev_variant = "variant-v2 &copy;"
     for name, correctness, faithfulness in (
-        (full_variant, (0, 1, 1, 0), (1, 0, 1, 0)),
+        (full_variant, (0, 1, 1, 0), (1, 0, 1, 1)),
         (dev_variant, (1, 0), (0, 1)),
     ):
         scored = [
@@ -213,15 +213,20 @@ def test_calibration_report_uses_fixture_runs_and_gates_held_out_rows(tmp_path, 
     relabels_path.unlink()
     write_labels(labels, relabels_path)
     assert "Owner self-agreement (dev)" in render()
-    assert [line.y0 for line in charts["judge-calibration"].layout.shapes] == [1, 1]
+    dev_chart = charts["judge-calibration"]
+    assert [line.y0 for line in dev_chart.layout.shapes] == [1, 1]
     final = render("--final")
     assert "Calibration · Test" in final and "Calibration · Dev" not in final
     assert "Owner self-agreement (dev + test)" in final
-    assert list(charts["judge-calibration"].data[0].y) == [-1]
-    assert list(charts["judge-calibration"].data[1].y) == [-1]
+    assert charts["judge-calibration"] is dev_chart
+    test_chart = charts["judge-calibration-test"]
+    assert list(test_chart.data[0].y) == [-1]
+    assert list(test_chart.data[1].y) == [0]
+    [label] = [note for note in test_chart.layout.annotations if note.text == "0.000"]
+    assert (label.x, label.y) == (full_variant, 0)
     assert "variant-v2" not in final
 
     (variants / f"{full_variant}.json").unlink()
     charts.clear()
     assert "No judge variants have held-out test pairs." in render("--final")
-    assert "judge-calibration" not in charts
+    assert "judge-calibration-test" not in charts
