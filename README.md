@@ -58,7 +58,7 @@ With Chrome installed, add `--png .cache/report-preview` to the report command a
 
 ## Three findings
 
-1. Better retrieval shifted the bottleneck toward generation. More failures now occur with all relevant sections retrieved. [Finalists](https://github.com/HelderSousa07/rag-eval-lab/blob/82628dd107fa94ea21d7fdd40dcd57799380daad/results/matrix/finalists_v1.md)
+1. Better retrieval shifted the bottleneck toward generation. More failures now occur with all relevant sections retrieved. [Finalists](results/matrix/finalists_v1.md)
 2. Correctness fail recall rose from 25% to 50% on test. Faithfulness reached κ 0.765 on dev and fell to 0.000 on test. [Held-out evaluation](https://github.com/HelderSousa07/rag-eval-lab/pull/18)
 3. The evaluator caught 4 of 6 mutations. Shuffling context reduced mean correctness from 80% to 7%. [Mutation results](results/mutations/mutations_v1.md)
 

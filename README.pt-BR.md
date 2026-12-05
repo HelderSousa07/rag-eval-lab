@@ -58,7 +58,7 @@ Com o Chrome instalado, acrescente `--png .cache/report-preview` ao comando do r
 
 ## Três achados
 
-1. A busca melhor deslocou parte do gargalo para a geração. Aumentaram as falhas com recall completo. [Finalistas](https://github.com/HelderSousa07/rag-eval-lab/blob/82628dd107fa94ea21d7fdd40dcd57799380daad/results/matrix/finalists_v1.md)
+1. A busca melhor deslocou parte do gargalo para a geração. Aumentaram as falhas com recall completo. [Finalistas](results/matrix/finalists_v1.md)
 2. O recall das falhas de correção subiu de 25% para 50% no teste. O κ de fidelidade chegou a 0,765 em dev e caiu para 0,000 no teste. [Avaliação no teste](https://github.com/HelderSousa07/rag-eval-lab/pull/18)
 3. O avaliador detectou 4 de 6 mutações. Embaralhar o contexto reduziu a correção de 80% para 7%. [Resultados das mutações](results/mutations/mutations_v1.md)
 
