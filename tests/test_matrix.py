@@ -56,3 +56,5 @@ def test_finalist_row_uses_the_runs_judge_thresholds():
     assert (v2["correctness_pass_rate"], v2["faithfulness_pass_rate"]) == (1 / 5, 2 / 6)
     assert (v2["retrieval_failures"], v2["generation_failures"]) == (3, 1)
     assert v2["correctness"] == pytest.approx(0.42) and v2["false_refusal_rate"] == pytest.approx(1 / 6)
+    with pytest.raises(ValueError, match="judged with v2"):
+        matrix.write_finalists(example, [])  # a v1 run would be labeled with v2's thresholds

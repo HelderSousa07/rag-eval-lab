@@ -119,7 +119,11 @@ def finalist_row(result: Run) -> dict:
 
 
 def write_finalists(baseline: Run, finalists: list[Run]) -> None:
-    rows = [finalist_row(r) for r in (baseline, *finalists)]
+    runs = (baseline, *finalists)
+    # the table's labels say v2 thresholds and @5: refuse anything else rather than mislabel it
+    if any(calibration.judge_version(r) != "v2" or r.config.top_k != 5 for r in runs):
+        raise ValueError("finalists table: every run must be judged with v2 at top_k 5")
+    rows = [finalist_row(r) for r in runs]
     out = OUTPUT_DIR / "finalists_v1"
     out.with_suffix(".json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
     pct = "{:.1%}".format
